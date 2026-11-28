@@ -583,7 +583,7 @@ async function handleGenerate(supabase: any, admin: any, user: any, body: any): 
 
     for (let attempt = 0; attempt < 2 && collected.size < count; attempt++) {
       try {
-        const content = await callGroq(prompt, 0.2, true, Math.max(3000, aiNeeded * 250));
+        const content = await callGroq(prompt, 0.2, true);
         for (const question of parseGeneratedQuestions(content)) {
           const key = question.question.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
           if (!collected.has(key) && collected.size < count) collected.set(key, question);
@@ -608,6 +608,7 @@ async function handleGenerate(supabase: any, admin: any, user: any, body: any): 
     return json(422, {
       error: "The AI could not generate usable questions from this PDF. The content may be too short, scanned, or unstructured. Try another PDF.",
       code: "NO_QUESTIONS_GENERATED",
+      debugSample: lastContent.slice(0, 2000),
     });
   }
 
@@ -905,13 +906,15 @@ async function handleGenerateTopic(supabase: any, admin: any, user: any, body: a
   }
 
   let lastError: unknown = null;
+  let lastContent = "";
   const aiNeeded = count - collected.size;
 
   // --- 2. Supplement with AI generation if needed (single fast pass) ---
   if (aiNeeded > 0) {
     try {
       const prompt = buildTopicGenerationPrompt(topic, aiNeeded);
-      const content = await callGroq(prompt);
+      const content = await callGroq(prompt, 0.2, true, Math.max(3000, aiNeeded * 250));
+      lastContent = content;
       for (const question of parseGeneratedQuestions(content)) {
         const key = question.question.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
         if (!collected.has(key) && collected.size < count) collected.set(key, question);
