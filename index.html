@@ -477,6 +477,22 @@ label.f-label{
 #mcq-practice{position:relative}
 #mcq-practice:not(.mcq-view-start) .mcq-start-only{display:none}
 
+/* No filled accent buttons inside MCQ — neutral outlines only */
+#mcq-practice .btn{
+  background:transparent;border:1px solid var(--border);color:var(--text);
+}
+#mcq-practice .btn:hover:not(:disabled){
+  background:var(--surface);border-color:var(--border-strong);color:var(--text);
+}
+#mcq-practice .mcq-check:disabled{
+  background:transparent;border-color:var(--border);color:var(--muted2);opacity:1;
+}
+.mcq-action{
+  background:transparent;border:0;color:var(--text);font-family:var(--font-mono);
+  font-size:10.5px;padding:4px 0;cursor:pointer;white-space:nowrap;transition:color .12s;
+}
+.mcq-action:hover{color:var(--accent)}
+
 /* Section rhythm — mirrors Home's quiet numbered rows */
 .mcq-section{margin:0 0 22px}
 .mcq-section-head{
@@ -7365,17 +7381,15 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
 
     let button;
     if(completed){
-      button = makeButton("Practice Again",()=>startMcqPractice(session.id),"btn");
+      button = makeButton("Practice Again",()=>startMcqPractice(session.id),"mcq-action");
     }else if(session && session.status === "ready"){
-      button = makeButton("Start Practice",()=>startMcqPractice(session.id),"btn");
+      button = makeButton("Start Practice",()=>startMcqPractice(session.id),"mcq-action");
     }else if(session && session.status === "generating"){
-      button = makeButton("Generating…",()=>{},"btn");
+      button = makeButton("Generating…",()=>{},"mcq-action");
       button.disabled = true;
     }else{
-      button = makeButton(session && session.status === "failed" ? "Retry" : "Generate MCQs",()=>generateMcq(pdf.id),"btn");
+      button = makeButton(session && session.status === "failed" ? "Retry" : "Generate MCQs",()=>generateMcq(pdf.id),"mcq-action");
     }
-    button.style.padding = "6px 10px";
-    button.style.fontSize = "12px";
     actions.appendChild(button);
     actions.appendChild(makeMcqChevron());
 
@@ -7442,15 +7456,13 @@ function renderMcqSessionList(sessions, attemptBySession){
     let button;
     if(session.status === "ready"){
       const label = inProgress ? "Resume" : (attempt && attempt.completed_at ? "Practice Again" : "Start Practice");
-      button = makeButton(label,()=>startMcqPractice(session.id),"btn");
+      button = makeButton(label,()=>startMcqPractice(session.id),"mcq-action");
     }else if(session.status === "generating"){
-      button = makeButton("Generating…",()=>{},"btn");
+      button = makeButton("Generating…",()=>{},"mcq-action");
       button.disabled = true;
     }else{
-      button = makeButton("Retry",()=>generateMcq(session.source_pdf_id),"btn");
+      button = makeButton("Retry",()=>generateMcq(session.source_pdf_id),"mcq-action");
     }
-    button.style.padding = "6px 10px";
-    button.style.fontSize = "12px";
     actions.appendChild(button);
 
     const del = makeButton("Delete",()=>deleteMcqSession(session.id),"btn secondary");
