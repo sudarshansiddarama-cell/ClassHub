@@ -473,115 +473,138 @@ label.f-label{
 .post-media-preview .remove-media{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--red);color:var(--bg);border:none;display:grid;place-items:center;cursor:pointer;font-size:14px;line-height:1}
 
 /* ---------- MCQ PRACTICE ---------- */
+/* Built alongside Home: light neutral canvas, charcoal type, hairline rules, no color blocks. */
 #mcq-practice{position:relative}
 #mcq-practice:not(.mcq-view-start) .mcq-start-only{display:none}
 
-/* Section scaffold - matches home .action-row spacing */
-.mcq-section{margin:0 0 16px}
+/* Section rhythm — mirrors Home's quiet numbered rows */
+.mcq-section{margin:0 0 22px}
 .mcq-section-head{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid var(--border);
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  margin:0 0 10px;padding:0 0 9px;border-bottom:1px solid var(--border);
 }
 .mcq-section-title{
-  font-size:13px;font-weight:500;letter-spacing:-.01em;
-  color:var(--text);font-family:var(--font-sans);margin:0;
+  font-family:var(--font-sans);font-size:13px;font-weight:500;letter-spacing:-.01em;
+  color:var(--text);margin:0;
 }
 .mcq-section-meta{font-family:var(--font-mono);font-size:10.5px;color:var(--muted2)}
 .mcq-section-action{
   background:transparent;border:0;color:var(--muted);font-family:var(--font-mono);
-  font-size:10.5px;padding:4px 0;cursor:pointer;transition:color .12s;
+  font-size:10.5px;padding:2px 0;cursor:pointer;transition:color .12s;
 }
 .mcq-section-action:hover{color:var(--text)}
 
-/* New practice block */
-.mcq-new-practice{margin:0 0 20px}
-.mcq-count-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+/* New practice — one clear entry point, like Home's search */
+.mcq-new-practice{margin:0 0 22px}
+.mcq-count-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 .mcq-count-btn{
-  width:32px;height:30px;border:1px solid var(--border);border-radius:6px;
-  background:transparent;color:var(--text);font-size:12.5px;font-weight:500;
-  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
-  transition:background-color .12s,border-color .12s,color .12s;font-family:var(--font-mono);
+  min-width:34px;height:30px;padding:0 8px;border:1px solid var(--border);border-radius:8px;
+  background:transparent;color:var(--muted);font-size:12px;font-weight:500;font-family:var(--font-mono);
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:background-color .12s,border-color .12s,color .12s;
 }
-.mcq-count-btn:hover:not(.active){border-color:var(--border-strong);background:var(--surface-hover)}
-.mcq-count-btn.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.mcq-count-btn:hover:not(.active){border-color:var(--border-strong);color:var(--text);background:var(--surface-hover)}
+.mcq-count-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .mcq-count-hint{font-family:var(--font-mono);font-size:10.5px;color:var(--muted2);margin-left:auto}
 @media (max-width:560px){.mcq-count-hint{margin-left:8px}}
 .mcq-topic-row{display:flex;gap:8px;align-items:stretch}
-.mcq-topic-row .field{margin:0;flex:1;min-width:0}
-.mcq-topic-row .btn{flex:0 0 auto;padding:0 18px;white-space:nowrap}
+.mcq-topic-row .field{
+  flex:1;min-width:0;margin:0;min-height:48px;padding:0 14px;
+  border:1px solid var(--border);border-radius:10px;background:transparent;
+  font-family:var(--font-mono);font-size:12px;
+}
+.mcq-topic-row .field::placeholder{font-family:var(--font-mono);font-size:11.5px;color:var(--muted2)}
+.mcq-topic-row .field:hover{border-color:var(--border-strong);background:var(--surface)}
+.mcq-topic-row .field:focus{border-color:var(--accent);background:var(--surface)}
+.mcq-topic-row .btn{
+  flex:0 0 auto;min-height:48px;padding:0 20px;border-radius:10px;
+  font-size:12.5px;font-weight:500;
+}
 @media (max-width:560px){.mcq-topic-row{flex-direction:column}.mcq-topic-row .btn{width:100%}}
 
-/* Search - matches home .search-wrap */
-.mcq-search-wrap{margin:0 0 12px}
-.mcq-search-wrap .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted2);width:16px;height:16px}
+/* Search — same shape as Home's search */
+.mcq-search-wrap{margin:0 0 10px}
+.mcq-search-wrap .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted2);width:16px;height:16px}
 .mcq-search{
-  width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border);border-radius:8px;
-  background:var(--bg);color:var(--text);font-size:13px;font-family:var(--font-mono);
+  width:100%;min-height:44px;margin:0;padding:0 12px 0 38px;
+  border:1px solid var(--border);border-radius:10px;background:transparent;
+  color:var(--text);font-family:var(--font-mono);font-size:12px;
 }
-.mcq-search:focus{border-color:var(--accent);outline:none;background:var(--surface)}
-.mcq-rate-limit{font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:4px 0 8px;text-align:right}
+.mcq-search::placeholder{font-family:var(--font-mono);font-size:11.5px;color:var(--muted2)}
+.mcq-search:hover{border-color:var(--border-strong);background:var(--surface)}
+.mcq-search:focus{border-color:var(--accent);background:var(--surface);outline:none}
+.mcq-rate-limit{font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:6px 0 0;text-align:right}
 
-/* Rows (PDFs + sessions) - matches home .action-row style */
+/* Rows — text only, numbered like Home, no icons */
 .mcq-list{display:flex;flex-direction:column;border-top:1px solid var(--border)}
 .mcq-pdf-card,.mcq-session-card{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;
-  padding:14px 0;border-bottom:1px solid var(--border);background:transparent;
+  display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--border);background:transparent;
   max-width:none;margin:0;transition:background-color .12s;
 }
 .mcq-pdf-card:hover,.mcq-session-card:hover{background:var(--surface)}
-.mcq-pdf-info,.mcq-session-info{min-width:0;display:flex;flex-direction:column;gap:3px}
-.mcq-pdf-info strong,.mcq-session-info strong{font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.mcq-row-index{font-family:var(--font-mono);font-size:10px;color:var(--muted2);align-self:start;padding-top:3px}
+.mcq-pdf-info,.mcq-session-info{min-width:0;display:flex;flex-direction:column;gap:2px}
+.mcq-pdf-info strong,.mcq-session-info strong{font-size:13px;font-weight:500;letter-spacing:-.01em;overflow-wrap:anywhere}
 .mcq-pdf-info small,.mcq-session-info small{font-family:var(--font-mono);font-size:10.5px;color:var(--muted2);overflow-wrap:anywhere}
-.mcq-pdf-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px}
 .mcq-pdf-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .mcq-pdf-status{
-  font-family:var(--font-mono);font-size:10px;padding:3px 8px;border-radius:4px;
+  font-family:var(--font-mono);font-size:10px;padding:2px 8px;border-radius:5px;
   border:1px solid var(--border);color:var(--muted);white-space:nowrap;background:transparent;
 }
 .mcq-pdf-status.ready{color:var(--green);border-color:var(--green)}
 .mcq-pdf-status.generating{color:var(--amber);border-color:var(--amber)}
 .mcq-pdf-status.failed{color:var(--red);border-color:var(--red)}
 .mcq-pdf-status.none{color:var(--muted2);border-color:var(--border-strong)}
-.mcq-empty{text-align:left;color:var(--muted);padding:14px 0;font-size:12.5px;font-family:var(--font-mono);line-height:1.6}
+.mcq-chevron{color:var(--muted2);display:grid;place-items:center;flex-shrink:0}
+.mcq-chevron .ic{width:13px;height:13px}
+.mcq-empty{text-align:left;color:var(--muted);padding:14px 0;font-size:12px;font-family:var(--font-mono);line-height:1.6}
 .mcq-empty .ic{width:16px;height:16px;stroke-width:1.5;margin-bottom:6px;color:var(--muted2)}
 
-/* Practice view - minimal, matches home content density */
-.mcq-practice-shell{max-width:720px;margin:0 auto}
-.mcq-practice-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--border)}
-.mcq-practice-title{font-family:var(--font-mono);font-size:10.5px;color:var(--muted2);letter-spacing:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mcq-progress{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+/* Practice — reading view, nothing decorative */
+.mcq-practice-shell{max-width:680px;margin:0 auto}
+.mcq-practice-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 0 16px;padding:0 0 10px;border-bottom:1px solid var(--border);
+}
+.mcq-practice-title{font-size:12.5px;font-weight:500;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mcq-practice-head .btn{padding:6px 12px;font-size:11.5px}
+.mcq-progress{display:flex;align-items:center;gap:12px;margin:0 0 18px}
 .mcq-progress-text{font-family:var(--font-mono);font-size:10.5px;color:var(--muted2);white-space:nowrap}
 .mcq-progress-bar{flex:1;height:2px;background:var(--border);border-radius:1px;overflow:hidden}
 .mcq-progress-fill{height:100%;background:var(--accent);width:0%;transition:width .2s ease}
 .mcq-question-card{background:transparent;border:0;padding:0;margin:0 0 16px}
-.mcq-meta{display:flex;gap:8px;align-items:center;margin:0 0 10px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
-.mcq-meta .tag{color:var(--muted2);font-weight:400;letter-spacing:0;padding:0 6px;border:1px solid var(--border);border-radius:4px;background:transparent;font-size:9.5px}
-.mcq-qtext{font-size:16.5px;line-height:1.45;margin:0 0 14px;font-weight:500;letter-spacing:-.01em;overflow-wrap:anywhere}
+.mcq-meta{display:flex;gap:8px;align-items:center;margin:0 0 12px;flex-wrap:wrap;font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
+.mcq-meta .tag{border:1px solid var(--border);border-radius:5px;padding:1px 7px;background:transparent;color:var(--muted2);font-size:9.5px;font-weight:400}
+.mcq-qtext{font-size:17px;line-height:1.45;margin:0 0 16px;font-weight:500;letter-spacing:-.015em;overflow-wrap:anywhere}
 .mcq-options{display:flex;flex-direction:column;gap:8px}
 .mcq-option{
   position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;
-  padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:transparent;
-  color:var(--text);text-align:left;cursor:pointer;transition:border-color .12s,background-color .12s;
+  min-height:48px;padding:10px 14px;border:1px solid var(--border);border-radius:10px;
+  background:transparent;color:var(--text);text-align:left;cursor:pointer;
+  transition:border-color .12s,background-color .12s;
 }
 .mcq-option:hover:not(.locked){border-color:var(--border-strong);background:var(--surface)}
 .mcq-option input{position:absolute;opacity:0;pointer-events:none}
 .mcq-option-letter{
-  width:24px;height:24px;display:grid;place-items:center;border-radius:6px;
+  width:26px;height:26px;display:grid;place-items:center;border-radius:7px;
   border:1px solid var(--border);font-family:var(--font-mono);font-size:11px;font-weight:500;
   color:var(--muted2);background:var(--bg);transition:all .12s;
 }
 .mcq-option.selected{border-color:var(--accent)}
 .mcq-option.selected .mcq-option-letter{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-.mcq-option.correct{border-color:var(--green);background:var(--green-soft)}
-.mcq-option.correct .mcq-option-letter{border-color:var(--green);color:var(--green);background:transparent}
-.mcq-option.wrong{border-color:var(--red);background:var(--red-soft)}
-.mcq-option.wrong .mcq-option-letter{border-color:var(--red);color:var(--red);background:transparent}
+.mcq-option.correct{border-color:var(--green)}
+.mcq-option.correct .mcq-option-letter{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.mcq-option.wrong{border-color:var(--red)}
+.mcq-option.wrong .mcq-option-letter{border-color:var(--red);color:var(--red);background:var(--red-soft)}
 .mcq-option.locked{cursor:default}
 .mcq-option-label{font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
-.mcq-option-mark{font-weight:700;font-size:13px}
+.mcq-option-mark{font-weight:600;font-size:13px}
+.mcq-option.correct .mcq-option-mark{color:var(--green)}
+.mcq-option.wrong .mcq-option-mark{color:var(--red)}
 .mcq-check{margin-top:14px}
 .mcq-explanation{
-  margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid var(--border);
+  margin-top:12px;padding:12px 14px;border-radius:8px;border:1px solid var(--border);
   font-size:12.5px;line-height:1.55;color:var(--text);white-space:pre-line;background:var(--surface);
 }
 .mcq-explanation.correct{border-color:var(--green)}
@@ -591,47 +614,53 @@ label.f-label{
 .mcq-nav{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .mcq-nav .btn{flex:1 1 0;min-width:0}
 
-/* Result - minimal */
+/* Result — restrained */
 .mcq-result{max-width:560px;margin:0 auto}
-.mcq-result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:20px;margin:0 0 16px}
-.mcq-result-label{font-family:var(--font-mono);font-size:10.5px;color:var(--muted2);letter-spacing:.04em;text-transform:uppercase;margin:0 0 10px}
-.mcq-score{font-size:48px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.mcq-result-card{background:transparent;border:1px solid var(--border);border-radius:10px;padding:22px;margin:0 0 16px}
+.mcq-result-label{font-family:var(--font-mono);font-size:10.5px;color:var(--muted2);margin:0 0 8px}
+.mcq-score{font-size:36px;font-weight:600;letter-spacing:-.03em;line-height:1}
 .mcq-score.correct{color:var(--green)}
 .mcq-score.incorrect{color:var(--red)}
-.mcq-result-message{font-size:13px;color:var(--muted);margin:10px 0 0}
-.mcq-result-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 16px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
-.mcq-result-meta span{font-family:var(--font-mono);font-size:10px;color:var(--muted2);display:flex;flex-direction:column;gap:2px}
-.mcq-result-meta strong{font-size:18px;color:var(--text);font-weight:600}
+.mcq-result-message{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.mcq-result-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)}
+.mcq-result-meta span{font-family:var(--font-mono);font-size:10.5px;color:var(--muted2);display:flex;flex-direction:column;gap:2px}
+.mcq-result-meta strong{font-size:16px;color:var(--text);font-weight:600}
 .mcq-result-actions{display:flex;gap:8px;flex-wrap:wrap}
 
-/* Generation modal */
-.mcq-gen-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px}
-.mcq-gen-modal{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
-.mcq-gen-title{font-size:15px;font-weight:600;margin:0 0 4px}
-.mcq-gen-sub{font-size:12px;color:var(--muted);margin:0 0 14px}
-.mcq-gen-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin:12px 0}
-.mcq-gen-fill{height:100%;width:0%;background:var(--accent);transition:width .3s ease}
-.mcq-gen-stage{font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:8px 0 0;text-align:left}
+/* Generating */
+#mcqViewGenerating .panel{text-align:left;padding:20px}
+#mcqViewGenerating .mcq-gen-title{font-size:14px;font-weight:500;margin:0 0 6px}
+#mcqViewGenerating .muted{font-size:12.5px;color:var(--muted);margin:0 0 12px}
 .mcq-gen-progress{font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:4px 0 0;min-height:14px}
+
+/* Generation modal — same visual language */
+.mcq-gen-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:16px}
+.mcq-gen-modal{width:100%;max-width:400px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+.mcq-gen-title{font-size:14px;font-weight:500;margin:0 0 6px}
+.mcq-gen-sub{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+.mcq-gen-bar{height:2px;background:var(--border);border-radius:1px;overflow:hidden;margin:12px 0}
+.mcq-gen-fill{height:100%;width:0%;background:var(--accent);transition:width .3s ease}
+.mcq-gen-stage{font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:8px 0 0}
 .mcq-gen-cancel{width:100%;margin-top:16px}
 
-/* Notepad overlay */
+/* Upload notepad — same visual language */
 .mcq-notepad-overlay{position:fixed;inset:0;background:var(--bg);z-index:2000;display:flex;flex-direction:column}
 .mcq-notepad-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface)}
-.mcq-notepad-header .panel-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcq-notepad-header .panel-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:500}
 .mcq-notepad-header .btn{flex-shrink:0}
-.notepad-topic{width:100%;max-width:720px;margin:0 auto;padding:10px 14px;font-size:14px}
-.notepad-textarea{flex:1;width:100%;max-width:900px;margin:0 auto;padding:14px;font-size:14px;line-height:1.6;border:none;border-radius:0;resize:vertical;min-height:340px;font-family:inherit;box-sizing:border-box}
+.notepad-topic{width:100%;max-width:720px;margin:0 auto;padding:10px 14px;font-size:13px}
+.notepad-textarea{flex:1;width:100%;max-width:900px;margin:0 auto;padding:14px;font-size:13.5px;line-height:1.6;border:none;border-radius:0;resize:vertical;min-height:340px;font-family:inherit;box-sizing:border-box}
 .notepad-textarea:focus{outline:2px solid var(--accent);outline-offset:-2px}
 .notepad-status{margin:10px 0;padding:10px 16px;text-align:center;font-weight:500}
-.notepad-status.success{color:var(--green);border-color:var(--green);background:rgba(91,211,139,.08)}
+.notepad-status.success{color:var(--green);border-color:var(--green)}
 .mcq-notepad-hint{padding:0 16px 16px 16px;font-size:10px;color:var(--muted2);font-family:var(--font-mono)}
 
 /* Mobile */
 @media (max-width:640px){
-  .mcq-pdf-card,.mcq-session-card{grid-template-columns:minmax(0,1fr);gap:8px}
-  .mcq-pdf-actions{justify-content:flex-start;width:100%}
+  .mcq-pdf-card,.mcq-session-card{grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start}
+  .mcq-pdf-actions{grid-column:2;justify-content:flex-start;width:100%;margin-top:4px}
   .mcq-options{gap:6px}
+  .mcq-option{min-height:46px;padding:10px 12px}
   .mcq-result-meta{grid-template-columns:1fr 1fr;gap:8px 12px}
   .mcq-nav .btn{flex:1 1 auto}
 }
@@ -1592,8 +1621,8 @@ Q: Next question... Ans: A
             <span class="mcq-count-hint" id="mcqCountHint">10 questions</span>
           </div>
           <div class="mcq-topic-row">
-            <input id="mcqTopicInput" class="field" type="text" placeholder="e.g. Tridosha, Panchakarma…" maxlength="120" onkeydown="if(event.key==='Enter')startTopicPractice()">
-            <button class="btn" onclick="startTopicPractice()"><svg class="ic ic-sm"><use href="#i-mcq"/></svg>Start</button>
+            <input id="mcqTopicInput" class="field" type="text" placeholder="Topic or chapter name" aria-label="Topic or chapter name" maxlength="120" onkeydown="if(event.key==='Enter')startTopicPractice()">
+            <button class="btn" onclick="startTopicPractice()">Start practice</button>
           </div>
         </div>
 
@@ -1607,7 +1636,7 @@ Q: Next question... Ans: A
             <svg class="ic"><use href="#i-search"/></svg>
             <input id="mcqPdfSearch" class="field mcq-search" type="search" placeholder="Search your PDFs…" aria-label="Search PDFs" oninput="filterMcqPdfs(this.value)">
           </div>
-          <div id="mcqPdfList" class="mcq-list"><div class="mcq-empty"><svg class="ic"><use href="#i-folder"/></svg><br>Loading PDFs…</div></div>
+          <div id="mcqPdfList" class="mcq-list"><div class="mcq-empty">Loading PDFs…</div></div>
         </div>
 
         <!-- Previous practice -->
@@ -1616,7 +1645,7 @@ Q: Next question... Ans: A
             <h2 class="mcq-section-title">Previous practice</h2>
             <button class="mcq-section-action" onclick="clearMcqPage()">Clear view</button>
           </div>
-          <div id="mcqSessionList" class="mcq-list"><div class="mcq-empty"><svg class="ic"><use href="#i-history"/></svg><br>Loading sessions…</div></div>
+          <div id="mcqSessionList" class="mcq-list"><div class="mcq-empty">Loading sessions…</div></div>
         </div>
       </div>
 
@@ -1691,8 +1720,6 @@ Q: Next question... Ans: A
         </div>
       </div>
     </section>
-
-    <!-- ADD MCQs FROM TOPIC -->
 
     <!-- ADD MCQs FROM TOPIC -->
     <!-- PROFILE -->
@@ -7074,6 +7101,16 @@ function showMcqView(view){
   }
 }
 
+function makeMcqEmpty(message){
+  return makeElement("div","mcq-empty",message);
+}
+
+function makeMcqChevron(){
+  const span = makeElement("span","mcq-chevron");
+  span.innerHTML = '<svg class="ic"><use href="#i-right"/></svg>';
+  return span;
+}
+
 function setMcqStatus(message, type=""){
   const el = document.getElementById("mcqStatus");
   if(el){
@@ -7238,8 +7275,8 @@ window.loadMcqPractice = async function(){
 
   if(!currentUser){
     showMcqView("start");
-    pdfList.replaceChildren(makeEmptyState("Sign in with Google to generate MCQ practice from your PDFs.","i-folder"));
-    sessionList.replaceChildren(makeEmptyState("Sign in to see your practice sessions.","i-history"));
+    pdfList.replaceChildren(makeMcqEmpty("Sign in with Google to generate MCQ practice from your PDFs."));
+    sessionList.replaceChildren(makeMcqEmpty("Sign in to see your practice sessions."));
     if(rateEl) rateEl.textContent = "";
     return;
   }
@@ -7288,8 +7325,8 @@ window.loadMcqPractice = async function(){
     console.error("MCQ start:", error);
     const message = mcqErrorMessage(error,"Could not load MCQ practice.");
     setMcqStatus(message,"error");
-    pdfList.replaceChildren(makeEmptyState(message,"i-folder"));
-    sessionList.replaceChildren(makeEmptyState(message,"i-history"));
+    pdfList.replaceChildren(makeMcqEmpty(message));
+    sessionList.replaceChildren(makeMcqEmpty(message));
     if(rateEl) rateEl.textContent = "";
   }
 };
@@ -7299,16 +7336,17 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
   if(!list) return;
   list.replaceChildren();
   if(!pdfs.length){
-    list.appendChild(makeEmptyState("No PDFs uploaded yet. Upload notes or test papers first, then generate MCQs from them.","i-folder"));
+    list.appendChild(makeMcqEmpty("No PDFs uploaded yet. Upload notes or test papers first, then generate MCQs from them."));
     return;
   }
 
-  pdfs.forEach(pdf=>{
+  pdfs.forEach((pdf, idx)=>{
     const session = sessionByPdf[pdf.id];
     const attempt = session ? attemptBySession[session.id] : null;
     const completed = !!attempt && !!attempt.completed_at;
     const card = makeElement("div","mcq-pdf-card");
 
+    card.appendChild(makeElement("span","mcq-row-index",String(idx + 1).padStart(2,"0")));
     const info = makeElement("div","mcq-pdf-info");
     info.appendChild(makeElement("strong","",pdf.file_name || "PDF document"));
     const meta = [];
@@ -7339,6 +7377,7 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
     button.style.padding = "6px 10px";
     button.style.fontSize = "12px";
     actions.appendChild(button);
+    actions.appendChild(makeMcqChevron());
 
     card.appendChild(actions);
     list.appendChild(card);
@@ -7365,7 +7404,7 @@ window.clearMcqPage = function(){
   const list = document.getElementById("mcqSessionList");
   if(list){
     list.replaceChildren();
-    list.appendChild(makeEmptyState("Page cleared. Your sessions are still saved — reload to see them again.","i-history"));
+    list.appendChild(makeMcqEmpty("Page cleared. Your sessions are still saved — reload to see them again."));
   }
 };
 
@@ -7374,14 +7413,15 @@ function renderMcqSessionList(sessions, attemptBySession){
   if(!list) return;
   list.replaceChildren();
   if(!sessions.length){
-    list.appendChild(makeEmptyState("No practice sessions yet. Generate MCQs from a PDF above.","i-history"));
+    list.appendChild(makeMcqEmpty("No practice sessions yet. Generate MCQs from a PDF above."));
     return;
   }
 
-  sessions.forEach(session=>{
+  sessions.forEach((session, idx)=>{
     const attempt = attemptBySession[session.id];
     const card = makeElement("div","mcq-session-card");
 
+    card.appendChild(makeElement("span","mcq-row-index",String(idx + 1).padStart(2,"0")));
     const info = makeElement("div","mcq-session-info");
     info.appendChild(makeElement("strong","",session.title || "MCQ Practice"));
     const meta = [`${session.total_questions} questions`, formatDate(session.created_at)];
@@ -7417,6 +7457,7 @@ function renderMcqSessionList(sessions, attemptBySession){
     del.style.padding = "6px 10px";
     del.style.fontSize = "12px";
     actions.appendChild(del);
+    actions.appendChild(makeMcqChevron());
 
     card.appendChild(actions);
     list.appendChild(card);
