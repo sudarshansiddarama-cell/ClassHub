@@ -101,7 +101,7 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function callGroq(prompt: string, temperature = 0.2, jsonMode = true): Promise<string> {
+async function callGroq(prompt: string, temperature = 0.2, jsonMode = true, maxTokens = 3000): Promise<string> {
   let response: Response;
   try {
     const headers: Record<string, string> = {
@@ -112,7 +112,6 @@ async function callGroq(prompt: string, temperature = 0.2, jsonMode = true): Pro
       headers["HTTP-Referer"] = AI_SITE_URL;
       headers["X-Title"] = "ClassHub";
     }
-    const maxTokens = 3000;
     const body: Record<string, unknown> = {
       model: AI_MODEL,
       messages: [
@@ -584,7 +583,7 @@ async function handleGenerate(supabase: any, admin: any, user: any, body: any): 
 
     for (let attempt = 0; attempt < 2 && collected.size < count; attempt++) {
       try {
-        const content = await callGroq(prompt);
+        const content = await callGroq(prompt, 0.2, true, Math.max(3000, aiNeeded * 250));
         for (const question of parseGeneratedQuestions(content)) {
           const key = question.question.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
           if (!collected.has(key) && collected.size < count) collected.set(key, question);
