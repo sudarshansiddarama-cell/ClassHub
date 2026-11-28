@@ -7098,6 +7098,8 @@ window.publishCommunityPost = async function(){
 /* ================= MCQ PRACTICE ================= */
 const MCQ_ENDPOINT = `${SUPABASE_URL}/functions/v1/mcq`;
 const MCQ_REQUEST_TIMEOUT_MS = 180000;
+const MCQ_PDF_MATCH_TIMEOUT_MS = 2000;
+const MCQ_TOPIC_AI_TIMEOUT_MS = 5000;
 
 let mcqState = {
   sessionId: null,
@@ -7276,7 +7278,7 @@ function mcqOptionText(question, index){
   return option ? option.text : "";
 }
 
-async function mcqFetch(action, body, signal){
+async function mcqFetch(action, body, signal, timeoutMs = MCQ_REQUEST_TIMEOUT_MS){
   if(!currentUser) throw new Error("Please sign in first.");
   const {data} = await db.auth.getSession();
   const token = data && data.session ? data.session.access_token : null;
@@ -7287,7 +7289,7 @@ async function mcqFetch(action, body, signal){
   const timer = setTimeout(()=>{
     timedOut = true;
     controller.abort();
-  }, MCQ_REQUEST_TIMEOUT_MS);
+  }, timeoutMs);
   const forwardAbort = ()=>{ controller.abort(); };
   if(signal){
     if(signal.aborted) controller.abort();
@@ -7757,13 +7759,27 @@ window.startTopicPractice = async function(count){
   const overlay = document.getElementById("mcqGenOverlay");
   if(overlay) overlay.style.display = "flex";
   setMcqGenProgress(
-    "Preparing questions…",
-    "Looking for your uploaded MCQs first, then asking the AI to fill the rest…",
+    "Finding matches…",
+    "Matching your topic against uploaded PDFs + saved MCQs (2s)…",
     10
   );
 
+  /* If no PDF/MCQ match is found quickly, switch to AI generation. */
+  const matchTimer = setTimeout(()=>{
+    setMcqGenProgress(
+      "No PDF match…",
+      "Asking AI to create questions (5s)…",
+      45
+    );
+  }, MCQ_PDF_MATCH_TIMEOUT_MS);
+
   try{
-    const result = await mcqFetch("generateFromTopic",{topic,count:questionsCount}, mcqGenController.signal);
+    const result = await mcqFetch(
+      "generateFromTopic",
+      {topic,count:questionsCount},
+      mcqGenController.signal,
+      MCQ_TOPIC_AI_TIMEOUT_MS
+    );
     const questions = (result.questions || []).map((q)=>({
       id: q.id,
       order_index: q.order_index,
@@ -7811,6 +7827,7 @@ window.startTopicPractice = async function(count){
     setMcqStatus(mcqErrorMessage(error,"Could not prepare questions for this topic. Try another chapter name."),"error");
     showMcqView("start");
   }finally{
+    clearTimeout(matchTimer);
     mcqState.generating = false;
     mcqGenController = null;
     const overlay = document.getElementById("mcqGenOverlay");
