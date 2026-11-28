@@ -45,7 +45,7 @@ const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY") ?? "";
 const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || DEFAULT_MODEL;
 
 /* OpenRouter (OpenAI-compatible) — DeepSeek etc. */
-const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY") ?? "";
+const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY") ?? Deno.env.get("DEEPSEEK_API_KEY") ?? "";
 const OPENROUTER_MODEL = Deno.env.get("OPENROUTER_MODEL") || "deepseek/deepseek-chat";
 const AI_PROVIDER = (Deno.env.get("AI_PROVIDER") ?? (OPENROUTER_API_KEY ? "openrouter" : "groq")).toLowerCase();
 const IS_OPENROUTER = AI_PROVIDER === "openrouter";
