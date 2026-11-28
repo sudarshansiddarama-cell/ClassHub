@@ -26,6 +26,16 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY") ?? "";
 const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b";
+
+/* OpenRouter (OpenAI-compatible) — DeepSeek etc. */
+const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY") ?? "";
+const OPENROUTER_MODEL = Deno.env.get("OPENROUTER_MODEL") || "deepseek/deepseek-chat";
+const AI_PROVIDER = (Deno.env.get("AI_PROVIDER") ?? (OPENROUTER_API_KEY ? "openrouter" : "groq")).toLowerCase();
+const IS_OPENROUTER = AI_PROVIDER === "openrouter";
+const AI_MODEL = IS_OPENROUTER ? OPENROUTER_MODEL : GROQ_MODEL;
+const AI_API_KEY = IS_OPENROUTER ? OPENROUTER_API_KEY : GROQ_API_KEY;
+const AI_BASE_URL = IS_OPENROUTER ? "https://openrouter.ai/api/v1" : "https://api.groq.com/openai/v1";
+const AI_SITE_URL = Deno.env.get("CLASSHUB_SITE_URL") || "https://sudarshansiddarama-cell.github.io/ClassHub/";
 const GROQ_TIMEOUT_MS = 45_000;
 const MAX_QUESTIONS = 50;
 const MIN_TEXT_CHARS = 200;
@@ -94,27 +104,35 @@ function sleep(ms: number): Promise<void> {
 async function callGroq(prompt: string, temperature = 0.2, jsonMode = true): Promise<string> {
   let response: Response;
   try {
-    response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${AI_API_KEY}`,
+    };
+    if (IS_OPENROUTER) {
+      headers["HTTP-Referer"] = AI_SITE_URL;
+      headers["X-Title"] = "ClassHub";
+    }
+    const maxTokens = 3000;
+    const body: Record<string, unknown> = {
+      model: AI_MODEL,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are a careful academic question writer. Return only valid JSON matching the requested schema. No markdown fences, no extra prose.",
+        },
+        { role: "user", content: prompt },
+      ],
+      stream: false,
+      temperature,
+      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+    };
+    if (IS_OPENROUTER) body.max_tokens = maxTokens;
+    else body.max_completion_tokens = maxTokens;
+    response = await fetch(`${AI_BASE_URL}/chat/completions`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${GROQ_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: GROQ_MODEL,
-        messages: [
-          {
-            role: "system",
-            content:
-              "You are a careful academic question writer. Return only valid JSON matching the requested schema. No markdown fences, no extra prose.",
-          },
-          { role: "user", content: prompt },
-        ],
-        stream: false,
-        max_completion_tokens: 3000,
-        temperature,
-        ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
-      }),
+      headers,
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(GROQ_TIMEOUT_MS),
     });
   } catch (error) {
@@ -1468,7 +1486,7 @@ Deno.serve(async (request: Request) => {
   if (request.method !== "POST") {
     return json(405, { error: "Method not allowed." });
   }
-  if (!GROQ_API_KEY) {
+  if (!AI_API_KEY) {
     return json(503, { error: "The MCQ service is not configured yet.", code: "NOT_CONFIGURED" });
   }
   if (!SUPABASE_SERVICE_ROLE_KEY) {

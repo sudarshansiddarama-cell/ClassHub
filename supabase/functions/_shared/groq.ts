@@ -225,6 +225,27 @@ export function buildGroqRequest(
   return request;
 }
 
+export interface OpenRouterRequest {
+  model: string;
+  messages: GroqMessage[];
+  stream: true;
+  max_tokens: number;
+}
+
+/** Build an OpenAI-compatible streaming request for OpenRouter. */
+export function buildOpenRouterRequest(
+  model: string,
+  messages: GroqMessage[],
+  maxTokens = 4096,
+): OpenRouterRequest {
+  return {
+    model,
+    messages,
+    stream: true,
+    max_tokens: maxTokens,
+  };
+}
+
 export function upstreamErrorMessage(payload: unknown, status: number): string {
   if (payload && typeof payload === "object") {
     const record = payload as Record<string, any>;
