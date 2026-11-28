@@ -945,6 +945,11 @@ label.f-label{
   flex-shrink:0;border-top:1px solid var(--border);background:var(--bg);
   padding:6px 12px calc(6px + env(safe-area-inset-bottom));
 }
+.ai-model-label{
+  display:block;max-width:900px;margin:0 auto 6px;padding:0 4px;
+  font-family:var(--font-mono);font-size:9.5px;line-height:1.4;color:var(--muted2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .ai-compose{
   display:flex;align-items:flex-end;gap:4px;max-width:900px;margin:0 auto;
   background:var(--surface);border:1px solid var(--border);border-radius:10px;
@@ -1860,6 +1865,7 @@ Q: Next question... Ans: A
             </div>
           </div>
           <div class="ai-compose-wrap">
+            <span class="ai-model-label" id="aiModelLabel" title="Active model">model: …</span>
             <button class="ai-context-toggle auth-hidden" type="button" onclick="toggleAiContext()" aria-expanded="false" aria-controls="aiContextRow">Sources ▾</button>
             <div class="ai-context-row auth-hidden collapsed" id="aiContextRow">
               <label class="ai-context-chip" title="Search your class PDFs and attach the best excerpts">
@@ -6244,8 +6250,36 @@ function appendAiMessage(role,content,opts={}){
   return {wrap,bubble,body};
 }
 
+async function loadAiModelInfo(){
+  const el = document.getElementById("aiModelLabel");
+  if(!el) return;
+  if(!currentUser){
+    el.textContent = "model: sign in";
+    el.title = "";
+    return;
+  }
+  try{
+    const {data:sessionData,error:sessionError} = await db.auth.getSession();
+    if(sessionError) throw sessionError;
+    const token = sessionData?.session?.access_token;
+    if(!token) throw new Error("Please sign in again.");
+    const response = await fetch(AI_CHAT_ENDPOINT,{
+      method:"GET",
+      headers:{ "Authorization":`Bearer ${token}`, "apikey":SUPABASE_KEY }
+    });
+    if(!response.ok) throw new Error(`model info failed (${response.status})`);
+    const info = await response.json();
+    el.textContent = "model: " + (info.model || "unknown");
+    el.title = info.provider ? `provider: ${info.provider}` : "";
+  }catch(error){
+    el.textContent = "model: unknown";
+    el.title = "";
+  }
+}
+
 async function openAiChat(){
   updateAiComposer();
+  await loadAiModelInfo();
   if(!currentUser){
     document.getElementById("aiConversationList")?.replaceChildren(makeElement("div","ai-history-empty","Sign in to see your chats."));
     renderAiAuthGate();
@@ -6471,6 +6505,10 @@ async function sendAiMessage(textOverride){
           typing.remove();
           if(payload.title) updateAiConversationTitle(conversationId,payload.title);
           if(payload.createdAt) assistantRow.body.appendChild(makeElement("div","ai-msg-time",formatDate(payload.createdAt)));
+          if(payload.model){
+            const el = document.getElementById("aiModelLabel");
+            if(el){ el.textContent = "model: " + payload.model; el.title = payload.provider ? `provider: ${payload.provider}` : ""; }
+          }
         }else if(event.event === "error"){
           throw new Error(payload.message || "The AI could not finish that reply.");
         }

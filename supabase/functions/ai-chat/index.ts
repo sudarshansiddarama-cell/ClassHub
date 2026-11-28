@@ -84,6 +84,8 @@ function sseHeaders(): HeadersInit {
     "Cache-Control": "no-cache, no-transform",
     "Connection": "keep-alive",
     "X-Accel-Buffering": "no",
+    "X-ClassHub-Model": AI_MODEL,
+    "X-ClassHub-Provider": AI_PROVIDER,
   };
 }
 
@@ -188,6 +190,23 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders });
   }
+
+  if (request.method === "GET") {
+    const authHeader = request.headers.get("Authorization") ?? "";
+    if (!authHeader.startsWith("Bearer ")) {
+      return json(401, { error: "Please sign in to use the AI assistant." });
+    }
+    const supabase = createClient(SUPABASE_URL, request.headers.get("apikey") || SUPABASE_ANON_KEY, {
+      global: { headers: { Authorization: authHeader } },
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData?.user) {
+      return json(401, { error: "Please sign in again." });
+    }
+    return json(200, { model: AI_MODEL, provider: AI_PROVIDER });
+  }
+
   if (request.method !== "POST") {
     return json(405, { error: "Method not allowed." });
   }
@@ -494,6 +513,8 @@ Deno.serve(async (request: Request) => {
           messageId: assistantMessageId,
           title,
           createdAt: assistantCreatedAt,
+          model: AI_MODEL,
+          provider: AI_PROVIDER,
         });
       }
 
