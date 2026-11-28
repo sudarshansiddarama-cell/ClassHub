@@ -494,6 +494,22 @@ label.f-label{
 }
 .mcq-action:hover{color:var(--accent)}
 
+/* Plus action sits on the breadcrumb line */
+.page-crumbs .mcq-plus{margin-left:auto;width:28px;height:28px}
+.mcq-subject{border-bottom:1px solid var(--border)}
+.mcq-subject-head{
+  width:100%;display:flex;align-items:center;gap:10px;padding:12px 0;
+  background:transparent;border:0;color:var(--text);text-align:left;cursor:pointer;
+}
+.mcq-subject-name{font-size:13px;font-weight:500;flex:1;min-width:0;overflow-wrap:anywhere}
+.mcq-subject-count{font-family:var(--font-mono);font-size:10.5px;color:var(--muted2);white-space:nowrap}
+.mcq-subject-head .mcq-chevron .ic{transition:transform .12s}
+.mcq-subject-head.open .mcq-chevron .ic{transform:rotate(90deg)}
+.mcq-subject-body{display:none;padding:0 0 8px 20px}
+.mcq-subject-body.open{display:block}
+.mcq-subject-body .mcq-pdf-card{padding:8px 0;border-bottom:0}
+.mcq-subject-body .mcq-pdf-card:last-child{border-bottom:0}
+
 /* Section rhythm — mirrors Home's quiet numbered rows */
 .mcq-section{margin:0 0 16px}
 .mcq-section-head{
@@ -1593,12 +1609,6 @@ body.sheet-open{overflow:hidden}
 
     <!-- MCQ PRACTICE -->
     <section id="mcq-practice" class="page mcq-view-start">
-      <div class="section-head mcq-start-only">
-        <p class="page-sub">Generate MCQs from your PDFs and practice them.</p>
-        <div class="section-head-row mcq-start-only" style="justify-content:flex-end">
-          <button class="icon-btn" onclick="openUploadMcqPanel()" title="Add MCQs" aria-label="Add MCQs"><svg class="ic"><use href="#i-plus"/></svg></button>
-        </div>
-      </div>
       <div id="mcqStatus" class="status" aria-live="polite"></div>
 
       <!-- UPLOAD MCQs — FULL SCREEN NOTEPAD (hidden by default) -->
@@ -7128,6 +7138,18 @@ function makeMcqChevron(){
   return span;
 }
 
+function attachMcqPlus(){
+  const crumbs = document.querySelector("#mcq-practice > .page-crumbs");
+  if(!crumbs || crumbs.querySelector(".mcq-plus")) return;
+  const btn = makeElement("button","icon-btn mcq-plus");
+  btn.type = "button";
+  btn.title = "Add MCQs";
+  btn.setAttribute("aria-label","Add MCQs");
+  btn.innerHTML = '<svg class="ic"><use href="#i-plus"/></svg>';
+  btn.addEventListener("click",()=>openUploadMcqPanel());
+  crumbs.appendChild(btn);
+}
+
 function setMcqStatus(message, type=""){
   const el = document.getElementById("mcqStatus");
   if(el){
@@ -7159,11 +7181,17 @@ function setMcqGenProgress(title, detail, progress){
 /* PDF Search Filter */
 function filterMcqPdfs(query){
   const q = (query || "").toLowerCase().trim();
-  document.querySelectorAll("#mcqPdfList .mcq-pdf-card").forEach(card=>{
-    const name = card.querySelector(".mcq-pdf-info strong");
-    const meta = card.querySelector(".mcq-pdf-info small");
-    const text = (name?.textContent || "") + " " + (meta?.textContent || "");
-    card.style.display = !q || text.toLowerCase().includes(q) ? "flex" : "none";
+  document.querySelectorAll("#mcqPdfList .mcq-subject").forEach(group=>{
+    let visible = 0;
+    group.querySelectorAll(".mcq-pdf-card").forEach(card=>{
+      const name = card.querySelector(".mcq-pdf-info strong");
+      const meta = card.querySelector(".mcq-pdf-info small");
+      const text = (name?.textContent || "") + " " + (meta?.textContent || "");
+      const show = !q || text.toLowerCase().includes(q);
+      card.style.display = show ? "grid" : "none";
+      if(show) visible++;
+    });
+    group.style.display = visible ? "" : "none";
   });
 }
 
@@ -7281,6 +7309,7 @@ function mcqStatusClass(status){
 }
 
 window.loadMcqPractice = async function(){
+  attachMcqPlus();
   const pdfList = document.getElementById("mcqPdfList");
   const sessionList = document.getElementById("mcqSessionList");
   const rateEl = document.getElementById("mcqRateLimit");
@@ -7357,45 +7386,74 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
     return;
   }
 
-  pdfs.forEach((pdf, idx)=>{
-    const session = sessionByPdf[pdf.id];
-    const attempt = session ? attemptBySession[session.id] : null;
-    const completed = !!attempt && !!attempt.completed_at;
-    const card = makeElement("div","mcq-pdf-card");
+  const preferred = ["Sanskrit","Padarth Vijnana","Samhita Adhyayan-1","Rachana Sharira","Kriya Sharira"];
+  const groups = new Map();
+  pdfs.forEach(pdf=>{
+    const key = pdf.subject || "Other";
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(pdf);
+  });
+  const keys = [
+    ...preferred.filter(k=>groups.has(k)),
+    ...[...groups.keys()].filter(k=>!preferred.includes(k)).sort((a,b)=>a.localeCompare(b))
+  ];
 
-    card.appendChild(makeElement("span","mcq-row-index",String(idx + 1).padStart(2,"0")));
-    const info = makeElement("div","mcq-pdf-info");
-    info.appendChild(makeElement("strong","",pdf.file_name || "PDF document"));
-    const meta = [];
-    if(pdf.subject) meta.push(pdf.subject);
-    if(pdf.subcategory) meta.push(pdf.subcategory);
-    if(completed) meta.push(`Score ${attempt.score}/${attempt.total}`);
-    info.appendChild(makeElement("small","",meta.join(" · ")));
-    card.appendChild(info);
+  keys.forEach(key=>{
+    const items = groups.get(key);
+    const group = makeElement("div","mcq-subject");
+    const head = makeElement("button","mcq-subject-head open");
+    head.type = "button";
+    head.appendChild(makeElement("span","mcq-subject-name",key));
+    head.appendChild(makeElement("span","mcq-subject-count",items.length + (items.length === 1 ? " PDF" : " PDFs")));
+    head.appendChild(makeMcqChevron());
+    const body = makeElement("div","mcq-subject-body open");
+    head.addEventListener("click",()=>{
+      const open = body.classList.toggle("open");
+      head.classList.toggle("open",open);
+    });
+    group.appendChild(head);
+    group.appendChild(body);
 
-    const actions = makeElement("div","mcq-pdf-actions");
-    actions.appendChild(makeElement(
-      "span",
-      "mcq-pdf-status " + (completed ? "ready" : mcqStatusClass(session ? session.status : "none")),
-      completed ? "Completed" : (session && session.status === "ready" ? `${session.total_questions} Qs` : mcqStatusLabel(session ? session.status : "none"))
-    ));
+    items.forEach((pdf, idx)=>{
+      const session = sessionByPdf[pdf.id];
+      const attempt = session ? attemptBySession[session.id] : null;
+      const completed = !!attempt && !!attempt.completed_at;
+      const card = makeElement("div","mcq-pdf-card");
 
-    let button;
-    if(completed){
-      button = makeButton("Practice Again",()=>startMcqPractice(session.id),"mcq-action");
-    }else if(session && session.status === "ready"){
-      button = makeButton("Start Practice",()=>startMcqPractice(session.id),"mcq-action");
-    }else if(session && session.status === "generating"){
-      button = makeButton("Generating…",()=>{},"mcq-action");
-      button.disabled = true;
-    }else{
-      button = makeButton(session && session.status === "failed" ? "Retry" : "Generate MCQs",()=>generateMcq(pdf.id),"mcq-action");
-    }
-    actions.appendChild(button);
-    actions.appendChild(makeMcqChevron());
+      card.appendChild(makeElement("span","mcq-row-index",String(idx + 1).padStart(2,"0")));
+      const info = makeElement("div","mcq-pdf-info");
+      info.appendChild(makeElement("strong","",pdf.file_name || "PDF document"));
+      const meta = [];
+      if(pdf.subcategory) meta.push(pdf.subcategory);
+      if(completed) meta.push(`Score ${attempt.score}/${attempt.total}`);
+      info.appendChild(makeElement("small","",meta.join(" · ")));
+      card.appendChild(info);
 
-    card.appendChild(actions);
-    list.appendChild(card);
+      const actions = makeElement("div","mcq-pdf-actions");
+      actions.appendChild(makeElement(
+        "span",
+        "mcq-pdf-status " + (completed ? "ready" : mcqStatusClass(session ? session.status : "none")),
+        completed ? "Completed" : (session && session.status === "ready" ? `${session.total_questions} Qs` : mcqStatusLabel(session ? session.status : "none"))
+      ));
+
+      let button;
+      if(completed){
+        button = makeButton("Practice Again",()=>startMcqPractice(session.id),"mcq-action");
+      }else if(session && session.status === "ready"){
+        button = makeButton("Start Practice",()=>startMcqPractice(session.id),"mcq-action");
+      }else if(session && session.status === "generating"){
+        button = makeButton("Generating…",()=>{},"mcq-action");
+        button.disabled = true;
+      }else{
+        button = makeButton(session && session.status === "failed" ? "Retry" : "Generate MCQs",()=>generateMcq(pdf.id),"mcq-action");
+      }
+      actions.appendChild(button);
+      actions.appendChild(makeMcqChevron());
+      card.appendChild(actions);
+      body.appendChild(card);
+    });
+
+    list.appendChild(group);
   });
 }
 
