@@ -688,6 +688,18 @@ label.f-label{
 .notepad-status.success{color:var(--green);border-color:var(--green)}
 .mcq-notepad-hint{padding:0 16px 16px 16px;font-size:10px;color:var(--muted2);font-family:var(--font-mono)}
 
+/* Review */
+.mcq-continue{margin-top:8px}
+.mcq-review-list{display:flex;flex-direction:column;gap:0}
+.mcq-review-item{padding:12px 0;border-top:1px solid var(--border)}
+.mcq-review-q{font-size:13.5px;font-weight:500;margin:0 0 6px;line-height:1.45}
+.mcq-review-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:0 0 8px}
+.mcq-review-ans{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tag{border:1px solid var(--border);border-radius:5px;padding:1px 7px;background:transparent;color:var(--muted2);font-size:9.5px;font-weight:400}
+.tag.correct{color:var(--green);border-color:var(--green)}
+.tag.wrong{color:var(--red);border-color:var(--red)}
+.mcq-review-expl{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+
 /* Mobile */
 @media (max-width:640px){
   .mcq-pdf-card,.mcq-session-card{grid-template-columns:20px minmax(0,1fr);gap:8px;align-items:start}
@@ -1645,11 +1657,13 @@ Q: Next question... Ans: A
             <button class="mcq-count-btn" type="button" onclick="setMcqCount(20)">20</button>
             <button class="mcq-count-btn" type="button" onclick="setMcqCount(30)">30</button>
             <button class="mcq-count-btn" type="button" onclick="setMcqCount(50)">50</button>
-            <span class="mcq-count-hint" id="mcqCountHint">10 questions</span>
           </div>
           <div class="mcq-topic-row">
             <input id="mcqTopicInput" class="field" type="text" placeholder="Topic or chapter name" aria-label="Topic or chapter name" maxlength="120" onkeydown="if(event.key==='Enter')startTopicPractice()">
             <button class="btn" onclick="startTopicPractice()">Start practice</button>
+          </div>
+          <div class="mcq-continue" id="mcqContinueWrap" style="display:none">
+            <button type="button" class="mcq-action" id="mcqContinueBtn">Continue last practice →</button>
           </div>
         </div>
 
@@ -1670,7 +1684,7 @@ Q: Next question... Ans: A
         <div class="mcq-section">
           <div class="mcq-section-head">
             <h2 class="mcq-section-title">Previous practice</h2>
-            <button class="mcq-section-action" onclick="clearMcqPage()">Clear view</button>
+            <button class="mcq-section-action" onclick="clearMcqPage()">Reset view</button>
           </div>
           <div id="mcqSessionList" class="mcq-list"><div class="mcq-empty">Loading sessions…</div></div>
         </div>
@@ -1731,8 +1745,20 @@ Q: Next question... Ans: A
           </div>
           <div class="mcq-result-actions">
             <button class="btn secondary" onclick="retryMcqPractice()">Retry practice</button>
+            <button class="btn ghost" onclick="openMcqReview()">Review answers</button>
             <button class="btn ghost" onclick="openSection('mcq-practice')">Back to MCQ</button>
           </div>
+        </div>
+      </div>
+
+      <!-- REVIEW VIEW -->
+      <div id="mcqViewReview" style="display:none">
+        <div class="mcq-practice-shell">
+          <div class="mcq-practice-head">
+            <span class="mcq-practice-title">Review answers</span>
+            <button class="btn secondary" onclick="showMcqView('result')" style="padding:6px 12px;font-size:11.5px">Back</button>
+          </div>
+          <div id="mcqReviewList" class="mcq-review-list"></div>
         </div>
       </div>
 
@@ -7058,8 +7084,7 @@ window.setMcqCount = function(count){
   document.querySelectorAll("#mcq-practice .mcq-count-btn").forEach(btn=>{
     btn.classList.toggle("active", String(btn.textContent.trim()) === String(count));
   });
-  const hint = document.getElementById("mcqCountHint");
-  if(hint) hint.textContent = count + " questions";
+
 };
 
 window.openUploadMcqPanel = function(){
@@ -7363,6 +7388,7 @@ window.loadMcqPractice = async function(){
 
     renderMcqPdfList(pdfs, sessionByPdf, attemptBySession);
     renderMcqSessionList(sessions, attemptBySession);
+    updateMcqContinue(sessions, attemptBySession);
     const pdfCountEl = document.getElementById("mcqPdfCount");
     if(pdfCountEl) pdfCountEl.textContent = pdfs.length + (pdfs.length === 1 ? " PDF" : " PDFs");
     showMcqView("start");
@@ -7408,7 +7434,13 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
     const head = makeElement("button","mcq-subject-head");
     head.type = "button";
     head.appendChild(makeElement("span","mcq-subject-name",key));
-    head.appendChild(makeElement("span","mcq-subject-count",items.length + (items.length === 1 ? " PDF" : " PDFs")));
+    const readyCount = items.reduce((n,pdf)=>{
+      const session = sessionByPdf[pdf.id];
+      const attempt = session ? attemptBySession[session.id] : null;
+      return n + ((session && session.status === "ready") || (attempt && attempt.completed_at) ? 1 : 0);
+    },0);
+    const countText = items.length + (items.length === 1 ? " PDF" : " PDFs") + (readyCount ? " · " + readyCount + " ready" : "");
+    head.appendChild(makeElement("span","mcq-subject-count",countText));
     head.appendChild(makeMcqChevron());
     const body = makeElement("div","mcq-subject-body");
     head.addEventListener("click",()=>{
@@ -7442,9 +7474,9 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
 
       let button;
       if(completed){
-        button = makeButton("Practice Again",()=>startMcqPractice(session.id),"mcq-action");
+        button = makeButton("Practice again",()=>startMcqPractice(session.id),"mcq-action");
       }else if(session && session.status === "ready"){
-        button = makeButton("Start Practice",()=>startMcqPractice(session.id),"mcq-action");
+        button = makeButton("Start practice",()=>startMcqPractice(session.id),"mcq-action");
       }else if(session && session.status === "generating"){
         button = makeButton("Generating…",()=>{},"mcq-action");
         button.disabled = true;
@@ -7459,6 +7491,18 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
 
     list.appendChild(group);
   });
+}
+
+function updateMcqContinue(sessions, attemptBySession){
+  const wrap = document.getElementById("mcqContinueWrap");
+  const btn = document.getElementById("mcqContinueBtn");
+  if(!wrap || !btn) return;
+  const ready = sessions.filter(s=>s.status === "ready").sort((a,b)=>new Date(b.created_at) - new Date(a.created_at));
+  if(!ready.length){ wrap.style.display = "none"; return; }
+  const session = ready[0];
+  btn.onclick = ()=>startMcqPractice(session.id);
+  btn.textContent = session.title ? `Continue ${session.title} →` : "Continue last practice →";
+  wrap.style.display = "block";
 }
 
 window.deleteMcqSession = async function(sessionId){
@@ -7518,7 +7562,7 @@ function renderMcqSessionList(sessions, attemptBySession){
 
     let button;
     if(session.status === "ready"){
-      const label = inProgress ? "Resume" : (attempt && attempt.completed_at ? "Practice Again" : "Start Practice");
+      const label = inProgress ? "Resume" : (attempt && attempt.completed_at ? "Practice again" : "Start practice");
       button = makeButton(label,()=>startMcqPractice(session.id),"mcq-action");
     }else if(session.status === "generating"){
       button = makeButton("Generating…",()=>{},"mcq-action");
