@@ -7333,6 +7333,7 @@ async function mcqFetch(action, body, signal, timeoutMs = MCQ_REQUEST_TIMEOUT_MS
     const requestError = new Error(payload && payload.error ? payload.error : `MCQ request failed (${res.status}).`);
     requestError.code = payload && payload.code ? payload.code : `HTTP_${res.status}`;
     requestError.status = res.status;
+    requestError.debugSample = payload && payload.debugSample ? payload.debugSample : null;
     throw requestError;
   }
 
