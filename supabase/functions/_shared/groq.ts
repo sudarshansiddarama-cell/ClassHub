@@ -187,8 +187,11 @@ export function buildGroqMessages(
   systemPrompt: string,
   history: ChatMessage[],
 ): GroqMessage[] {
+  const system = systemPrompt.trim().length
+    ? [{ role: "system" as const, content: systemPrompt }]
+    : [];
   return [
-    { role: "system", content: systemPrompt },
+    ...system,
     ...history.map((message) => ({ role: message.role, content: message.content })),
   ];
 }
