@@ -7316,9 +7316,6 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
     if(pdf.subcategory) meta.push(pdf.subcategory);
     if(completed) meta.push(`Score ${attempt.score}/${attempt.total}`);
     info.appendChild(makeElement("small","",meta.join(" · ")));
-    const statusText = completed ? "Completed" : (session && session.status === "ready" ? `${session.total_questions} Qs` : mcqStatusLabel(session ? session.status : "none"));
-    const statusClass = completed ? "ready" : (session ? mcqStatusClass(session.status) : "none");
-    actions.appendChild(makeElement("span", "mcq-pdf-status " + statusClass, statusText));
     card.appendChild(info);
 
     const actions = makeElement("div","mcq-pdf-actions");
