@@ -7099,7 +7099,7 @@ window.publishCommunityPost = async function(){
 const MCQ_ENDPOINT = `${SUPABASE_URL}/functions/v1/mcq`;
 const MCQ_REQUEST_TIMEOUT_MS = 180000;
 const MCQ_PDF_MATCH_TIMEOUT_MS = 2000;
-const MCQ_TOPIC_AI_TIMEOUT_MS = 5000;
+const MCQ_TOPIC_AI_TIMEOUT_MS = 10000;
 
 let mcqState = {
   sessionId: null,
@@ -7768,7 +7768,7 @@ window.startTopicPractice = async function(count){
   const matchTimer = setTimeout(()=>{
     setMcqGenProgress(
       "No PDF match…",
-      "Asking AI to create questions (5s)…",
+      "Asking AI to create questions (10s)…",
       45
     );
   }, MCQ_PDF_MATCH_TIMEOUT_MS);
