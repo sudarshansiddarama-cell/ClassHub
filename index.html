@@ -7192,6 +7192,10 @@ function filterMcqPdfs(query){
       if(show) visible++;
     });
     group.style.display = visible ? "" : "none";
+    if(q && visible){
+      group.querySelector(".mcq-subject-head")?.classList.add("open");
+      group.querySelector(".mcq-subject-body")?.classList.add("open");
+    }
   });
 }
 
@@ -7401,12 +7405,12 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
   keys.forEach(key=>{
     const items = groups.get(key);
     const group = makeElement("div","mcq-subject");
-    const head = makeElement("button","mcq-subject-head open");
+    const head = makeElement("button","mcq-subject-head");
     head.type = "button";
     head.appendChild(makeElement("span","mcq-subject-name",key));
     head.appendChild(makeElement("span","mcq-subject-count",items.length + (items.length === 1 ? " PDF" : " PDFs")));
     head.appendChild(makeMcqChevron());
-    const body = makeElement("div","mcq-subject-body open");
+    const body = makeElement("div","mcq-subject-body");
     head.addEventListener("click",()=>{
       const open = body.classList.toggle("open");
       head.classList.toggle("open",open);
