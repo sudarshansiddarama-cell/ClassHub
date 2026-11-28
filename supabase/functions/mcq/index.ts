@@ -906,27 +906,19 @@ async function handleGenerateTopic(supabase: any, admin: any, user: any, body: a
   }
 
   let lastError: unknown = null;
-  let aiNeeded = count - collected.size;
+  const aiNeeded = count - collected.size;
 
-  // --- 2. Supplement with AI generation if needed ---
+  // --- 2. Supplement with AI generation if needed (single fast pass) ---
   if (aiNeeded > 0) {
-    const numWindows = aiNeeded <= 10 ? 1 : aiNeeded <= 30 ? 2 : 3;
-
-    for (let w = 0; w < numWindows && collected.size < count; w++) {
+    try {
       const prompt = buildTopicGenerationPrompt(topic, aiNeeded);
-      for (let attempt = 0; attempt < 2 && collected.size < count; attempt++) {
-        try {
-          const content = await callGroq(prompt);
-          for (const question of parseGeneratedQuestions(content)) {
-            const key = question.question.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-            if (!collected.has(key) && collected.size < count) collected.set(key, question);
-          }
-        } catch (error) {
-          lastError = error;
-          if (error instanceof AiError && error.code === "AI_AUTH_ERROR") break;
-          if (error instanceof AiError && error.code === "AI_BUSY") await sleep(1500);
-        }
+      const content = await callGroq(prompt);
+      for (const question of parseGeneratedQuestions(content)) {
+        const key = question.question.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+        if (!collected.has(key) && collected.size < count) collected.set(key, question);
       }
+    } catch (error) {
+      lastError = error;
     }
   }
 
@@ -942,10 +934,8 @@ async function handleGenerateTopic(supabase: any, admin: any, user: any, body: a
     });
   }
 
-  // Quality audit: reject drafts with multiple-correct options, list questions,
-  // negative/trick wording, or incorrect-index mismatches.
-  const audited = await auditQuestions(topic, "", drafted);
-  const questions = audited && audited.length ? audited : drafted;
+  // Fast path: no second AI audit pass for topic generation.
+  const questions = drafted;
 
   // Topic-based sessions need a source_pdf_id. Use a shared placeholder PDF.
   const pdfId = await getOrCreatePlaceholderPdf(admin);
