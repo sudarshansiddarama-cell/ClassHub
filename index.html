@@ -7511,7 +7511,7 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
         completed ? "Completed" : (session && session.status === "ready" ? `${session.total_questions} Qs` : mcqStatusLabel(session ? session.status : "none"))
       ));
 
-      let button;
+      let button=null;
       if(completed){
         button = makeButton("Practice again",()=>startMcqPractice(session.id),"mcq-action");
       }else if(session && session.status === "ready"){
@@ -7519,10 +7519,8 @@ function renderMcqPdfList(pdfs, sessionByPdf, attemptBySession){
       }else if(session && session.status === "generating"){
         button = makeButton("Generating…",()=>{},"mcq-action");
         button.disabled = true;
-      }else{
-        button = makeButton(session && session.status === "failed" ? "Retry" : "Generate MCQs",()=>generateMcq(pdf.id),"mcq-action");
       }
-      actions.appendChild(button);
+      if(button) actions.appendChild(button);
       actions.appendChild(makeMcqChevron());
       card.appendChild(actions);
       body.appendChild(card);
@@ -7573,7 +7571,7 @@ function renderMcqSessionList(sessions, attemptBySession){
   if(!list) return;
   list.replaceChildren();
   if(!sessions.length){
-    list.appendChild(makeMcqEmpty("No practice sessions yet. Generate MCQs from a PDF above."));
+    list.appendChild(makeMcqEmpty("No practice sessions yet."));
     return;
   }
 
@@ -7599,17 +7597,15 @@ function renderMcqSessionList(sessions, attemptBySession){
       completed ? "Completed" : inProgress ? "In progress" : mcqStatusLabel(session.status)
     ));
 
-    let button;
+    let button=null;
     if(session.status === "ready"){
       const label = inProgress ? "Resume" : (attempt && attempt.completed_at ? "Practice again" : "Start practice");
       button = makeButton(label,()=>startMcqPractice(session.id),"mcq-action");
     }else if(session.status === "generating"){
       button = makeButton("Generating…",()=>{},"mcq-action");
       button.disabled = true;
-    }else{
-      button = makeButton("Retry",()=>generateMcq(session.source_pdf_id),"mcq-action");
     }
-    actions.appendChild(button);
+    if(button) actions.appendChild(button);
 
     const del = makeButton("Delete",()=>deleteMcqSession(session.id),"btn secondary");
     del.style.padding = "6px 10px";
@@ -7654,89 +7650,6 @@ async function ensurePdfTextForMcq(pdfId){
   if(!updated || !updated.length) throw new Error("You don't have permission to prepare this PDF.");
   showToast("PDF text ready");
 }
-
-window.generateMcq = async function(pdfId, count){
-  if(mcqState.generating) return;
-  mcqState.generating = true;
-  mcqGenController = new AbortController();
-  const questionsCount = count && [10,20,30].includes(Number(count)) ? Number(count) : mcqGenerateCount;
-  
-  // Show modal overlay
-  const overlay = document.getElementById("mcqGenOverlay");
-  if(overlay) overlay.style.display = "flex";
-  setMcqGenProgress("Generating questions…", "Reading the PDF and asking the AI to write " + questionsCount + " questions from its content…", 10);
-
-  try{
-    let result;
-    try{
-      result = await mcqFetch("generate",{pdf_id:pdfId, count:questionsCount}, mcqGenController.signal);
-    }catch(error){
-      if(error.code !== "NO_EXTRACTABLE_TEXT") throw error;
-      setMcqGenProgress("Preparing PDF…", "Extracting text from the PDF (scanned pages use OCR)…", 30);
-      await ensurePdfTextForMcq(pdfId);
-      throwIfAborted(mcqGenController.signal);
-      setMcqGenProgress("Writing questions…", "The PDF text is ready. Asking the AI to write " + questionsCount + " questions…", 60);
-      result = await mcqFetch("generate",{pdf_id:pdfId, count:questionsCount}, mcqGenController.signal);
-    }
-
-    const questions = (result.questions || []).map((q)=>({
-      id: q.id,
-      order_index: q.order_index,
-      question_text: q.question_text,
-      options: q.options || [],
-      subject_topic: q.subject_topic,
-      source_page: q.source_page,
-      difficulty: q.difficulty
-    }));
-
-    if(!questions.length) throw new Error("No questions were generated from this PDF. Try another PDF.");
-    if(questions.some(q=>!q.id)) throw new Error("The AI response was incomplete. Please try again.");
-
-    const {data:attempt, error:attemptError} = await db.from("mcq_attempts")
-      .insert({session_id:result.session_id, user_id:currentUser.id, score:0, total:0})
-      .select("id")
-      .single();
-    if(attemptError) throw attemptError;
-
-    mcqState = {
-      sessionId: result.session_id,
-      session: {id:result.session_id, title:result.title, total_questions:result.total_questions, status:"ready"},
-      questions,
-      answers: {},
-      checked: {},
-      results: {},
-      answerKeys: {},
-      currentIndex: 0,
-      attemptId: attempt.id,
-      generating: false,
-      checking: false,
-      finishing: false,
-      finalResult: null
-    };
-
-    if(document.getElementById("mcq-practice")?.classList.contains("active")){
-      showMcqView("practice");
-      renderMcqPractice();
-    }
-    preloadSessionExplanations(result.session_id);
-  }catch(error){
-    console.error("MCQ generate:", error);
-    if(error.code === "CANCELLED"){
-      setMcqStatus("");
-      showMcqView("start");
-      await window.loadMcqPractice();
-      return;
-    }
-    setMcqStatus(mcqErrorMessage(error,"Could not generate questions. Please try again."),"error");
-    showMcqView("start");
-    await window.loadMcqPractice();
-  }finally{
-    mcqState.generating = false;
-    mcqGenController = null;
-    const overlay = document.getElementById("mcqGenOverlay");
-    if(overlay) overlay.style.display = "none";
-  }
-};
 
 window.startTopicPractice = async function(count){
   if(!currentUser){ setMcqStatus("Please sign in to practice MCQs.","error"); return; }
