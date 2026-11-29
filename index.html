@@ -1651,24 +1651,9 @@ Q: Next question... Ans: A
 
       <!-- START VIEW -->
       <div id="mcqViewStart">
-        <!-- New practice -->
-        <div class="mcq-new-practice">
-          <div class="mcq-section-head">
-            <h2 class="mcq-section-title">New practice</h2>
-            <span class="mcq-section-meta" id="mcqRateLimit"></span>
-          </div>
-          <div class="mcq-count-row">
-            <button class="mcq-count-btn active" type="button" onclick="setMcqCount(10)">10</button>
-            <button class="mcq-count-btn" type="button" onclick="setMcqCount(20)">20</button>
-            <button class="mcq-count-btn" type="button" onclick="setMcqCount(30)">30</button>
-          </div>
-          <div class="mcq-topic-row">
-            <input id="mcqTopicInput" class="field" type="text" placeholder="Topic or chapter name" aria-label="Topic or chapter name" maxlength="120" onkeydown="if(event.key==='Enter')startTopicPractice()">
-            <button class="btn" onclick="startTopicPractice()">Start practice</button>
-          </div>
-          <div class="mcq-continue" id="mcqContinueWrap" style="display:none">
-            <button type="button" class="mcq-action" id="mcqContinueBtn">Continue last practice →</button>
-          </div>
+        <!-- Continue last practice -->
+        <div class="mcq-continue" id="mcqContinueWrap" style="display:none">
+          <button type="button" class="mcq-action" id="mcqContinueBtn">Continue last practice →</button>
         </div>
 
         <!-- Your PDFs -->
@@ -7116,15 +7101,6 @@ let mcqState = {
   finalResult: null,
 };
 let mcqGenController = null;
-let mcqGenerateCount = 10;
-
-window.setMcqCount = function(count){
-  mcqGenerateCount = count;
-  document.querySelectorAll("#mcq-practice .mcq-count-btn").forEach(btn=>{
-    btn.classList.toggle("active", String(btn.textContent.trim()) === String(count));
-  });
-
-};
 
 window.openUploadMcqPanel = function(){
   const panel = document.getElementById("mcqUploadPanel");
@@ -7380,7 +7356,6 @@ window.loadMcqPractice = async function(){
   attachMcqPlus();
   const pdfList = document.getElementById("mcqPdfList");
   const sessionList = document.getElementById("mcqSessionList");
-  const rateEl = document.getElementById("mcqRateLimit");
   if(!pdfList || !sessionList) return;
 
   // Clear any stuck generation state from a previous failed attempt.
@@ -7391,7 +7366,6 @@ window.loadMcqPractice = async function(){
     showMcqView("start");
     pdfList.replaceChildren(makeMcqEmpty("Sign in with Google to generate MCQ practice from your PDFs."));
     sessionList.replaceChildren(makeMcqEmpty("Sign in to see your practice sessions."));
-    if(rateEl) rateEl.textContent = "";
     return;
   }
 
@@ -7432,17 +7406,13 @@ window.loadMcqPractice = async function(){
     if(pdfCountEl) pdfCountEl.textContent = pdfs.length + (pdfs.length === 1 ? " PDF" : " PDFs");
     showMcqView("start");
     
-    // Show rate limit (generations this hour)
-    const recentGenerations = sessions.filter(s=>Date.now() - new Date(s.created_at).getTime() < 3600000).length;
-    const remaining = Math.max(0, 20 - recentGenerations);
-    if(rateEl) rateEl.textContent = `${remaining} generations left this hour`;
   }catch(error){
     console.error("MCQ start:", error);
     const message = mcqErrorMessage(error,"Could not load MCQ practice.");
     setMcqStatus(message,"error");
     pdfList.replaceChildren(makeMcqEmpty(message));
     sessionList.replaceChildren(makeMcqEmpty(message));
-    if(rateEl) rateEl.textContent = "";
+
   }
 };
 
@@ -7650,102 +7620,6 @@ async function ensurePdfTextForMcq(pdfId){
   if(!updated || !updated.length) throw new Error("You don't have permission to prepare this PDF.");
   showToast("PDF text ready");
 }
-
-window.startTopicPractice = async function(count){
-  if(!currentUser){ setMcqStatus("Please sign in to practice MCQs.","error"); return; }
-  if(mcqState.generating) return;
-
-  const input = document.getElementById("mcqTopicInput");
-  const topic = input ? input.value.trim() : "";
-  if(topic.length < 2){
-    setMcqStatus("Type a chapter or topic name first.","error");
-    if(input) input.focus();
-    return;
-  }
-
-  const questionsCount = count && [10,20,30].includes(Number(count)) ? Number(count) : mcqGenerateCount;
-  mcqState.generating = true;
-  mcqGenController = new AbortController();
-  
-  // Show modal overlay
-  const overlay = document.getElementById("mcqGenOverlay");
-  if(overlay) overlay.style.display = "flex";
-  setMcqGenProgress(
-    "Finding matches…",
-    "Matching your topic against uploaded PDFs + saved MCQs (2s)…",
-    10
-  );
-
-  /* If no PDF/MCQ match is found quickly, switch to AI generation. */
-  const matchTimer = setTimeout(()=>{
-    setMcqGenProgress(
-      "No PDF match…",
-      "Asking AI to create questions (30s)…",
-      45
-    );
-  }, MCQ_PDF_MATCH_TIMEOUT_MS);
-
-  try{
-    const result = await mcqFetch(
-      "generateFromTopic",
-      {topic,count:questionsCount},
-      mcqGenController.signal,
-      MCQ_TOPIC_AI_TIMEOUT_MS
-    );
-    const questions = (result.questions || []).map((q)=>({
-      id: q.id,
-      order_index: q.order_index,
-      question_text: q.question_text,
-      options: q.options || [],
-      subject_topic: q.subject_topic,
-      source_page: q.source_page,
-      difficulty: q.difficulty
-    }));
-    if(!questions.length) throw new Error("No questions were found for this topic.");
-    if(questions.some(q=>!q.id)) throw new Error("The questions were incomplete. Please try again.");
-
-    const {data:attempt, error:attemptError} = await db.from("mcq_attempts")
-      .insert({session_id:result.session_id, user_id:currentUser.id, score:0, total:0})
-      .select("id")
-      .single();
-    if(attemptError) throw attemptError;
-
-    mcqState = {
-      sessionId: result.session_id,
-      session: {id:result.session_id, title:result.title, total_questions:result.total_questions, status:"ready"},
-      questions,
-      answers: {},
-      checked: {},
-      results: {},
-      answerKeys: {},
-      currentIndex: 0,
-      attemptId: attempt.id,
-      generating: false,
-      checking: false,
-      finishing: false,
-      finalResult: null
-    };
-
-    showMcqView("practice");
-    renderMcqPractice();
-    preloadSessionExplanations(result.session_id);
-  }catch(error){
-    console.error("MCQ topic generate:", error);
-    if(error.code === "CANCELLED"){
-      setMcqStatus("");
-      showMcqView("start");
-      return;
-    }
-    setMcqStatus(mcqErrorMessage(error,"Could not prepare questions for this topic. Try another chapter name."),"error");
-    showMcqView("start");
-  }finally{
-    clearTimeout(matchTimer);
-    mcqState.generating = false;
-    mcqGenController = null;
-    const overlay = document.getElementById("mcqGenOverlay");
-    if(overlay) overlay.style.display = "none";
-  }
-};
 
 window.startMcqPractice = async function(sessionId){
   if(!sessionId){ setMcqStatus("Choose a practice session first.","error"); return; }
