@@ -7096,6 +7096,9 @@ let mcqState = {
   finishing: false,
   finalResult: null,
 };
+const MCQ_EXCLUDED_SUBJECTS = new Set(["ANON","DIAG","TEST","OTHER","OTHER TEST","UNKNOWN"]);
+const MCQ_EXCLUDED_FILENAMES = /ANON_TABLE_TEST|CLASSHUB_DIAG_TEST|NULLBYTE_TEST_SANITIZED|__TOPIC_BASED_MCQS__/i;
+
 let mcqGenController = null;
 
 window.openUploadMcqPanel = function(){
@@ -7375,7 +7378,11 @@ window.loadMcqPractice = async function(){
     if(sessionsRes.error) throw sessionsRes.error;
     if(attemptsRes.error) throw attemptsRes.error;
 
-    const pdfs = (pdfsRes.data || []).filter(p=>p.file_name !== "__TOPIC_BASED_MCQS__");
+    const pdfs = (pdfsRes.data || [])
+      .filter(p=>p.file_name !== "__TOPIC_BASED_MCQS__")
+      .filter(p=>String(p.subject || "").trim().length > 0)
+      .filter(p=>!MCQ_EXCLUDED_SUBJECTS.has(String(p.subject || "").trim().toUpperCase()))
+      .filter(p=>!MCQ_EXCLUDED_FILENAMES.test(String(p.file_name || "")));
     const sessions = sessionsRes.data || [];
     const attempts = attemptsRes.data || [];
 
