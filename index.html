@@ -689,7 +689,8 @@ label.f-label{
 .mcq-notepad-hint{padding:0 16px 16px 16px;font-size:10px;color:var(--muted2);font-family:var(--font-mono)}
 
 /* Review */
-.mcq-continue{margin:4px 0 6px;border:1px solid var(--green);border-radius:8px;padding:4px 8px;display:inline-block;max-width:100%}
+.mcq-continue{margin:4px 0 6px;border:1px solid var(--green);border-radius:4px;padding:2px 8px;display:inline-block;max-width:100%}
+.mcq-continue .mcq-action{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mcq-pdfs-section{margin-bottom:12px}
 .mcq-pdfs-section .mcq-search-wrap{margin:0 0 6px}
 .mcq-review-list{display:flex;flex-direction:column;gap:0}
@@ -7511,7 +7512,10 @@ function updateMcqContinue(sessions, attemptBySession){
   if(!ready.length){ wrap.style.display = "none"; return; }
   const session = ready[0];
   btn.onclick = ()=>startMcqPractice(session.id);
-  btn.textContent = "Continue MCQ practice →";
+  let chapter = String(session.title || "").trim();
+  chapter = chapter.replace(/^MCQ Practice\s*·\s*/i,"").replace(/\s*·\s*MCQ Practice\s*$/i,"").trim();
+  if(!chapter) chapter = "MCQ practice";
+  btn.textContent = `Continue MCQ practice · ${chapter} →`;
   wrap.style.display = "inline-block";
 }
 
