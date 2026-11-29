@@ -7512,7 +7512,7 @@ function updateMcqContinue(sessions, attemptBySession){
   const session = ready[0];
   btn.onclick = ()=>startMcqPractice(session.id);
   btn.textContent = "Continue MCQ practice →";
-  wrap.style.display = "block";
+  wrap.style.display = "inline-block";
 }
 
 window.deleteMcqSession = async function(sessionId){
