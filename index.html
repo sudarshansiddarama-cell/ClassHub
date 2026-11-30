@@ -678,6 +678,14 @@ label.f-label{
 .mcq-gen-stage{font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:8px 0 0}
 .mcq-gen-cancel{width:100%;margin-top:16px}
 
+/* Notification enable popup — one-time prompt */
+.notify-overlay{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
+.notify-modal{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center;position:relative}
+.notify-title{font-size:15px;font-weight:500;margin:0 0 8px}
+.notify-sub{font-size:13px;color:var(--muted);margin:0 0 18px}
+.notify-actions{display:flex;gap:8px;justify-content:center}
+.notify-close{position:absolute;top:8px;right:10px;background:transparent;border:none;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:0 6px}
+
 /* Upload notepad — same visual language */
 .mcq-notepad-overlay{position:fixed;inset:0;background:var(--bg);z-index:2000;display:flex;flex-direction:column}
 .mcq-notepad-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--surface)}
@@ -1548,21 +1556,22 @@ body.sheet-open{overflow:hidden}
           <textarea id="noticeContent" class="field" maxlength="5000" placeholder="Write your announcement…"></textarea>
           <button class="btn full" id="addNoticeBtn" onclick="addNotice()"><svg class="ic ic-sm"><use href="#i-send"/></svg>Publish Notice</button>
         </div>
-        <label class="privacy-row">
-          <input id="noticeSoundToggle" type="checkbox" checked onchange="onNoticeSoundToggle(this)">
-          Sound alert + browser notification for new notices
-        </label>
-        <button class="btn secondary full" type="button" onclick="testNoticeAlert()">
-          <svg class="ic ic-sm"><use href="#i-bell"/></svg>Test notification &amp; sound
-        </button>
-        <button class="btn secondary full" type="button" id="pushBtn" onclick="enablePushNotifications()">
-          <svg class="ic ic-sm"><use href="#i-bell"/></svg>Enable background push notifications
-        </button>
-        <div id="pushStatus" class="status" aria-live="polite"></div>
-        <div id="noticeStatus" class="status" aria-live="polite"></div>
       </div>
       <div id="noticesList" class="panel"><div class="empty">Loading notices…</div></div>
     </section>
+
+    <!-- NOTIFICATION ENABLE POPUP (one-time; disappears after response) -->
+    <div id="notifyEnableOverlay" class="notify-overlay" style="display:none" aria-modal="true" role="dialog" aria-labelledby="notifyEnableTitle">
+      <div class="notify-modal">
+        <button class="notify-close" type="button" onclick="dismissNotifyEnable('close')" aria-label="Close">×</button>
+        <h3 id="notifyEnableTitle" class="notify-title">Enable ClassHub notifications?</h3>
+        <p class="notify-sub">Get sound + popup alerts when new notices are posted — even when ClassHub is closed.</p>
+        <div class="notify-actions">
+          <button class="btn secondary" type="button" onclick="dismissNotifyEnable('deny')">Not now</button>
+          <button class="btn" type="button" onclick="handleNotifyEnable('allow')">Enable</button>
+        </div>
+      </div>
+    </div>
 
     <!-- ASSIGNMENTS -->
     <section id="assignments" class="page">
@@ -2249,7 +2258,7 @@ function openSection(pageId){
   });
   document.body.classList.toggle("chat-open", pageId==="chat" || pageId==="ai");
   if(pageId!=="ai") closeAiHistory();
-  if(pageId==="notices"){ unreadNotices=0; updateBellBadge(); localStorage.setItem("classhub_last_seen_notice", Date.now()); }
+  if(pageId==="notices"){ unreadNotices=0; updateBellBadge(); localStorage.setItem("classhub_last_seen_notice", Date.now()); if(!localStorage.getItem("classhub_notify_enable_dismissed")) showNotifyEnablePopup(); }
   if(pageId==="notes") renderNotesView();
   if(pageId==="pdfs") renderTestPapersView();
   if(pageId==="photos") renderCaseStudiesView();
@@ -5546,6 +5555,50 @@ async function savePushSubscription(subscription){
       /* Table not deployed yet — local fallback above keeps the UI functional. */
       console.warn("push_subscriptions table not deployed yet:", e.message);
     }
+  }
+}
+
+/* ================= NOTIFICATION ENABLE POPUP (one-time) ================= */
+/* Shows once when the user first opens Notices. After the user responds
+   (Enable / Not now / Close) it is hidden and never shown again. */
+let notifyEnableShown = false;
+
+function showNotifyEnablePopup(){
+  if(notifyEnableShown) return;
+  const overlay = document.getElementById("notifyEnableOverlay");
+  if(overlay) overlay.style.display = "flex";
+  notifyEnableShown = true;
+}
+
+function dismissNotifyEnable(action){
+  const overlay = document.getElementById("notifyEnableOverlay");
+  if(overlay) overlay.style.display = "none";
+  localStorage.setItem("classhub_notify_enable_dismissed", "1");
+}
+
+async function handleNotifyEnable(action){
+  const overlay = document.getElementById("notifyEnableOverlay");
+  if(overlay) overlay.style.display = "none";
+  localStorage.setItem("classhub_notify_enable_dismissed", "1");
+  if(action !== "allow") return;
+  /* Request browser notification permission. */
+  if("Notification" in window && Notification.permission !== "granted"){
+    try{ await Notification.requestPermission(); }catch(e){}
+  }
+  if(Notification.permission === "granted"){
+    try{ new Notification("ClassHub notifications enabled ✅",{body:"You'll get sound + popup alerts for new notices."}); }catch(e){}
+  }
+  /* Best-effort true Web Push subscription (works when app is closed). Silently
+     skipped if the backend/table isn't deployed yet — local fallback keeps UI functional. */
+  if("serviceWorker" in navigator && "PushManager" in window){
+    try{
+      const registration = await navigator.serviceWorker.register("/sw.js",{scope:"/"});
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+      await savePushSubscription(subscription);
+    }catch(e){ /* push not deployed yet — in-app alerts still work */ }
   }
 }
 
