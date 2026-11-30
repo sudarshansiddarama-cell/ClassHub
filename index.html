@@ -7087,7 +7087,11 @@ window.publishCommunityPost = async function(){
         });
         if(uploadError) {
           console.error("Upload error:", uploadError);
-          throw new Error("Upload failed: " + (uploadError.message || "Check if 'community-media' bucket exists"));
+          const msg = uploadError.message || "";
+          if(msg.includes("Bucket not found") || msg.includes("not found")) {
+            throw new Error("Storage bucket 'community-media' not found. Create it in Supabase Dashboard → Storage → New bucket (public) → name: community-media. Then add RLS policies for authenticated upload and public read.");
+          }
+          throw new Error("Upload failed: " + msg);
         }
         
         const {data:publicUrlData} = db.storage.from("community-media").getPublicUrl(fileName);
