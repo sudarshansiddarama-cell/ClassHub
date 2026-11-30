@@ -6875,11 +6875,17 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
   if(post.media_url){
     if(post.media_type === "image"){
       const img = document.createElement("img");
-      img.src = safeUrl(post.media_url);
+      const imgUrl = safeUrl(post.media_url);
+      console.log("Loading community image:", imgUrl);
+      img.src = imgUrl;
       img.alt = "Post attachment";
       img.className = "post-media";
       img.loading = "lazy";
-      img.onerror = ()=>{ const note = makeElement("div","muted","[Image failed to load]"); img.replaceWith(note); };
+      img.onerror = ()=>{
+        console.error("Failed to load community image:", imgUrl);
+        const note = makeElement("div","muted","[Image failed to load]");
+        img.replaceWith(note);
+      };
       card.appendChild(img);
     } else {
       const link = makeElement("a","link-btn","Open attachment");
@@ -7079,10 +7085,15 @@ window.publishCommunityPost = async function(){
           contentType: pendingPostMedia.type,
           upsert: false
         });
-        if(uploadError) throw uploadError;
+        if(uploadError) {
+          console.error("Upload error:", uploadError);
+          throw new Error("Upload failed: " + (uploadError.message || "Check if 'community-media' bucket exists"));
+        }
         
         const {data:publicUrlData} = db.storage.from("community-media").getPublicUrl(fileName);
         mediaUrl = publicUrlData?.publicUrl || null;
+        console.log("Community media URL:", mediaUrl);
+        if(!mediaUrl) throw new Error("Failed to get public URL for uploaded image");
         mediaType = "image";
       }
     }
