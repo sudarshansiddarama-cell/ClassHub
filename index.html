@@ -437,19 +437,20 @@ label.f-label{
 /* ---------- COMPACT COMPOSER ---------- */
 .compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;padding:0}
 .compose-bar{display:flex;align-items:center;gap:8px;padding:10px 12px}
-.compose-bar .compose-input{flex:1;min-width:0;height:44px;padding:0 8px;margin:0;resize:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box;outline:none;-webkit-tap-highlight-color:transparent;-webkit-focus-ring-color:transparent;box-shadow:none}
+.compose-right{display:flex;align-items:center;gap:0;margin-left:auto}
+.compose-bar .compose-input{flex:1;min-width:0;height:40px;max-width:440px;padding:0 8px;margin:0;resize:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box;outline:none;-webkit-tap-highlight-color:transparent;-webkit-focus-ring-color:transparent;box-shadow:none}
 .compose-bar .compose-input:focus,
 .compose-bar .compose-input:focus-visible,
 .compose-bar .compose-input:-moz-focusring{outline:none !important;box-shadow:0 0 0 0 transparent !important;-webkit-focus-ring-color:transparent}
 .compose-bar .compose-input::placeholder{color:var(--muted2);font-family:inherit;font-size:15px}
-.compose-icon-btn{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex-shrink:0}
+.compose-icon-btn{width:20px;height:20px;display:grid;place-items:center;border-radius:6px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex-shrink:0}
 .compose-icon-btn:hover{background:var(--surface-hover)}
 .compose-icon-btn:active{background:var(--bg-soft)}
-.compose-icon-btn .ic{width:24px;height:24px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.compose-send-btn{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex-shrink:0}
+.compose-icon-btn .ic{width:20px;height:20px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.compose-send-btn{width:20px;height:20px;display:grid;place-items:center;border-radius:6px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex-shrink:0}
 .compose-send-btn:hover{background:var(--surface-hover)}
 .compose-send-btn:active{background:var(--bg-soft)}
-.compose-send-btn .ic{width:24px;height:24px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.compose-send-btn .ic{width:20px;height:20px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* A form panel whose whole content is hidden must not leave an empty card */
 .panel:has(> #assignmentCompose.auth-hidden),
 .panel:has(> #noticeCompose.auth-hidden){display:none}
@@ -1610,9 +1611,11 @@ body.sheet-open{overflow:hidden}
           </button>
           <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
           <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
-          <button class="compose-send-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
-            <svg class="ic"><use href="#i-send"/></svg>
-          </button>
+          <div class="compose-right">
+            <button class="compose-send-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
+              <svg class="ic"><use href="#i-send"/></svg>
+            </button>
+          </div>
         </div>
         
         <!-- Media preview -->
