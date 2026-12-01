@@ -436,7 +436,7 @@ label.f-label{
 
 /* ---------- COMPACT COMPOSER ---------- */
 .compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;padding:0}
-.compose-bar{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.compose-bar{display:flex;align-items:center;gap:8px;padding:8px 12px}
 .compose-right{display:flex;align-items:center;gap:0;margin-left:auto}
 .compose-bar .compose-input{flex:1;min-width:0;height:40px;max-width:440px;padding:0 8px;margin:0;resize:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box;outline:none;-webkit-tap-highlight-color:transparent;-webkit-focus-ring-color:transparent;box-shadow:none}
 .compose-bar .compose-input:focus,
@@ -1606,12 +1606,12 @@ body.sheet-open{overflow:hidden}
             <svg class="ic"><use href="#i-camera"/></svg>
           </button>
           <textarea id="postContent" class="compose-input" rows="1" maxlength="3000" aria-label="Write a community post" placeholder="What's on your mind?" oninput="updateCharCount()"></textarea>
-          <button type="button" class="compose-icon-btn" aria-label="Gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
-            <svg class="ic"><use href="#i-image"/></svg>
-          </button>
           <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
           <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
           <div class="compose-right">
+            <button type="button" class="compose-icon-btn" aria-label="Gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
+              <svg class="ic"><use href="#i-image"/></svg>
+            </button>
             <button class="compose-send-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
               <svg class="ic"><use href="#i-send"/></svg>
             </button>
