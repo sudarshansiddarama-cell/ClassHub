@@ -164,8 +164,8 @@ main{
 .page{display:none}
 .page.active{display:block;animation:fadeIn .12s ease}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.page-sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 20px;max-width:64ch}
-.section-head{margin-bottom:20px}
+.page-sub{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 12px;max-width:64ch}
+.section-head{margin-bottom:12px}
 .section-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 
 /* Breadcrumb navigation for nested views */
@@ -184,7 +184,7 @@ main{
 /* ---------- PANELS ---------- */
 .panel{
   position:relative;background:var(--surface);border:1px solid var(--border);
-  border-radius:var(--r-md);padding:16px;margin-bottom:16px;box-shadow:none;
+  border-radius:var(--r-md);padding:16px;margin-bottom:12px;box-shadow:none;
 }
 .panel::before{display:none}
 .panel-title{
@@ -194,12 +194,12 @@ main{
 .muted{color:var(--muted);font-size:12.5px;line-height:1.6}
 
 /* ---------- HOME ---------- */
-.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:4px 0 16px}
+.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin:4px 0 12px}
 .home-greeting{font-size:24px;line-height:1.15;font-weight:500;letter-spacing:-.035em;margin:0}
 .home-search{
   display:flex;align-items:center;gap:10px;width:100%;min-height:48px;
   padding:0 14px;background:transparent;border:1px solid var(--border);border-radius:10px;
-  color:var(--muted);text-align:left;margin-bottom:24px;
+  color:var(--muted);text-align:left;margin-bottom:16px;
   transition:background-color .12s,border-color .12s;
 }
 .home-search:hover{background:var(--surface);border-color:var(--border-strong)}
@@ -208,7 +208,7 @@ main{
   flex:1;min-width:0;font-family:var(--font-mono);font-size:12px;letter-spacing:0;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.home-featured{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:24px}
+.home-featured{border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
 .home-featured .action-row{border-bottom:1px solid var(--border)}
 .home-featured .action-row:last-child{border-bottom:0}
 .action-list{border-top:1px solid var(--border)}
@@ -394,8 +394,8 @@ label.f-label{
   background:var(--surface);
   border:1px solid var(--border);
   border-radius:16px;
-  padding:14px;
-  margin-bottom:12px;
+  padding:12px;
+  margin-bottom:10px;
   animation:fadeIn .25s ease;
   transition:border-color .15s, box-shadow .15s;
 }
@@ -434,7 +434,7 @@ label.f-label{
 .comment-compose button{padding:8px 12px;font-size:12px}
 
 /* ---------- COMPACT COMPOSER ---------- */
-.compose-panel{margin-bottom:16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden}
+.compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden}
 .compose-textarea{width:100%;min-height:100px;padding:16px;border:none;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.5;color:var(--text);box-sizing:border-box}
 .compose-textarea:focus{outline:none}
 .compose-media-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--border);background:var(--bg)}
@@ -459,9 +459,9 @@ label.f-label{
 /* ---------- MCQ PRACTICE ---------- */
 /* Built alongside Home: light neutral canvas, charcoal type, hairline rules, no color blocks. */
 #mcq-practice{position:relative}
-#mcq-practice .page-crumbs{margin-top:4px;margin-bottom:8px}
+#mcq-practice .page-crumbs{margin-top:4px;margin-bottom:6px}
 #mcqStatus:empty{display:none}
-#mcq-practice .page-sub{margin-bottom:12px}
+#mcq-practice .page-sub{margin-bottom:8px}
 #mcq-practice:not(.mcq-view-start) .mcq-start-only{display:none}
 
 /* No filled accent buttons inside MCQ — neutral outlines only */
@@ -1191,7 +1191,7 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 }
 
 /* ---------- ACCOUNTS ---------- */
-.accounts-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+.accounts-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:12px}
 .accounts-toolbar .field{margin:0;flex:1;min-width:0}
 .account-grid{display:flex;flex-direction:column;gap:0;border-top:1px solid var(--border)}
 .account-card{
