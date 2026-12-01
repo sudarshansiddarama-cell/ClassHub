@@ -753,7 +753,17 @@ label.f-label{
 .auth-bar{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   background:var(--surface);border:1px solid var(--border);
-  border-radius:8px;padding:10px 12px;margin-bottom:24px;box-shadow:none;
+  border-radius:8px;padding:10px 12px;margin-bottom:12px;box-shadow:none;
+}
+/* Empty status placeholders must not reserve a row */
+.status:empty{display:none}
+/* Signed in on a phone: the identity bar is redundant — the avatar in the
+   topbar opens Profile, which carries the Sign out action. */
+@media(max-width:959px){
+  .auth-bar.compact{display:none}
+}
+@media(min-width:960px){
+  #profileSignOutBtn{display:none}
 }
 .auth-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--surface-hover);border:1px solid var(--border)}
 .auth-info{flex:1;min-width:130px}
@@ -771,7 +781,7 @@ label.f-label{
   text-align:center;padding:40px 16px;background:transparent;
   border:1px dashed var(--border-strong);border-radius:10px;
 }
-.auth-bar.compact{padding:6px 8px;margin-bottom:16px}
+.auth-bar.compact{padding:6px 8px;margin-bottom:12px}
 .auth-bar.compact .auth-avatar{width:24px;height:24px}
 .auth-bar.compact .auth-info small{display:none}
 .auth-bar.compact .google-btn{width:auto;padding:6px 10px;font-size:11px}
@@ -1775,6 +1785,7 @@ Q: Next question... Ans: A
         <button class="btn full" id="saveProfileBtn" type="button" onclick="saveStudentProfile()">
           <svg class="ic ic-sm"><use href="#i-check"/></svg>Save Profile
         </button>
+        <button class="btn ghost full auth-hidden" id="profileSignOutBtn" type="button" onclick="signOutStudent()">Sign out</button>
         <div id="profileStatusMessage" class="status" aria-live="polite"></div>
       </div>
     </section>
@@ -2311,6 +2322,7 @@ async function updateAuthUI(user){
   loginButton.classList.toggle("auth-hidden", !!user);
   logoutButton.classList.toggle("auth-hidden", !user);
   avatarBar.classList.toggle("auth-hidden", !user);
+  document.getElementById("profileSignOutBtn")?.classList.toggle("auth-hidden", !user);
   const authPanel = document.getElementById("authPanel");
   document.getElementById("dismissAuthBar").classList.toggle("auth-hidden", !user);
   if(user){
