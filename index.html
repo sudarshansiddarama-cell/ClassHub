@@ -7019,7 +7019,7 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
     const comments = commentMap[post.id] || [];
     comments.forEach(c => {
       const item = makeElement("div","comment-item");
-      item.appendChild(makeElement("strong","", "Anonymous"));
+      item.appendChild(makeElement("strong","", c.author_name || "Student"));
       item.appendChild(document.createTextNode("  " + c.content));
       item.appendChild(makeElement("span","c-time", formatDate(c.created_at)));
       list.appendChild(item);
