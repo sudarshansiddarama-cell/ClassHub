@@ -39,6 +39,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261120000000_add_community_media_bucket.sql",
   "supabase/migrations/20261124000000_add_push_subscriptions.sql",
   "supabase/migrations/20261126000000_add_formatted_pages.sql",
+  "supabase/migrations/20261201000000_add_chat_messages.sql",
 ];
 
 function log(step, message) {
