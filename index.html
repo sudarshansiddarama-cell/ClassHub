@@ -2238,11 +2238,11 @@ function openSection(pageId){
   if(pageId==="photos") renderCaseStudiesView();
   if(pageId==="notices") loadNotices();
   if(pageId==="assignments") loadAssignments();
-  if(pageId==="chat"){ loadChatMessages(); setTimeout(scrollChatToBottom, 300); }
-  if(pageId==="ai") openAiChat();
-  if(pageId==="profile") loadStudentProfile();
-  if(pageId==="accounts") loadAccountsDirectory();
-  if(pageId==="community") window.loadCommunityPosts();
+  if(pageId==="chat") { if(currentUser) { loadChatMessages(); setTimeout(scrollChatToBottom, 300); } else waitForAuthThen(()=>{ loadChatMessages(); setTimeout(scrollChatToBottom, 300); }); }
+  if(pageId==="ai") { if(currentUser) openAiChat(); else waitForAuthThen(openAiChat); }
+  if(pageId==="profile") { if(currentUser) loadStudentProfile(); else waitForAuthThen(loadStudentProfile); }
+  if(pageId==="accounts") { if(currentUser) loadAccountsDirectory(); else waitForAuthThen(loadAccountsDirectory); }
+  if(pageId==="community") { if(currentUser) window.loadCommunityPosts(); else waitForAuthThen(window.loadCommunityPosts); }
   if(pageId==="mcq-practice") window.loadMcqPractice();
   window.scrollTo({top:0, behavior:reduceMotion ? "auto" : "smooth"});
 }
@@ -2250,6 +2250,14 @@ function updateBellBadge(){
   const badge = document.getElementById("bellBadge");
   if(unreadNotices>0){ badge.textContent = unreadNotices>9?"9+":unreadNotices; badge.style.display="grid"; }
   else badge.style.display="none";
+}
+function waitForAuthThen(fn, timeout=3000){
+  if(currentUser){ fn(); return; }
+  const start = Date.now();
+  const check = setInterval(()=>{
+    if(currentUser){ clearInterval(check); fn(); }
+    else if(Date.now() - start > timeout){ clearInterval(check); }
+  }, 100);
 }
 function onAvatarClick(){
   if(currentUser) openSection("profile");
