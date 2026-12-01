@@ -438,23 +438,17 @@ label.f-label{
 .compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;padding:0}
 textarea.compose-textarea{width:100%;min-height:52px;height:auto;padding:14px 16px;border:none;margin:0;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.5;color:var(--text);box-sizing:border-box}
 .compose-textarea:focus{outline:none}
-.compose-media-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--border);background:var(--bg)}
+.compose-actions{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--border);background:var(--bg)}
 .compose-post-btn{min-height:36px;height:36px;padding:0 18px;border-radius:999px;width:auto;flex:0 0 auto;font-size:13px;margin-left:4px}
 /* A form panel whose whole content is hidden must not leave an empty card */
 .panel:has(> #assignmentCompose.auth-hidden),
 .panel:has(> #noticeCompose.auth-hidden){display:none}
-.media-btn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
-.media-btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
-.media-btn .ic{width:22px;height:22px}
+.compose-action-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:transparent;color:var(--muted);border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s,color .15s;flex:0 0 auto}
+.compose-action-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.compose-action-btn:active{background:var(--surface-hover)}
+.compose-action-btn .ic{width:20px;height:20px}
 .char-count{font-family:var(--font-mono);font-size:12px;color:var(--muted2);margin-left:auto}
 .compose-footer{display:flex;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--border);background:var(--bg)}
-
-/* Sticker picker */
-.sticker-picker{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:10px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;max-height:200px;overflow-y:auto}
-.sticker-btn{width:48px;height:48px;display:grid;place-items:center;border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:0;cursor:pointer;transition:transform .1s,background-color .1s;overflow:hidden}
-.sticker-btn:hover{transform:scale(1.2);background:var(--surface-hover);z-index:1}
-.sticker-btn:active{transform:scale(0.95)}
-.sticker-btn img{width:40px;height:40px;object-fit:contain;display:block}
 
 /* Media preview */
 .post-media-preview{position:relative;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
@@ -1337,6 +1331,7 @@ body.sheet-open{overflow:hidden}
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="3"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
   <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 4.9L18.7 9.7l-4.9 1.8L12 16.4l-1.8-4.9L5.3 9.7l4.9-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
@@ -1602,24 +1597,25 @@ body.sheet-open{overflow:hidden}
       <div class="panel compose-panel" id="composePanel">
         <textarea id="postContent" class="field compose-textarea" rows="1" maxlength="3000" aria-label="Write a community post" placeholder="What's on your mind?" oninput="updateCharCount()"></textarea>
         
-        <!-- Media preview & picker -->
+        <!-- Media preview -->
         <div id="postMediaPreview" class="post-media-preview" style="display:none"></div>
-        <div class="compose-media-bar">
-          <button type="button" class="media-btn" onclick="document.getElementById('postImageInput').click()" title="Add image">
+        
+        <!-- Composer action bar: camera, gallery, character count, post -->
+        <div class="compose-actions">
+          <button type="button" class="compose-action-btn" aria-label="Take photo" title="Camera" onclick="document.getElementById('postCameraInput').click()">
+            <svg class="ic ic-sm"><use href="#i-camera"/></svg>
+          </button>
+          <button type="button" class="compose-action-btn" aria-label="Choose from gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
             <svg class="ic ic-sm"><use href="#i-image"/></svg>
           </button>
-          <button type="button" class="media-btn" onclick="toggleStickerPicker()" title="Add sticker">
-            <svg class="ic ic-sm" style="transform:rotate(15deg)"><use href="#i-spark"/></svg>
-          </button>
-          <input type="file" id="postImageInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
+          <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
+          <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
           <span class="char-count" id="charCount">0/3000</span>
           <button class="btn compose-post-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
             <svg class="ic ic-sm"><use href="#i-send"/></svg>Post
           </button>
         </div>
         
-        <!-- Sticker picker (hidden by default) -->
-        <div id="stickerPicker" class="sticker-picker" style="display:none"></div>
         <div id="communityStatus" class="status" style="padding:0 16px 12px" aria-live="polite"></div>
       </div>
       <div id="communityPosts"><div class="panel empty">Community posts will appear here.</div></div>
@@ -7093,7 +7089,7 @@ window.publishCommunityPost = async function(){
   if(!currentUser){ showToast("Please sign in first"); return; }
   const contentBox = document.getElementById("postContent");
   const content = contentBox?.value.trim() || "";
-  if(!content && !pendingPostMedia){ setStatus("communityStatus","Please write something or add an image/sticker.","error"); return; }
+  if(!content && !pendingPostMedia){ setStatus("communityStatus","Please write something or add an image.","error"); return; }
   const btn = document.getElementById("publishPostBtn");
   btn.disabled = true;
   setStatus("communityStatus","Publishing…");
