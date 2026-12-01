@@ -435,18 +435,19 @@ label.f-label{
 .comment-compose button{padding:8px 12px;font-size:12px}
 
 /* ---------- COMPACT COMPOSER ---------- */
-.compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;padding:0;max-width:520px;margin-left:auto;margin-right:auto}
-.compose-bar{display:flex;align-items:center;gap:10px;padding:10px 0}
-.compose-bar .compose-input{flex:1;min-width:0;width:auto;min-height:36px;height:auto;padding:8px 10px;margin:0;resize:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box}
+.compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;padding:0}
+.compose-bar{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.compose-bar .compose-input{flex:1;min-width:0;height:44px;padding:0 8px;margin:0;resize:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box}
 .compose-bar .compose-input:focus{outline:none}
-.compose-icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex:0 0 36px}
+.compose-bar .compose-input::placeholder{color:var(--muted2);font-family:inherit;font-size:15px}
+.compose-icon-btn{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex-shrink:0}
 .compose-icon-btn:hover{background:var(--surface-hover)}
 .compose-icon-btn:active{background:var(--bg-soft)}
-.compose-icon-btn .ic{width:18px;height:18px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.compose-send-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex:0 0 36px}
+.compose-icon-btn .ic{width:24px;height:24px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.compose-send-btn{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex-shrink:0}
 .compose-send-btn:hover{background:var(--surface-hover)}
 .compose-send-btn:active{background:var(--bg-soft)}
-.compose-send-btn .ic{width:18px;height:18px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.compose-send-btn .ic{width:24px;height:24px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* A form panel whose whole content is hidden must not leave an empty card */
 .panel:has(> #assignmentCompose.auth-hidden),
 .panel:has(> #noticeCompose.auth-hidden){display:none}
@@ -1599,16 +1600,16 @@ body.sheet-open{overflow:hidden}
         <!-- Composer message bar: camera + input + gallery + send on one line -->
         <div class="compose-bar">
           <button type="button" class="compose-icon-btn" aria-label="Camera" title="Camera" onclick="document.getElementById('postCameraInput').click()">
-            <svg class="ic ic-md"><use href="#i-camera"/></svg>
+            <svg class="ic"><use href="#i-camera"/></svg>
           </button>
           <textarea id="postContent" class="compose-input" rows="1" maxlength="3000" aria-label="Write a community post" placeholder="What's on your mind?" oninput="updateCharCount()"></textarea>
           <button type="button" class="compose-icon-btn" aria-label="Gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
-            <svg class="ic ic-md"><use href="#i-image"/></svg>
+            <svg class="ic"><use href="#i-image"/></svg>
           </button>
           <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
           <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
-          <button class="btn compose-send-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
-            <svg class="ic ic-md"><use href="#i-send"/></svg>
+          <button class="compose-send-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
+            <svg class="ic"><use href="#i-send"/></svg>
           </button>
         </div>
         
