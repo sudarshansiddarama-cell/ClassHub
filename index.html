@@ -428,6 +428,7 @@ label.f-label{
 .comment-list{margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
 .comment-item{padding:8px 0;font-size:13px;overflow-wrap:anywhere;border-bottom:0}
 .comment-item strong{font-size:12.5px;font-weight:500;color:var(--text)}
+.comment-item .c-body{display:block;margin-top:1px;color:var(--text)}
 .comment-item .c-time{display:block;font-family:var(--font-mono);font-size:9px;color:var(--muted2);margin-top:2px}
 .comment-compose{display:flex;gap:8px;margin-top:8px}
 .comment-compose input{flex:1;min-width:0;margin:0;padding:8px 10px;font-size:12px}
@@ -7020,7 +7021,7 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
     comments.forEach(c => {
       const item = makeElement("div","comment-item");
       item.appendChild(makeElement("strong","", c.author_name || "Student"));
-      item.appendChild(document.createTextNode("  " + c.content));
+      item.appendChild(makeElement("span","c-body", c.content));
       item.appendChild(makeElement("span","c-time", formatDate(c.created_at)));
       list.appendChild(item);
     });
