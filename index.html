@@ -436,20 +436,20 @@ label.f-label{
 
 /* ---------- COMPACT COMPOSER ---------- */
 .compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;padding:0}
-.compose-row{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;background:var(--bg)}
-.compose-row textarea{flex:1;min-width:0;width:auto;min-height:36px;height:auto;padding:10px 12px;margin:0;resize:none;font:inherit;font-size:16px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box}
-.compose-row textarea:focus{outline:none}
-.compose-actions{display:flex;align-items:center;gap:8px;padding:0;background:transparent;border-top:none}
-.compose-post-btn{min-height:36px;height:36px;padding:0 18px;border-radius:999px;width:auto;flex:0 0 auto;font-size:13px;margin-left:4px}
+.compose-bar{display:flex;align-items:center;gap:10px;padding:10px 14px}
+.compose-bar .compose-input{flex:1;min-width:0;width:auto;min-height:36px;height:auto;padding:8px 10px;margin:0;resize:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box}
+.compose-bar .compose-input:focus{outline:none}
+.compose-icon-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex:0 0 36px}
+.compose-icon-btn:hover{background:var(--surface-hover)}
+.compose-icon-btn:active{background:var(--bg-soft)}
+.compose-icon-btn .ic{width:18px;height:18px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.compose-send-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:var(--surface-hover);color:var(--text);border:1px solid var(--border);cursor:pointer;transition:background .15s,border-color .15s;flex:0 0 36px}
+.compose-send-btn:hover{background:var(--border-strong);border-color:var(--border-strong)}
+.compose-send-btn:active{background:var(--bg-soft)}
+.compose-send-btn .ic{width:18px;height:18px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 /* A form panel whose whole content is hidden must not leave an empty card */
 .panel:has(> #assignmentCompose.auth-hidden),
 .panel:has(> #noticeCompose.auth-hidden){display:none}
-.compose-action-btn{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:transparent;color:var(--muted);border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s,color .15s;flex:0 0 auto}
-.compose-action-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:transparent}
-.compose-action-btn:active{background:var(--surface-hover)}
-.compose-action-btn .ic{width:20px;height:20px}
-.char-count{font-family:var(--font-mono);font-size:12px;color:var(--muted2);margin-left:auto}
-.compose-footer{display:flex;justify-content:flex-end;padding:10px 16px;border-top:1px solid var(--border);background:var(--bg)}
 
 /* Media preview */
 .post-media-preview{position:relative;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
@@ -1596,23 +1596,20 @@ body.sheet-open{overflow:hidden}
         <p class="page-sub">Share thoughts, ask questions and interact with classmates.</p>
       </div>
       <div class="panel compose-panel" id="composePanel">
-        <!-- Composer row: text input + camera/gallery/counter/post on one line -->
-        <div class="compose-row">
-          <textarea id="postContent" class="field compose-textarea" rows="1" maxlength="3000" aria-label="Write a community post" placeholder="What's on your mind?" oninput="updateCharCount()"></textarea>
-          <div class="compose-actions">
-            <button type="button" class="compose-action-btn" aria-label="Take photo" title="Camera" onclick="document.getElementById('postCameraInput').click()">
-              <svg class="ic ic-sm"><use href="#i-camera"/></svg>
-            </button>
-            <button type="button" class="compose-action-btn" aria-label="Choose from gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
-              <svg class="ic ic-sm"><use href="#i-image"/></svg>
-            </button>
-            <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
-            <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
-            <span class="char-count" id="charCount">0/3000</span>
-            <button class="btn compose-post-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
-              <svg class="ic ic-sm"><use href="#i-send"/></svg>Post
-            </button>
-          </div>
+        <!-- Composer message bar: camera + input + gallery + send on one line -->
+        <div class="compose-bar">
+          <button type="button" class="compose-icon-btn" aria-label="Camera" title="Camera" onclick="document.getElementById('postCameraInput').click()">
+            <svg class="ic ic-md"><use href="#i-camera"/></svg>
+          </button>
+          <textarea id="postContent" class="compose-input" rows="1" maxlength="3000" aria-label="Write a community post" placeholder="What's on your mind?" oninput="updateCharCount()"></textarea>
+          <button type="button" class="compose-icon-btn" aria-label="Gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
+            <svg class="ic ic-md"><use href="#i-image"/></svg>
+          </button>
+          <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
+          <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
+          <button class="btn compose-send-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
+            <svg class="ic ic-md"><use href="#i-send"/></svg>
+          </button>
         </div>
         
         <!-- Media preview -->
@@ -6664,13 +6661,10 @@ function toggleComposer(){
 
 function updateCharCount(){
   const ta = document.getElementById("postContent");
-  const counter = document.getElementById("charCount");
-  if(ta && counter){
-    counter.textContent = ta.value.length + "/3000";
-    /* Grow with the text, up to a comfortable ceiling. */
-    ta.style.height = "auto";
-    ta.style.height = Math.min(ta.scrollHeight, 220) + "px";
-  }
+  if(!ta) return;
+  /* Auto-grow with the text, up to a comfortable ceiling. */
+  ta.style.height = "auto";
+  ta.style.height = Math.min(ta.scrollHeight, 220) + "px";
 }
 
 /* ---- Community media & stickers ---- */
