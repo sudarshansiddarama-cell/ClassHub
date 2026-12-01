@@ -2359,6 +2359,13 @@ async function updateAuthUI(user){
   setStatus("authStatus","Signed in successfully.","success");
   setTimeout(()=>{ if(currentUser) setStatus("authStatus",""); }, 2500);
 
+  /* Refresh profile/accounts pages if they're currently visible */
+  if(currentPage === "profile" && typeof loadStudentProfile === "function") loadStudentProfile();
+  if(currentPage === "accounts" && typeof loadAccountsDirectory === "function") loadAccountsDirectory();
+  if(currentPage === "community" && typeof window.loadCommunityPosts === "function") window.loadCommunityPosts();
+  if(currentPage === "chat" && typeof loadChatMessages === "function") loadChatMessages();
+  if(currentPage === "ai" && typeof openAiChat === "function") openAiChat();
+
   /* create the profile row BEFORE loading anything that depends on it */
   try{
     const { error } = await db.from("profiles").upsert({
