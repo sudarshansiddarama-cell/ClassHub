@@ -2251,7 +2251,7 @@ function updateBellBadge(){
   if(unreadNotices>0){ badge.textContent = unreadNotices>9?"9+":unreadNotices; badge.style.display="grid"; }
   else badge.style.display="none";
 }
-function waitForAuthThen(fn, timeout=3000){
+function waitForAuthThen(fn, timeout=10000){
   if(currentUser){ fn(); return; }
   const start = Date.now();
   const check = setInterval(()=>{
