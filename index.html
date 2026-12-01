@@ -436,9 +436,10 @@ label.f-label{
 
 /* ---------- COMPACT COMPOSER ---------- */
 .compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;padding:0}
-textarea.compose-textarea{width:100%;min-height:52px;height:auto;padding:14px 16px;border:none;margin:0;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.5;color:var(--text);box-sizing:border-box}
-.compose-textarea:focus{outline:none}
-.compose-actions{display:flex;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--border);background:var(--bg)}
+.compose-row{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;background:var(--bg)}
+.compose-row textarea{flex:1;min-width:0;width:auto;min-height:36px;height:auto;padding:10px 12px;margin:0;resize:none;font:inherit;font-size:16px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box}
+.compose-row textarea:focus{outline:none}
+.compose-actions{display:flex;align-items:center;gap:8px;padding:0;background:transparent;border-top:none}
 .compose-post-btn{min-height:36px;height:36px;padding:0 18px;border-radius:999px;width:auto;flex:0 0 auto;font-size:13px;margin-left:4px}
 /* A form panel whose whole content is hidden must not leave an empty card */
 .panel:has(> #assignmentCompose.auth-hidden),
@@ -1595,27 +1596,27 @@ body.sheet-open{overflow:hidden}
         <p class="page-sub">Share thoughts, ask questions and interact with classmates.</p>
       </div>
       <div class="panel compose-panel" id="composePanel">
-        <textarea id="postContent" class="field compose-textarea" rows="1" maxlength="3000" aria-label="Write a community post" placeholder="What's on your mind?" oninput="updateCharCount()"></textarea>
+        <!-- Composer row: text input + camera/gallery/counter/post on one line -->
+        <div class="compose-row">
+          <textarea id="postContent" class="field compose-textarea" rows="1" maxlength="3000" aria-label="Write a community post" placeholder="What's on your mind?" oninput="updateCharCount()"></textarea>
+          <div class="compose-actions">
+            <button type="button" class="compose-action-btn" aria-label="Take photo" title="Camera" onclick="document.getElementById('postCameraInput').click()">
+              <svg class="ic ic-sm"><use href="#i-camera"/></svg>
+            </button>
+            <button type="button" class="compose-action-btn" aria-label="Choose from gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
+              <svg class="ic ic-sm"><use href="#i-image"/></svg>
+            </button>
+            <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
+            <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
+            <span class="char-count" id="charCount">0/3000</span>
+            <button class="btn compose-post-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
+              <svg class="ic ic-sm"><use href="#i-send"/></svg>Post
+            </button>
+          </div>
+        </div>
         
         <!-- Media preview -->
         <div id="postMediaPreview" class="post-media-preview" style="display:none"></div>
-        
-        <!-- Composer action bar: camera, gallery, character count, post -->
-        <div class="compose-actions">
-          <button type="button" class="compose-action-btn" aria-label="Take photo" title="Camera" onclick="document.getElementById('postCameraInput').click()">
-            <svg class="ic ic-sm"><use href="#i-camera"/></svg>
-          </button>
-          <button type="button" class="compose-action-btn" aria-label="Choose from gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
-            <svg class="ic ic-sm"><use href="#i-image"/></svg>
-          </button>
-          <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
-          <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
-          <span class="char-count" id="charCount">0/3000</span>
-          <button class="btn compose-post-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
-            <svg class="ic ic-sm"><use href="#i-send"/></svg>Post
-          </button>
-        </div>
-        
         <div id="communityStatus" class="status" style="padding:0 16px 12px" aria-live="polite"></div>
       </div>
       <div id="communityPosts"><div class="panel empty">Community posts will appear here.</div></div>
