@@ -434,10 +434,14 @@ label.f-label{
 .comment-compose button{padding:8px 12px;font-size:12px}
 
 /* ---------- COMPACT COMPOSER ---------- */
-.compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden}
-.compose-textarea{width:100%;min-height:100px;padding:16px;border:none;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.5;color:var(--text);box-sizing:border-box}
+.compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;padding:0}
+.compose-textarea{width:100%;min-height:56px;padding:14px 16px;border:none;background:transparent;resize:none;font:inherit;font-size:16px;line-height:1.5;color:var(--text);box-sizing:border-box}
 .compose-textarea:focus{outline:none}
-.compose-media-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--border);background:var(--bg)}
+.compose-media-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--border);background:var(--bg)}
+.compose-post-btn{min-height:36px;height:36px;padding:0 18px;border-radius:999px;width:auto;flex:0 0 auto;font-size:13px;margin-left:4px}
+/* A form panel whose whole content is hidden must not leave an empty card */
+.panel:has(> #assignmentCompose.auth-hidden),
+.panel:has(> #noticeCompose.auth-hidden){display:none}
 .media-btn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
 .media-btn:hover{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .media-btn .ic{width:22px;height:22px}
@@ -1608,17 +1612,14 @@ body.sheet-open{overflow:hidden}
           </button>
           <input type="file" id="postImageInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
           <span class="char-count" id="charCount">0/3000</span>
+          <button class="btn compose-post-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
+            <svg class="ic ic-sm"><use href="#i-send"/></svg>Post
+          </button>
         </div>
         
         <!-- Sticker picker (hidden by default) -->
         <div id="stickerPicker" class="sticker-picker" style="display:none"></div>
-        
-        <div class="compose-footer">
-          <button class="btn full" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
-            <svg class="ic ic-sm"><use href="#i-send"/></svg>Post
-          </button>
-          <div id="communityStatus" class="status" aria-live="polite"></div>
-        </div>
+        <div id="communityStatus" class="status" style="padding:0 16px 12px" aria-live="polite"></div>
       </div>
       <div id="communityPosts"><div class="panel empty">Community posts will appear here.</div></div>
     </section>
