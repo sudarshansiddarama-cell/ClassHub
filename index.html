@@ -389,76 +389,136 @@ label.f-label{
 .chat-compose input{flex:1;min-width:0;margin:0}
 .send-btn{width:40px;height:40px;padding:0;border-radius:8px;flex-shrink:0}
 
-/* ---------- COMMUNITY (X/Twitter style) ---------- */
+/* ---------- COMMUNITY ---------- */
+#community > .page-crumbs,
+#community > .section-head,
+#community > .compose-panel,
+#community > #communityPosts{max-width:760px;margin-left:auto;margin-right:auto}
+#community > .section-head{margin-bottom:14px}
+#community .page-sub{font-size:12.5px;color:var(--muted);margin:0;max-width:62ch}
 .post-card{
   background:var(--surface);
   border:1px solid var(--border);
-  border-radius:16px;
-  padding:12px;
-  margin-bottom:10px;
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:12px;
   animation:fadeIn .25s ease;
-  transition:border-color .15s, box-shadow .15s;
+  transition:border-color .15s;
 }
-.post-card:hover{
-  border-color:var(--border-strong);
-  box-shadow:0 2px 8px rgba(0,0,0,.04);
-}
-.post-header{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.post-card:hover{border-color:var(--border-strong)}
+.post-header{display:flex;align-items:flex-start;gap:11px}
 .post-avatar{
-  width:44px;height:44px;border-radius:50%;
+  width:42px;height:42px;border-radius:50%;
   background:var(--accent-soft);color:var(--accent);
-  display:grid;place-items:center;font-weight:600;font-size:14px;flex-shrink:0;
+  display:grid;place-items:center;font-weight:600;font-size:13.5px;flex-shrink:0;
+  border:1px solid transparent;
 }
-.post-author{flex:1;min-width:0;overflow-wrap:anywhere}
-.post-name-row{display:flex;align-items:center;gap:6px;margin-bottom:2px}
-.post-author strong{font-size:14px;font-weight:600;color:var(--text)}
-.post-handle{color:var(--muted2);font-size:12.5px;font-weight:400}
-.post-time{color:var(--muted2);font-size:12.5px;font-family:var(--font-mono);text-decoration:none}
-.post-time:hover{text-decoration:underline}
-.post-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:8px 0;font-size:14.5px}
-.post-media{max-width:100%;width:100%;max-height:440px;object-fit:cover;border-radius:16px;margin:10px 0;border:1px solid var(--border)}
-.post-actions{display:flex;gap:2px;padding-top:10px;border-top:1px solid var(--border);margin-top:12px}
-.post-action{background:transparent;border:none;padding:10px 14px;border-radius:24px;color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;transition:background .15s, color .15s;min-width:64px;justify-content:center}
-.post-action:hover{background:var(--accent-soft);color:var(--accent)}
-.post-action.liked{color:var(--red)}
+.post-avatar.anon{background:var(--bg-soft);color:var(--muted2);border-color:var(--border)}
+.post-avatar.anon .ic{width:19px;height:19px}
+.post-avatar.cr{background:var(--accent);color:var(--accent-ink)}
+.post-author{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:1px}
+.post-name-row{display:flex;align-items:center;gap:7px;margin-bottom:2px;min-width:0}
+.post-author strong{font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.post-cr-badge{
+  font-family:var(--font-mono);font-size:8.5px;font-weight:500;letter-spacing:.09em;
+  color:var(--accent);background:var(--accent-soft);
+  padding:2px 6px;border-radius:999px;line-height:1.45;
+}
+.post-time{color:var(--muted2);font-size:11px;font-family:var(--font-mono);text-decoration:none;letter-spacing:.01em}
+.post-time:hover{color:var(--muted)}
+.post-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:12px 0 0;font-size:14.5px}
+.post-media{
+  max-width:100%;width:100%;max-height:min(440px,58vh);object-fit:cover;
+  border-radius:14px;margin-top:12px;border:1px solid var(--border);background:var(--bg-soft);
+}
+.post-actions{display:flex;align-items:center;gap:2px;padding-top:10px;border-top:1px solid var(--border);margin-top:14px}
+.post-action{
+  background:transparent;border:none;height:34px;padding:0 11px;border-radius:999px;
+  color:var(--muted);font-size:12px;font-family:var(--font-mono);
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.post-action:hover{background:var(--surface-hover);color:var(--text)}
+.post-action.liked{color:var(--red);background:var(--red-soft)}
 .post-action.liked svg{fill:var(--red)!important}
-.post-action svg{width:20px;height:20px}
-.post-delete-btn{margin-left:auto!important;color:var(--muted2)}
+.post-action svg{width:17px;height:17px}
+.post-delete-btn{width:30px;height:30px;min-width:0;padding:0;justify-content:center;margin-left:auto!important;color:var(--muted2)}
 .post-delete-btn:hover{background:var(--red-soft);color:var(--red)}
-.comment-list{margin-top:8px;border-top:1px solid var(--border);padding-top:8px}
-.comment-item{padding:8px 0;font-size:13px;overflow-wrap:anywhere;border-bottom:0}
-.comment-item strong{font-size:12.5px;font-weight:500;color:var(--text)}
-.comment-item .c-body{display:block;margin-top:1px;color:var(--text)}
-.comment-item .c-time{display:block;font-family:var(--font-mono);font-size:9px;color:var(--muted2);margin-top:2px}
-.comment-compose{display:flex;gap:8px;margin-top:8px}
-.comment-compose input{flex:1;min-width:0;margin:0;padding:8px 10px;font-size:12px}
-.comment-compose button{padding:8px 12px;font-size:12px}
+.post-delete-btn svg{width:15px;height:15px}
+.comment-list{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+.comment-items{display:flex;flex-direction:column;gap:10px}
+.comment-item{padding:0;font-size:13px;overflow-wrap:anywhere}
+.comment-head{display:flex;align-items:baseline;gap:7px;margin-bottom:2px}
+.comment-item strong{font-size:11.5px;font-weight:600;color:var(--muted);font-family:var(--font-mono);letter-spacing:.01em}
+.comment-item strong.comment-author-cr{color:var(--text)}
+.comment-cr-badge{font-family:var(--font-mono);font-size:8px;font-weight:500;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);padding:1px 5px;border-radius:999px}
+.comment-item .c-body{display:block;color:var(--text);line-height:1.55}
+.comment-item .c-time{font-family:var(--font-mono);font-size:9px;color:var(--muted2)}
+.comment-compose{display:flex;gap:8px;margin-top:12px;align-items:center}
+.comment-compose input{flex:1;min-width:0;margin:0;padding:9px 12px;font-size:12px;border-radius:999px;background:var(--bg-soft)}
+.comment-compose button{height:34px;padding:0 14px;font-size:11.5px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:500}
+.comment-compose button:hover{opacity:.9}
 
-/* ---------- COMPACT COMPOSER ---------- */
-.panel.compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;padding:0}
-.compose-bar{display:flex;align-items:flex-end;gap:8px;padding:8px 12px}
-.compose-right{display:flex;align-items:center;gap:0;margin-left:auto;flex-shrink:0}
-.compose-bar .compose-input{flex:1 1 auto;min-width:0;height:36px;max-height:220px;padding:7px 8px;margin:0;resize:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box;outline:none;overflow-y:auto;-webkit-tap-highlight-color:transparent;-webkit-focus-ring-color:transparent;box-shadow:none}
+/* ---------- COMPOSER ---------- */
+.panel.compose-panel{
+  margin-bottom:14px;border:1px solid var(--border);border-radius:18px;
+  background:var(--surface);overflow:hidden;padding:0;transition:border-color .15s;
+}
+.panel.compose-panel:focus-within{border-color:var(--border-strong)}
+.compose-bar{display:flex;align-items:flex-end;gap:8px;padding:12px 12px 6px}
+.compose-tools{display:flex;align-items:center;gap:2px;flex-shrink:0;padding-bottom:3px}
+.compose-field{
+  flex:1;min-width:0;display:flex;align-items:flex-end;
+  background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;
+  transition:border-color .15s,background .15s;
+}
+.compose-field:focus-within{border-color:var(--border-strong);background:var(--surface-hover)}
+.compose-bar .compose-input{
+  flex:1 1 auto;min-width:0;height:38px;max-height:220px;padding:8px 12px;margin:0;resize:none;
+  font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;
+  border:none;box-sizing:border-box;outline:none;overflow-y:auto;
+  -webkit-tap-highlight-color:transparent;-webkit-focus-ring-color:transparent;box-shadow:none;
+}
 .compose-bar .compose-input:focus,
 .compose-bar .compose-input:focus-visible,
 .compose-bar .compose-input:-moz-focusring{outline:none !important;box-shadow:0 0 0 0 transparent !important;-webkit-focus-ring-color:transparent}
-.compose-bar .compose-input::placeholder{color:var(--muted2);font-family:inherit;font-size:15px}
-.compose-icon-btn{width:20px;height:20px;display:grid;place-items:center;border-radius:6px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex-shrink:0}
-.compose-icon-btn:hover{background:var(--surface-hover)}
+.compose-bar .compose-input::placeholder{color:var(--muted2);font-family:inherit;font-size:14.5px}
+.compose-icon-btn{
+  width:34px;height:34px;display:grid;place-items:center;border-radius:10px;
+  background:transparent;color:var(--muted);border:none;cursor:pointer;
+  transition:background .15s,color .15s;flex-shrink:0;
+}
+.compose-icon-btn:hover{background:var(--surface-hover);color:var(--text)}
 .compose-icon-btn:active{background:var(--bg-soft)}
-.compose-icon-btn .ic{width:20px;height:20px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.compose-send-btn{width:20px;height:20px;display:grid;place-items:center;border-radius:6px;background:transparent;color:var(--text);border:none;cursor:pointer;transition:background .15s;flex-shrink:0}
-.compose-send-btn:hover{background:var(--surface-hover)}
-.compose-send-btn:active{background:var(--bg-soft)}
-.compose-send-btn .ic{width:20px;height:20px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.compose-icon-btn .ic{width:19px;height:19px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.compose-send-btn{
+  width:40px;height:40px;display:grid;place-items:center;border-radius:12px;
+  background:var(--accent);color:var(--accent-ink);border:none;cursor:pointer;
+  transition:opacity .15s,background .15s;flex-shrink:0;
+}
+.compose-send-btn:hover{opacity:.9}
+.compose-send-btn:disabled{background:var(--bg-soft);color:var(--muted2);opacity:1;cursor:default}
+.compose-send-btn .ic{width:19px;height:19px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.compose-send-btn:disabled .ic{opacity:.6}
+.compose-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 14px 12px}
+.compose-privacy{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:.02em;
+  color:var(--muted2);background:var(--bg-soft);border:1px solid var(--border);
+  padding:3px 8px;border-radius:999px;min-width:0;
+}
+.compose-privacy .ic{width:13px;height:13px}
+.compose-privacy.is-cr{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.compose-hint{font-family:var(--font-mono);font-size:9px;color:var(--muted2);white-space:nowrap}
+@media(max-width:480px){.compose-hint{display:none}}
 /* A form panel whose whole content is hidden must not leave an empty card */
 .panel:has(> #assignmentCompose.auth-hidden),
 .panel:has(> #noticeCompose.auth-hidden){display:none}
 
 /* Media preview */
-.post-media-preview{position:relative;margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
-.post-media-preview img{max-width:100%;max-height:200px;border-radius:8px;border:1px solid var(--border)}
-.post-media-preview .remove-media{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--red);color:var(--bg);border:none;display:grid;place-items:center;cursor:pointer;font-size:14px;line-height:1}
+.post-media-preview{position:relative;margin:0 12px 12px;display:flex;gap:8px;flex-wrap:wrap}
+.post-media-preview img{max-width:100%;max-height:180px;border-radius:12px;border:1px solid var(--border)}
+.post-media-preview .remove-media{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--bg);color:var(--text);border:1px solid var(--border);display:grid;place-items:center;cursor:pointer;font-size:14px;line-height:1}
 
 /* ---------- MCQ PRACTICE ---------- */
 /* Built alongside Home: light neutral canvas, charcoal type, hairline rules, no color blocks. */
@@ -1344,6 +1404,7 @@ body.sheet-open{overflow:hidden}
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
   <symbol id="i-mcq" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h2M7 11h2M7 14h2M7 17h2"/><path d="M12 8v4M12 14v2"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-incognito" viewBox="0 0 24 24"><path d="M3 10h18"/><path d="M5.5 10 7 5.5A2 2 0 0 1 8.9 4h6.2a2 2 0 0 1 1.9 1.5L18.5 10"/><path d="M3 10l1.2 5.2A2 2 0 0 0 6.2 17h1.1a2 2 0 0 0 2-1.6L10 12.5"/><path d="M21 10l-1.2 5.2A2 2 0 0 1 17.8 17h-1.1a2 2 0 0 1-2-1.6L14 12.5"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></symbol>
@@ -1597,27 +1658,36 @@ body.sheet-open{overflow:hidden}
     <!-- COMMUNITY -->
     <section id="community" class="page">
       <div class="section-head">
-        <p class="page-sub">Share thoughts, ask questions and interact with classmates.</p>
+        <p class="page-sub">Share with your class — posts stay anonymous unless the CR is posting.</p>
       </div>
       <div class="panel compose-panel" id="composePanel">
-        <!-- Composer message bar: camera + input + gallery + send on one line -->
+        <!-- Composer: attach tools on the left, input pill, send on the right -->
         <div class="compose-bar">
-          <button type="button" class="compose-icon-btn" aria-label="Camera" title="Camera" onclick="document.getElementById('postCameraInput').click()">
-            <svg class="ic"><use href="#i-camera"/></svg>
-          </button>
-          <textarea id="postContent" class="compose-input" rows="1" maxlength="3000" aria-label="Write a community post" placeholder="What's on your mind?" oninput="updateCharCount()"></textarea>
-          <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
-          <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
-          <div class="compose-right">
+          <div class="compose-tools">
+            <button type="button" class="compose-icon-btn" aria-label="Camera" title="Camera" onclick="document.getElementById('postCameraInput').click()">
+              <svg class="ic"><use href="#i-camera"/></svg>
+            </button>
             <button type="button" class="compose-icon-btn" aria-label="Gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
               <svg class="ic"><use href="#i-image"/></svg>
             </button>
-            <button class="compose-send-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()">
-              <svg class="ic"><use href="#i-send"/></svg>
-            </button>
           </div>
+          <div class="compose-field">
+            <textarea id="postContent" class="compose-input" rows="1" maxlength="3000" aria-label="Write a community post" placeholder="What's on your mind?" oninput="updateCharCount();updateComposerState()"></textarea>
+          </div>
+          <button class="compose-send-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()" aria-label="Publish post" disabled>
+            <svg class="ic"><use href="#i-send"/></svg>
+          </button>
         </div>
-        
+        <div class="compose-meta">
+          <span class="compose-privacy" id="composePrivacy">
+            <svg class="ic"><use href="#i-incognito"/></svg>
+            <span>Posting anonymously</span>
+          </span>
+          <span class="compose-hint">Visible to your class</span>
+        </div>
+        <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
+        <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
+
         <!-- Media preview -->
         <div id="postMediaPreview" class="post-media-preview" style="display:none"></div>
         <div id="communityStatus" class="status" style="padding:0 16px 12px" aria-live="polite"></div>
@@ -2314,6 +2384,8 @@ async function syncAuth(user){
 async function updateAuthUI(user){
   const version = ++authUiVersion;
   currentUser = user || null;
+  updateComposerIdentity();
+  updateComposerState();
   const name = document.getElementById("authName");
   const message = document.getElementById("authMessage");
   const loginButton = document.getElementById("googleSignInBtn");
@@ -6670,11 +6742,28 @@ function updateCharCount(){
   if(!ta) return;
   /* Auto-grow with the text, up to a comfortable ceiling. */
   ta.style.height = "auto";
-  ta.style.height = Math.max(36, Math.min(ta.scrollHeight, 220)) + "px";
+  ta.style.height = Math.max(38, Math.min(ta.scrollHeight, 220)) + "px";
 }
 window.addEventListener("resize", () => {
   if(document.getElementById("postContent")?.value) updateCharCount();
 });
+
+function updateComposerState(){
+  const btn = document.getElementById("publishPostBtn");
+  const ta = document.getElementById("postContent");
+  if(!btn) return;
+  btn.disabled = !(ta?.value.trim() || pendingPostMedia);
+}
+
+function updateComposerIdentity(){
+  const chip = document.getElementById("composePrivacy");
+  if(!chip) return;
+  const isCR = !!currentUser && currentUser.id === CR_USER_ID;
+  chip.classList.toggle("is-cr", isCR);
+  chip.innerHTML = isCR
+    ? `<svg class="ic"><use href="#i-user"/></svg><span>Posting as CR — name visible</span>`
+    : `<svg class="ic"><use href="#i-incognito"/></svg><span>Posting anonymously</span>`;
+}
 
 /* ---- Community media & stickers ---- */
 let pendingPostMedia = null; // {file, previewUrl, type}
@@ -6780,12 +6869,14 @@ function handlePostImageSelect(input){
     preview.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="Preview"><button type="button" class="remove-media" onclick="clearPostMedia()" title="Remove">×</button>`;
   }
   input.value = "";
+  updateComposerState();
 }
 
 function clearPostMedia(){
   pendingPostMedia = null;
   const preview = document.getElementById("postMediaPreview");
   if(preview){ preview.style.display = "none"; preview.innerHTML = ""; }
+  updateComposerState();
 }
 
 window.loadCommunityPosts = async function(){
@@ -6814,7 +6905,7 @@ window.loadCommunityPosts = async function(){
       is_mine: !!p.is_mine,
       can_delete: !!p.can_delete,
       content: p.post_content,
-      is_anonymous: false,
+      is_anonymous: !!p.anonymous,
       created_at: p.post_created_at,
       media_url: p.media_url,
       media_type: p.media_type,
@@ -6825,13 +6916,7 @@ window.loadCommunityPosts = async function(){
 
     const authorNames = {};
 
-    /* CR-only author lookup: identities are returned only to the CR RPC caller. */
-    if(currentUser.id === CR_USER_ID){
-      const {data:authors, error:authorError} = await db.rpc("cr_get_post_authors");
-      if(authorError) console.error("CR author lookup failed:", authorError.message);
-      else (authors||[]).forEach(a=>{ authorNames[a.post_id] = a.author_name; });
-    }
-
+    /* Only the CR's posts carry an author id (the RPC masks everyone else). */
     const authorIds = [...new Set(posts.filter(p=>p.author_id).map(p=>p.author_id))];
     if(authorIds.length){
       const {data:profiles, error:profileError} = await db.from("profiles")
@@ -6863,29 +6948,36 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
   const card = makeElement("div","post-card");
   card.dataset.postId = post.id;
   /* ===== HEADER ===== */
+  const isCR = !!post.author_id && post.author_id === CR_USER_ID;
+  const crName = authorNames[CR_USER_ID] || "CR";
+
   const header = makeElement("div","post-header");
 
-  const av = makeElement("div","post-avatar");
-  av.textContent = initials(authorNames[post.author_id] || "S");
+  const av = makeElement("div","post-avatar" + (isCR ? " cr" : " anon"));
+  if(isCR){
+    av.textContent = initials(crName);
+  } else {
+    av.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-incognito"/></svg>`;
+  }
   header.appendChild(av);
 
   const authorBlock = makeElement("div","post-author");
   const nameRow = makeElement("div","post-name-row");
   const strong = makeElement("strong");
-  strong.textContent = authorNames[post.author_id] || "Student";
-  
-  const handle = makeElement("span","post-handle");
-  handle.textContent = `@${(authorNames[post.author_id] || "student").toLowerCase().replace(/\s+/g,"")}`;
-  
+  strong.textContent = isCR ? crName : "Anonymous";
   nameRow.appendChild(strong);
-  nameRow.appendChild(handle);
+  if(isCR){
+    const crBadge = makeElement("span","post-cr-badge","CR");
+    crBadge.title = "Class Representative";
+    nameRow.appendChild(crBadge);
+  }
   authorBlock.appendChild(nameRow);
-  
+
   const timeLink = makeElement("a","post-time");
   timeLink.href = "#";
   timeLink.textContent = post.created_at ? formatDate(post.created_at) : "";
   authorBlock.appendChild(timeLink);
-  
+
   header.appendChild(authorBlock);
 
   // Delete button (author or CR only)
@@ -7007,8 +7099,6 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
   actions.appendChild(shareBtn);
 
   card.appendChild(actions);
-
-  card.appendChild(actions);
   
   /* ===== COMMENTS ===== */
   if(commentsEnabled){
@@ -7020,9 +7110,16 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
     const comments = commentMap[post.id] || [];
     comments.forEach(c => {
       const item = makeElement("div","comment-item");
-      item.appendChild(makeElement("strong","", c.author_name || "Student"));
+      const head = makeElement("div","comment-head");
+      if(c.is_cr){
+        head.appendChild(makeElement("strong","comment-author-cr", c.author_name || "CR"));
+        head.appendChild(makeElement("span","comment-cr-badge","CR"));
+      } else {
+        head.appendChild(makeElement("strong","", "Anonymous"));
+      }
+      head.appendChild(makeElement("span","c-time", formatDate(c.created_at)));
+      item.appendChild(head);
       item.appendChild(makeElement("span","c-body", c.content));
-      item.appendChild(makeElement("span","c-time", formatDate(c.created_at)));
       list.appendChild(item);
     });
     cWrap.appendChild(list);
@@ -7134,8 +7231,9 @@ window.publishCommunityPost = async function(){
       }
     }
     
+    const canBeNamed = currentUser.id === CR_USER_ID;
     const {error} = await db.from("community_posts").insert({
-      author_id: currentUser.id, content, is_anonymous: false,
+      author_id: currentUser.id, content, is_anonymous: !canBeNamed,
       media_url: mediaUrl, media_type: mediaType
     });
     if(error) throw error;
@@ -7143,13 +7241,14 @@ window.publishCommunityPost = async function(){
     contentBox.value = "";
     clearPostMedia();
     updateCharCount();
+    updateComposerState();
     setStatus("communityStatus","Post published.","success");
     showToast("Post published");
     await window.loadCommunityPosts();
   }catch(error){
     console.error("Publish post:", error);
     setStatus("communityStatus","Could not publish post: "+friendlyError(error),"error");
-  }finally{ btn.disabled = false; }
+  }finally{ updateComposerState(); }
 };
 
 /* ================= MCQ PRACTICE ================= */
