@@ -389,75 +389,171 @@ label.f-label{
 .chat-compose input{flex:1;min-width:0;margin:0}
 .send-btn{width:40px;height:40px;padding:0;border-radius:8px;flex-shrink:0}
 
-/* ---------- COMMUNITY ---------- */
+/* ---------- COMMUNITY (Instagram style) ---------- */
 #community > .page-crumbs,
 #community > .section-head,
 #community > .compose-panel,
 #community > #communityPosts{max-width:760px;margin-left:auto;margin-right:auto}
 #community > .section-head{margin-bottom:14px}
 #community .page-sub{font-size:12.5px;color:var(--muted);margin:0;max-width:62ch}
+
 .post-card{
   background:var(--surface);
   border:1px solid var(--border);
-  border-radius:18px;
-  padding:16px;
-  margin-bottom:12px;
-  animation:fadeIn .25s ease;
-  transition:border-color .15s;
+  border-radius:14px;
+  margin-bottom:14px;
+  overflow:hidden;
 }
-.post-card:hover{border-color:var(--border-strong)}
-.post-header{display:flex;align-items:flex-start;gap:11px}
+.post-card:hover{background:var(--surface-hover)}
+
+/* Header — avatar + username + menu */
+.post-header{
+  display:flex;align-items:center;gap:10px;padding:10px 12px 0;
+}
 .post-avatar{
-  width:42px;height:42px;border-radius:50%;
+  width:32px;height:32px;border-radius:50%;
   background:var(--accent-soft);color:var(--accent);
-  display:grid;place-items:center;font-weight:600;font-size:13.5px;flex-shrink:0;
-  border:1px solid transparent;
+  display:grid;place-items:center;font-weight:700;font-size:12px;flex-shrink:0;
+  border:1px solid var(--border);
 }
 .post-avatar.anon{background:var(--bg-soft);color:var(--muted2);border-color:var(--border)}
-.post-avatar.anon .ic{width:19px;height:19px}
+.post-avatar.anon .ic{width:15px;height:15px}
 .post-avatar.cr{background:var(--accent);color:var(--accent-ink)}
-.post-author{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:1px}
-.post-name-row{display:flex;align-items:center;gap:7px;margin-bottom:2px;min-width:0}
-.post-author strong{font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.post-author{flex:1;min-width:0}
+.post-author strong{
+  font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.01em;
+  display:block;margin-bottom:1px;
+}
 .post-cr-badge{
-  font-family:var(--font-mono);font-size:8.5px;font-weight:500;letter-spacing:.09em;
+  font-family:var(--font-mono);font-size:8px;font-weight:600;letter-spacing:.08em;
   color:var(--accent);background:var(--accent-soft);
-  padding:2px 6px;border-radius:999px;line-height:1.45;
+  padding:1px 6px;border-radius:999px;line-height:1.4;
+  display:inline-block;
 }
-.post-time{color:var(--muted2);font-size:11px;font-family:var(--font-mono);text-decoration:none;letter-spacing:.01em}
-.post-time:hover{color:var(--muted)}
-.post-content{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;margin:12px 0 0;font-size:14.5px}
+.post-time{
+  color:var(--muted2);font-size:10px;font-family:var(--font-mono);
+  margin-top:1px;display:block;
+}
+.post-menu{
+  width:28px;height:28px;display:grid;place-items:center;border-radius:50%;
+  background:transparent;border:none;color:var(--muted2);cursor:pointer;
+  flex-shrink:0;
+}
+.post-menu:hover{background:var(--bg-soft)}
+.post-menu svg{width:16px;height:16px;stroke-width:1.6}
+
+/* Media — full width like Instagram */
 .post-media{
-  max-width:100%;width:100%;max-height:min(440px,58vh);object-fit:cover;
-  border-radius:14px;margin-top:12px;border:1px solid var(--border);background:var(--bg-soft);
+  width:100%;height:auto;max-height:70vh;object-fit:cover;
+  display:block;background:var(--bg-soft);
 }
-.post-actions{display:flex;align-items:center;gap:2px;padding-top:10px;border-top:1px solid var(--border);margin-top:14px}
+.post-media-placeholder{
+  width:100%;aspect-ratio:1;background:var(--bg-soft);display:flex;
+  align-items:center;justify-content:center;color:var(--muted2);
+  font-size:13px;font-family:var(--font-mono);
+}
+
+/* Caption area below media */
+.post-caption{padding:0 12px 8px}
+.post-meta{display:flex;align-items:baseline;gap:6px;margin-bottom:7px}
+.post-likes{font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.01em}
+.post-caption-text{
+  font-size:14px;line-height:1.55;color:var(--text);margin-bottom:7px;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.post-caption-text .cap-user{font-weight:600}
+.post-comments-preview{
+  font-size:13px;color:var(--muted2);margin-bottom:7px;cursor:pointer;
+}
+.post-comments-preview:hover{color:var(--text);text-decoration:underline}
+.post-time-caption{
+  font-size:10px;color:var(--muted2);font-family:var(--font-mono);
+  letter-spacing:.01em;
+}
+
+/* Actions row — heart, comment, share, send | bookmark */
+.post-actions{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:6px 12px 4px;
+}
+.post-action-left{display:flex;gap:18px}
 .post-action{
-  background:transparent;border:none;height:34px;padding:0 11px;border-radius:999px;
-  color:var(--muted);font-size:12px;font-family:var(--font-mono);
-  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
-  transition:background .15s,color .15s;
+  background:transparent;border:none;width:38px;height:38px;
+  display:grid;place-items:center;color:var(--muted2);cursor:pointer;
+  border-radius:6px;flex-shrink:0;
 }
-.post-action:hover{background:var(--surface-hover);color:var(--text)}
-.post-action.liked{color:var(--red);background:var(--red-soft)}
-.post-action.liked svg{fill:var(--red)!important}
-.post-action svg{width:17px;height:17px}
-.post-delete-btn{width:30px;height:30px;min-width:0;padding:0;justify-content:center;margin-left:auto!important;color:var(--muted2)}
+.post-action:hover{background:var(--bg-soft);color:var(--text)}
+.post-action.liked{color:var(--red)}
+.post-action svg{width:24px;height:24px;stroke-width:1.6}
+.post-action span{font-size:11px;font-weight:500;color:var(--muted2);font-family:var(--font-mono)}
+.post-action.liked span{color:var(--red)}
+.post-bookmark{
+  width:38px;height:38px;display:grid;place-items:center;color:var(--muted2);
+  cursor:pointer;border-radius:6px;flex-shrink:0;
+}
+.post-bookmark:hover{background:var(--bg-soft);color:var(--text)}
+.post-bookmark svg{width:22px;height:22px;stroke-width:1.4}
+.post-delete-btn{
+  width:28px;height:28px;min-width:0;padding:0;justify-content:center;
+  margin-left:auto!important;color:var(--muted2);
+}
 .post-delete-btn:hover{background:var(--red-soft);color:var(--red)}
-.post-delete-btn svg{width:15px;height:15px}
-.comment-list{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
-.comment-items{display:flex;flex-direction:column;gap:10px}
-.comment-item{padding:0;font-size:13px;overflow-wrap:anywhere}
-.comment-head{display:flex;align-items:baseline;gap:7px;margin-bottom:2px}
-.comment-item strong{font-size:11.5px;font-weight:600;color:var(--muted);font-family:var(--font-mono);letter-spacing:.01em}
-.comment-item strong.comment-author-cr{color:var(--text)}
-.comment-cr-badge{font-family:var(--font-mono);font-size:8px;font-weight:500;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);padding:1px 5px;border-radius:999px}
-.comment-item .c-body{display:block;color:var(--text);line-height:1.55}
-.comment-item .c-time{font-family:var(--font-mono);font-size:9px;color:var(--muted2)}
-.comment-compose{display:flex;gap:8px;margin-top:12px;align-items:center}
-.comment-compose input{flex:1;min-width:0;margin:0;padding:9px 12px;font-size:12px;border-radius:999px;background:var(--bg-soft)}
-.comment-compose button{height:34px;padding:0 14px;font-size:11.5px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:500}
+.post-delete-btn svg{width:14px;height:14px}
+
+/* Comments */
+.comment-list{margin-top:0}
+.comment-items{display:flex;flex-direction:column;gap:6px;padding:0 12px 10px}
+.comment-item{
+  display:flex;gap:8px;align-items:flex-start;padding:6px 0;overflow-wrap:anywhere;
+}
+.comment-avatar{
+  width:28px;height:28px;border-radius:50%;background:var(--bg-soft);
+  color:var(--muted2);display:grid;place-items:center;font-weight:700;font-size:11px;
+  flex-shrink:0;border:1px solid var(--border);
+}
+.comment-avatar.cr{background:var(--accent);color:var(--accent-ink)}
+.comment-body{flex:1;min-width:0}
+.comment-head{display:flex;align-items:baseline;gap:6px;margin-bottom:2px}
+.comment-head strong{
+  font-size:12.5px;font-weight:600;color:var(--text);font-family:var(--font-mono);
+  letter-spacing:.01em;
+}
+.comment-head strong.comment-author-cr{color:var(--text)}
+.comment-cr-badge{
+  font-family:var(--font-mono);font-size:7.5px;font-weight:600;letter-spacing:.06em;
+  color:var(--accent);background:var(--accent-soft);
+  padding:1px 5px;border-radius:999px;line-height:1.4;
+}
+.comment-item .c-body{
+  font-size:13px;line-height:1.45;color:var(--text);margin-bottom:2px;
+  overflow-wrap:anywhere;
+}
+.comment-item .c-time{
+  font-size:9px;color:var(--muted2);font-family:var(--font-mono);
+}
+.view-comments{
+  display:block;font-size:12px;color:var(--muted);padding:0 12px 8px;
+  cursor:pointer;font-weight:500;
+}
+.view-comments:hover{color:var(--text)}
+
+/* Comment compose */
+.comment-compose{
+  display:flex;gap:8px;align-items:center;padding:4px 12px 12px;
+  border-top:1px solid var(--border);
+}
+.comment-compose .comment-avatar{width:28px;height:28px;font-size:11px}
+.comment-compose input{
+  flex:1;min-width:0;padding:8px 10px;font-size:13px;border-radius:20px;
+  border:1px solid var(--border);background:var(--bg-soft);color:var(--text);
+}
+.comment-compose input:focus{border-color:var(--border-strong);outline:none}
+.comment-compose button{
+  height:32px;padding:0 14px;font-size:12px;font-weight:600;border-radius:20px;
+  background:var(--accent);color:var(--accent-ink);border:none;cursor:pointer;
+}
 .comment-compose button:hover{opacity:.9}
+.comment-compose button:disabled{opacity:.6;cursor:default}
 
 /* ---------- COMPOSER ---------- */
 .panel.compose-panel{
@@ -1394,6 +1490,7 @@ body.sheet-open{overflow:hidden}
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 2l6 6v11a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8l6-6z"/></symbol>
   <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="3"/></symbol>
@@ -6962,16 +7059,14 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
   header.appendChild(av);
 
   const authorBlock = makeElement("div","post-author");
-  const nameRow = makeElement("div","post-name-row");
-  const strong = makeElement("strong");
-  strong.textContent = isCR ? crName : "Anonymous";
-  nameRow.appendChild(strong);
+  const nameStrong = makeElement("strong");
+  nameStrong.textContent = isCR ? crName : "Anonymous";
+  authorBlock.appendChild(nameStrong);
   if(isCR){
     const crBadge = makeElement("span","post-cr-badge","CR");
     crBadge.title = "Class Representative";
-    nameRow.appendChild(crBadge);
+    authorBlock.appendChild(crBadge);
   }
-  authorBlock.appendChild(nameRow);
 
   const timeLink = makeElement("a","post-time");
   timeLink.href = "#";
@@ -6982,20 +7077,21 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
 
   // Delete button (author or CR only)
   if(currentUser && post.can_delete){
-    const delBtn = makeElement("button","post-action post-delete-btn");
+    const delBtn = makeElement("button","post-delete-btn");
     delBtn.innerHTML = `<svg class="ic ic-sm"><use href="#i-trash"/></svg>`;
     delBtn.title = "Delete post";
     delBtn.addEventListener("click", (e) => { e.stopPropagation(); deletePost(post.id, card); });
     header.appendChild(delBtn);
   }
 
-  card.appendChild(header);
-  
-  /* ===== CONTENT ===== */
-  const contentDiv = makeElement("div","post-content");
-  contentDiv.textContent = post.content || "";
-  card.appendChild(contentDiv);
+  const menuBtn = makeElement("button","post-menu");
+  menuBtn.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>`;
+  menuBtn.title = "More";
+  header.appendChild(menuBtn);
 
+  card.appendChild(header);
+
+  /* ===== MEDIA ===== */
   if(post.media_url){
     if(post.media_type === "image"){
       const img = document.createElement("img");
@@ -7007,7 +7103,7 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
       img.loading = "lazy";
       img.onerror = ()=>{
         console.error("Failed to load community image:", imgUrl);
-        const note = makeElement("div","muted","[Image failed to load]");
+        const note = makeElement("div","post-media-placeholder","[Image failed to load]");
         img.replaceWith(note);
       };
       card.appendChild(img);
@@ -7018,22 +7114,25 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
       link.rel = "noopener noreferrer";
       card.appendChild(link);
     }
+  } else {
+    const placeholder = makeElement("div","post-media-placeholder","No media");
+    card.appendChild(placeholder);
   }
 
   /* ===== ACTIONS ===== */
   const actions = makeElement("div","post-actions");
+  const actionLeft = makeElement("div","post-action-left");
   let likeCount = likeCounts[post.id] || 0;
   let liked = myLikes.has(post.id);
 
   // Like button (optimistic)
   if(likesEnabled){
     const likeBtn = makeElement("button","post-action" + (liked ? " liked" : ""));
-    likeBtn.innerHTML = `<svg class="ic ic-sm" style="${liked ? "fill:currentColor" : ""}"><use href="#i-heart"/></svg> <span class="like-count">${likeCount}</span>`;
+    likeBtn.innerHTML = `<svg class="ic" style="${liked ? "fill:currentColor" : ""}"><use href="#i-heart"/></svg> <span class="like-count">${likeCount}</span>`;
     
     likeBtn.addEventListener("click", async () => {
       if(!currentUser) return;
       
-      // Optimistic update
       const wasLiked = liked;
       liked = !liked;
       likeCount += liked ? 1 : -1;
@@ -7057,7 +7156,6 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
           if(error) throw error;
         }
       } catch(e) {
-        // Revert on error
         liked = wasLiked;
         likeCount += liked ? 1 : -1;
         likeBtn.classList.toggle("liked", liked);
@@ -7066,14 +7164,14 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
         showToast("Like failed");
       }
     });
-    actions.appendChild(likeBtn);
+    actionLeft.appendChild(likeBtn);
   }
 
-  // Comment button — toggles the compose box open/closed
+  // Comment button — toggles comments section open/closed
   if(commentsEnabled){
     const cCount = (commentMap[post.id] || []).length;
     const cBtn = makeElement("button","post-action");
-    cBtn.innerHTML = `<svg class="ic ic-sm"><use href="#i-chat"/></svg> <span class="comment-count">${cCount}</span>`;
+    cBtn.innerHTML = `<svg class="ic"><use href="#i-chat"/></svg> <span class="comment-count">${cCount}</span>`;
     cBtn.addEventListener("click", () => {
       const list = card.querySelector(".comment-list");
       if(!list) return;
@@ -7082,12 +7180,12 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
       const compose = card.querySelector(".comment-compose");
       if(compose) compose.style.display = open ? "none" : "flex";
     });
-    actions.appendChild(cBtn);
+    actionLeft.appendChild(cBtn);
   }
 
-  // Share/Retweet button
+  // Share button
   const shareBtn = makeElement("button","post-action");
-  shareBtn.innerHTML = `<svg class="ic ic-sm"><use href="#i-external"/></svg> <span class="share-count">0</span>`;
+  shareBtn.innerHTML = `<svg class="ic"><use href="#i-external"/></svg> <span class="share-count">0</span>`;
   shareBtn.addEventListener("click", () => {
     const postUrl = `${window.location.origin}${window.location.pathname}#post-${post.id}`;
     navigator.clipboard.writeText(postUrl).then(() => {
@@ -7096,12 +7194,53 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
       showToast("Failed to copy link");
     });
   });
-  actions.appendChild(shareBtn);
+  actionLeft.appendChild(shareBtn);
+
+  actions.appendChild(actionLeft);
+
+  // Bookmark button
+  const bookmarkBtn = makeElement("button","post-bookmark");
+  bookmarkBtn.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-bookmark"/></svg>`;
+  bookmarkBtn.title = "Save";
+  actions.appendChild(bookmarkBtn);
 
   card.appendChild(actions);
-  
-  /* ===== COMMENTS ===== */
+
+  /* ===== LIKE COUNT ===== */
+  const meta = makeElement("div","post-meta");
+  const likesText = makeElement("span","post-likes", likeCount + " " + (likeCount === 1 ? "like" : "likes"));
+  meta.appendChild(likesText);
+  card.appendChild(meta);
+
+  /* ===== CAPTION ===== */
+  const captionWrap = makeElement("div","post-caption");
+  const captionText = makeElement("div","post-caption-text");
+  const capUser = makeElement("span","cap-user", isCR ? crName : "Anonymous");
+  captionText.appendChild(capUser);
+  captionText.appendChild(document.createTextNode(" " + (post.content || "")));
+  captionWrap.appendChild(captionText);
+
+  const timeCaption = makeElement("span","post-time-caption", post.created_at ? formatDate(post.created_at) : "");
+  captionWrap.appendChild(timeCaption);
+
+  card.appendChild(captionWrap);
+
+  /* ===== COMMENTS PREVIEW / SECTION ===== */
   if(commentsEnabled){
+    const cCount = (commentMap[post.id] || []).length;
+    const viewComments = makeElement("a","view-comments", "View all " + cCount + " comment" + (cCount === 1 ? "" : "s"));
+    viewComments.href = "#";
+    viewComments.addEventListener("click", (e) => {
+      e.preventDefault();
+      const list = card.querySelector(".comment-items");
+      if(!list) return;
+      const open = list.style.display !== "none";
+      list.style.display = open ? "none" : "block";
+      const compose = card.querySelector(".comment-compose");
+      if(compose) compose.style.display = open ? "none" : "flex";
+    });
+    card.appendChild(viewComments);
+
     const cWrap = makeElement("div","comment-list");
     cWrap.style.display = "none";
     const list = makeElement("div");
@@ -7110,6 +7249,16 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
     const comments = commentMap[post.id] || [];
     comments.forEach(c => {
       const item = makeElement("div","comment-item");
+      const cAvatar = makeElement("div","comment-avatar" + (c.is_cr ? " cr" : " anon"));
+      if(c.is_cr){
+        cAvatar.textContent = initials(c.author_name || "CR");
+      } else {
+        cAvatar.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-incognito"/></svg>`;
+        cAvatar.style.fontSize = "12px";
+      }
+      item.appendChild(cAvatar);
+
+      const commentBody = makeElement("div","comment-body");
       const head = makeElement("div","comment-head");
       if(c.is_cr){
         head.appendChild(makeElement("strong","comment-author-cr", c.author_name || "CR"));
@@ -7118,18 +7267,28 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
         head.appendChild(makeElement("strong","", "Anonymous"));
       }
       head.appendChild(makeElement("span","c-time", formatDate(c.created_at)));
-      item.appendChild(head);
-      item.appendChild(makeElement("span","c-body", c.content));
+      commentBody.appendChild(head);
+      commentBody.appendChild(makeElement("span","c-body", c.content));
+      item.appendChild(commentBody);
       list.appendChild(item);
     });
     cWrap.appendChild(list);
 
     const compose = makeElement("div","comment-compose");
     compose.style.display = "none";
+    const cAvatar = makeElement("div","comment-avatar" + ((!!currentUser && currentUser.id === CR_USER_ID) ? " cr" : " anon"));
+    if(!!currentUser && currentUser.id === CR_USER_ID){
+      cAvatar.textContent = initials(CR_USER_ID ? (authorNames[CR_USER_ID] || "CR") : "CR");
+    } else {
+      cAvatar.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-incognito"/></svg>`;
+      cAvatar.style.fontSize = "12px";
+    }
+    compose.appendChild(cAvatar);
+
     const input = document.createElement("input");
     input.className = "field";
     input.maxLength = 500;
-    input.placeholder = "Write a comment…";
+    input.placeholder = "Add a comment…";
     input.setAttribute("aria-label","Write a comment");
 
     const btn = makeButton("Post", async () => {
