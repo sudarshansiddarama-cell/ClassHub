@@ -436,9 +436,9 @@ label.f-label{
 
 /* ---------- COMPACT COMPOSER ---------- */
 .panel.compose-panel{margin-bottom:12px;border:1px solid var(--border);border-radius:16px;background:var(--surface);overflow:hidden;padding:0}
-.compose-bar{display:flex;align-items:center;gap:8px;padding:8px 12px}
-.compose-right{display:flex;align-items:center;gap:0;margin-left:auto}
-.compose-bar .compose-input{flex:1;min-width:0;height:36px;max-width:360px;padding:0 8px;margin:0;resize:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box;outline:none;-webkit-tap-highlight-color:transparent;-webkit-focus-ring-color:transparent;box-shadow:none}
+.compose-bar{display:flex;align-items:flex-end;gap:8px;padding:8px 12px}
+.compose-right{display:flex;align-items:center;gap:0;margin-left:auto;flex-shrink:0}
+.compose-bar .compose-input{flex:1 1 auto;min-width:0;height:36px;max-height:220px;padding:7px 8px;margin:0;resize:none;font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;border:none;box-sizing:border-box;outline:none;overflow-y:auto;-webkit-tap-highlight-color:transparent;-webkit-focus-ring-color:transparent;box-shadow:none}
 .compose-bar .compose-input:focus,
 .compose-bar .compose-input:focus-visible,
 .compose-bar .compose-input:-moz-focusring{outline:none !important;box-shadow:0 0 0 0 transparent !important;-webkit-focus-ring-color:transparent}
@@ -6670,8 +6670,11 @@ function updateCharCount(){
   if(!ta) return;
   /* Auto-grow with the text, up to a comfortable ceiling. */
   ta.style.height = "auto";
-  ta.style.height = Math.min(ta.scrollHeight, 220) + "px";
+  ta.style.height = Math.max(36, Math.min(ta.scrollHeight, 220)) + "px";
 }
+window.addEventListener("resize", () => {
+  if(document.getElementById("postContent")?.value) updateCharCount();
+});
 
 /* ---- Community media & stickers ---- */
 let pendingPostMedia = null; // {file, previewUrl, type}
