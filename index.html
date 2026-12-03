@@ -402,7 +402,8 @@ label.f-label{
   border:1px solid var(--border);
   border-radius:14px;
   margin-bottom:14px;
-  overflow:hidden;
+  position:relative;
+  overflow:visible;
 }
 .post-card:hover{background:var(--surface-hover)}
 
@@ -428,6 +429,7 @@ label.f-label{
   padding:1px 6px;border-radius:999px;line-height:1.4;
   display:inline-block;
 }
+.post-menu-wrap{position:relative;flex-shrink:0}
 .post-menu{
   width:28px;height:28px;display:grid;place-items:center;border-radius:50%;
   background:transparent;border:none;color:var(--muted2);cursor:pointer;
@@ -435,6 +437,23 @@ label.f-label{
 }
 .post-menu:hover{background:var(--bg-soft)}
 .post-menu svg{width:16px;height:16px;stroke-width:1.6}
+.post-menu-dropdown{
+  position:absolute;top:calc(100% + 6px);right:0;z-index:40;
+  min-width:170px;padding:5px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);
+  box-shadow:0 14px 34px rgba(0,0,0,.18);
+  display:none;
+}
+.post-menu-dropdown.open{display:block}
+.post-menu-item{
+  display:flex;align-items:center;gap:9px;width:100%;
+  padding:9px 10px;border:none;border-radius:8px;background:transparent;
+  color:var(--text);font:inherit;font-size:13px;text-align:left;cursor:pointer;
+}
+.post-menu-item:hover{background:var(--bg-soft)}
+.post-menu-item .ic{width:16px;height:16px;stroke-width:1.6;color:var(--muted)}
+.post-menu-item.danger{color:var(--red)}
+.post-menu-item.danger .ic{color:var(--red)}
 
 /* Media — full width like Instagram */
 .post-media{
@@ -450,14 +469,17 @@ label.f-label{
 /* Caption area below media */
 .post-caption{padding:0 12px 8px}
 .post-caption-text{
-  font-size:14px;line-height:1.55;color:var(--text);margin-bottom:7px;
+  font-size:14px;line-height:1.55;color:var(--text);
   white-space:pre-wrap;overflow-wrap:anywhere;
 }
-.post-caption-text .cap-user{font-weight:600}
-.post-comments-preview{
-  font-size:13px;color:var(--muted2);margin-bottom:7px;cursor:pointer;
+.post-foot{
+  display:flex;justify-content:flex-end;padding:2px 12px 8px;
 }
-.post-comments-preview:hover{color:var(--text);text-decoration:underline}
+.post-more{
+  background:transparent;border:none;padding:0;cursor:pointer;
+  font:inherit;font-size:12px;font-weight:500;color:var(--muted2);
+}
+.post-more:hover{color:var(--text);text-decoration:underline}
 
 /* Actions row — heart, comment */
 .post-actions{
@@ -473,17 +495,6 @@ label.f-label{
 .post-action:hover{background:var(--bg-soft);color:var(--text)}
 .post-action.liked{color:var(--red)}
 .post-action svg{width:24px;height:24px;stroke-width:1.6}
-.post-delete-btn{
-  width:28px;height:28px;min-width:0;padding:0;justify-content:center;
-  margin-left:auto!important;color:var(--muted2);
-}
-.post-delete-btn:hover{background:var(--red-soft);color:var(--red)}
-.post-delete-btn svg{width:14px;height:14px}
-  width:28px;height:28px;min-width:0;padding:0;justify-content:center;
-  margin-left:auto!important;color:var(--muted2);
-}
-.post-delete-btn:hover{background:var(--red-soft);color:var(--red)}
-.post-delete-btn svg{width:14px;height:14px}
 
 /* Comments */
 .comment-list{margin-top:0}
@@ -516,12 +527,6 @@ label.f-label{
 .comment-item .c-time{
   font-size:9px;color:var(--muted2);font-family:var(--font-mono);
 }
-.view-comments{
-  display:block;font-size:12px;color:var(--muted);padding:0 12px 8px;
-  cursor:pointer;font-weight:500;
-}
-.view-comments:hover{color:var(--text)}
-
 /* Comment compose */
 .comment-compose{
   display:flex;gap:8px;align-items:center;padding:4px 12px 12px;
@@ -890,6 +895,9 @@ label.f-label{
 .ai-context-chip:has(input:checked){color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 
 /* ---------- AUTH ---------- */
+/* The identity bar was redundant — sign-in lives in the section gates and
+   Sign out lives in Profile. Keep the markup for the auth JS, hide the bar. */
+#authPanel{display:none !important}
 .auth-bar{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   background:var(--surface);border:1px solid var(--border);
@@ -1493,6 +1501,8 @@ body.sheet-open{overflow:hidden}
   <symbol id="i-grad" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="10.5" x2="15.4" y2="6.5"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
@@ -2570,6 +2580,9 @@ window.addEventListener("pageshow", ()=>{
   if(b && !currentUser) b.disabled = false;
 });
 initialiseGoogleAuth();
+
+/* A shared community link opens the community page directly. */
+if(location.hash === "#community") openSection("community");
 
 /* ================= STUDENT PROFILE ================= */
 async function loadStudentProfile(){
@@ -7018,6 +7031,22 @@ window.loadCommunityPosts = async function(){
   }
 };
 
+/* Close any open post menu when clicking elsewhere or pressing Escape. */
+document.addEventListener("click", (e) => {
+  if(e.target.closest(".post-menu-wrap")) return;
+  document.querySelectorAll(".post-menu-dropdown.open").forEach(d => {
+    d.classList.remove("open");
+    d.parentElement?.querySelector(".post-menu")?.setAttribute("aria-expanded","false");
+  });
+});
+document.addEventListener("keydown", (e) => {
+  if(e.key !== "Escape") return;
+  document.querySelectorAll(".post-menu-dropdown.open").forEach(d => {
+    d.classList.remove("open");
+    d.parentElement?.querySelector(".post-menu")?.setAttribute("aria-expanded","false");
+  });
+});
+
 function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
   const card = makeElement("div","post-card");
   card.dataset.postId = post.id;
@@ -7046,19 +7075,58 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
 
   header.appendChild(authorBlock);
 
-  // Delete button (author or CR only)
-  if(currentUser && post.can_delete){
-    const delBtn = makeElement("button","post-delete-btn");
-    delBtn.innerHTML = `<svg class="ic ic-sm"><use href="#i-trash"/></svg>`;
-    delBtn.title = "Delete post";
-    delBtn.addEventListener("click", (e) => { e.stopPropagation(); deletePost(post.id, card); });
-    header.appendChild(delBtn);
-  }
-
+  /* ===== 3-DOT MENU: Download / Share / (CR) Delete ===== */
+  const menuWrap = makeElement("div","post-menu-wrap");
   const menuBtn = makeElement("button","post-menu");
+  menuBtn.type = "button";
   menuBtn.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-more"/></svg>`;
   menuBtn.title = "More";
-  header.appendChild(menuBtn);
+  menuBtn.setAttribute("aria-haspopup","menu");
+  menuBtn.setAttribute("aria-expanded","false");
+
+  const menu = makeElement("div","post-menu-dropdown");
+  menu.setAttribute("role","menu");
+
+  const closeMenu = () => {
+    menu.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded","false");
+  };
+  const addMenuItem = (icon, label, onClick, danger) => {
+    const item = makeElement("button","post-menu-item" + (danger ? " danger" : ""));
+    item.type = "button";
+    item.setAttribute("role","menuitem");
+    item.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#${icon}"/></svg><span></span>`;
+    item.querySelector("span").textContent = label;
+    item.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeMenu();
+      onClick();
+    });
+    menu.appendChild(item);
+  };
+
+  if(post.media_url && post.media_type === "image"){
+    addMenuItem("i-download","Download",()=>downloadPostMedia(post));
+  }
+  addMenuItem("i-share","Share",()=>sharePost(post));
+  /* Only the CR sees Delete. Non-CR posts have no delete control at all. */
+  if(currentUser && currentUser.id === CR_USER_ID && post.can_delete){
+    addMenuItem("i-trash","Delete post",()=>deletePost(post.id, card),true);
+  }
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const willOpen = !menu.classList.contains("open");
+    document.querySelectorAll(".post-menu-dropdown.open").forEach(d => {
+      d.classList.remove("open");
+      d.parentElement?.querySelector(".post-menu")?.setAttribute("aria-expanded","false");
+    });
+    menu.classList.toggle("open", willOpen);
+    menuBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+  });
+
+  menuWrap.append(menuBtn, menu);
+  header.appendChild(menuWrap);
 
   card.appendChild(header);
 
@@ -7085,9 +7153,6 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
       link.rel = "noopener noreferrer";
       card.appendChild(link);
     }
-  } else {
-    const placeholder = makeElement("div","post-media-placeholder","No media");
-    card.appendChild(placeholder);
   }
 
   /* ===== ACTIONS ===== */
@@ -7135,18 +7200,14 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
     actionLeft.appendChild(likeBtn);
   }
 
-  // Comment button — toggles comments section open/closed
+  // Comment button — same toggle as the small "more" control
   if(commentsEnabled){
-    const cCount = (commentMap[post.id] || []).length;
     const cBtn = makeElement("button","post-action");
     cBtn.innerHTML = `<svg class="ic"><use href="#i-chat"/></svg>`;
+    cBtn.title = "Comments";
     cBtn.addEventListener("click", () => {
-      const list = card.querySelector(".comment-list");
-      if(!list) return;
-      const open = list.style.display !== "none";
-      list.style.display = open ? "none" : "block";
-      const compose = card.querySelector(".comment-compose");
-      if(compose) compose.style.display = open ? "none" : "flex";
+      const more = card.querySelector(".post-more");
+      if(more) more.click();
     });
     actionLeft.appendChild(cBtn);
   }
@@ -7155,32 +7216,26 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
 
   card.appendChild(actions);
 
-  /* ===== CAPTION ===== */
-  const captionWrap = makeElement("div","post-caption");
-  const captionText = makeElement("div","post-caption-text");
-  const capUser = makeElement("span","cap-user", isCR ? crName : "Anonymous");
-  captionText.appendChild(capUser);
-  captionText.appendChild(document.createTextNode(" " + (post.content || "")));
-  captionWrap.appendChild(captionText);
+  /* ===== CAPTION (no "Anonymous" prefix — the header already names the author) ===== */
+  const captionContent = (post.content || "").trim();
+  if(captionContent){
+    const captionWrap = makeElement("div","post-caption");
+    const captionText = makeElement("div","post-caption-text");
+    captionText.textContent = captionContent;
+    captionWrap.appendChild(captionText);
+    card.appendChild(captionWrap);
+  }
 
-  card.appendChild(captionWrap);
+  /* ===== LOWER-RIGHT "more" — opens the comments ===== */
+  const foot = makeElement("div","post-foot");
+  const moreBtn = makeElement("button","post-more","more");
+  moreBtn.type = "button";
+  moreBtn.setAttribute("aria-expanded","false");
+  foot.appendChild(moreBtn);
+  card.appendChild(foot);
 
-  /* ===== COMMENTS PREVIEW / SECTION ===== */
+  /* ===== COMMENTS SECTION (hidden until "more" is pressed) ===== */
   if(commentsEnabled){
-    const cCount = (commentMap[post.id] || []).length;
-    const viewComments = makeElement("a","view-comments", "View all " + cCount + " comment" + (cCount === 1 ? "" : "s"));
-    viewComments.href = "#";
-    viewComments.addEventListener("click", (e) => {
-      e.preventDefault();
-      const list = card.querySelector(".comment-items");
-      if(!list) return;
-      const open = list.style.display !== "none";
-      list.style.display = open ? "none" : "block";
-      const compose = card.querySelector(".comment-compose");
-      if(compose) compose.style.display = open ? "none" : "flex";
-    });
-    card.appendChild(viewComments);
-
     const cWrap = makeElement("div","comment-list");
     cWrap.style.display = "none";
     const list = makeElement("div");
@@ -7215,7 +7270,6 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
     cWrap.appendChild(list);
 
     const compose = makeElement("div","comment-compose");
-    compose.style.display = "none";
     const cAvatar = makeElement("div","comment-avatar" + ((!!currentUser && currentUser.id === CR_USER_ID) ? " cr" : " anon"));
     if(!!currentUser && currentUser.id === CR_USER_ID){
       cAvatar.textContent = initials(CR_USER_ID ? (authorNames[CR_USER_ID] || "CR") : "CR");
@@ -7253,13 +7307,87 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
     compose.append(input, btn);
     cWrap.appendChild(compose);
     card.appendChild(cWrap);
+
+    const setCommentsOpen = (open) => {
+      cWrap.style.display = open ? "block" : "none";
+      moreBtn.textContent = open ? "less" : "more";
+      moreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    moreBtn.addEventListener("click", () => {
+      setCommentsOpen(cWrap.style.display === "none");
+    });
   }
 
   return card;
 }
 
+async function downloadPostMedia(post){
+  if(!post || !post.media_url){ showToast("Nothing to download"); return; }
+  const url = safeUrl(post.media_url);
+  try{
+    const response = await fetch(url, { mode:"cors" });
+    if(!response.ok) throw new Error("HTTP " + response.status);
+    const blob = await response.blob();
+    const type = blob.type || "image/jpeg";
+    const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = "classhub-" + String(post.id).slice(0,8) + "." + ext;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(objectUrl), 2000);
+    showToast("Download started");
+  }catch(e){
+    console.error("Download failed:", e);
+    window.open(url, "_blank", "noopener");
+    showToast("Opened image — long-press to save");
+  }
+}
+
+async function sharePost(post){
+  const url = location.origin + location.pathname + "#community";
+  const text = (post.content || "Community post on ClassHub").slice(0, 140);
+  if(navigator.share){
+    try{
+      await navigator.share({ title:"ClassHub", text, url });
+      return;
+    }catch(e){
+      if(e && e.name === "AbortError") return;
+    }
+  }
+  const copyFallback = () => {
+    const area = document.createElement("textarea");
+    area.value = url;
+    area.style.position = "fixed";
+    area.style.top = "-1000px";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.focus();
+    area.select();
+    let copied = false;
+    try{ copied = document.execCommand("copy"); }catch(e){ copied = false; }
+    area.remove();
+    return copied;
+  };
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      try{
+        await navigator.clipboard.writeText(url);
+        showToast("Link copied");
+        return;
+      }catch(e){ /* fall through to the legacy copy path */ }
+    }
+    showToast(copyFallback() ? "Link copied" : "Could not share");
+  }catch(e){
+    showToast("Could not share");
+  }
+}
+
 async function deletePost(postId, cardElement){
   if(!currentUser) return;
+  if(currentUser.id !== CR_USER_ID){ showToast("Only the CR can delete posts"); return; }
   if(!confirm("Delete this post permanently?")) return;
 
   try {
