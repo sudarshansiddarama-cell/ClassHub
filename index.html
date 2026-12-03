@@ -542,20 +542,19 @@ label.f-label{
 
 /* ---------- COMPOSER ---------- */
 .panel.compose-panel{
-  margin-bottom:14px;border:1px solid var(--border);border-radius:18px;
+  margin-bottom:14px;border:1px solid var(--border);border-radius:26px;
   background:var(--surface);overflow:hidden;padding:0;transition:border-color .15s;
 }
 .panel.compose-panel:focus-within{border-color:var(--border-strong)}
-.compose-bar{display:flex;align-items:flex-end;gap:8px;padding:12px 12px 6px}
-.compose-tools{display:flex;align-items:center;gap:2px;flex-shrink:0;padding-bottom:3px}
+.compose-bar{display:flex;align-items:center;gap:8px;padding:10px 10px 4px}
 .compose-field{
-  flex:1;min-width:0;display:flex;align-items:flex-end;
-  background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;
+  flex:1;min-width:0;display:flex;align-items:center;
+  background:var(--bg-soft);border:1px solid transparent;border-radius:999px;
   transition:border-color .15s,background .15s;
 }
 .compose-field:focus-within{border-color:var(--border-strong);background:var(--surface-hover)}
 .compose-bar .compose-input{
-  flex:1 1 auto;min-width:0;height:38px;max-height:220px;padding:8px 12px;margin:0;resize:none;
+  flex:1 1 auto;min-width:0;height:40px;max-height:220px;padding:9px 16px;margin:0;resize:none;
   font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;
   border:none;box-sizing:border-box;outline:none;overflow-y:auto;
   -webkit-tap-highlight-color:transparent;-webkit-focus-ring-color:transparent;box-shadow:none;
@@ -563,35 +562,31 @@ label.f-label{
 .compose-bar .compose-input:focus,
 .compose-bar .compose-input:focus-visible,
 .compose-bar .compose-input:-moz-focusring{outline:none !important;box-shadow:0 0 0 0 transparent !important;-webkit-focus-ring-color:transparent}
-.compose-bar .compose-input::placeholder{color:var(--muted2);font-family:inherit;font-size:14.5px}
+.compose-bar .compose-input::placeholder{color:var(--muted2);font-family:inherit;font-size:15px}
 .compose-icon-btn{
-  width:34px;height:34px;display:grid;place-items:center;border-radius:10px;
-  background:transparent;color:var(--muted);border:none;cursor:pointer;
+  width:40px;height:40px;display:grid;place-items:center;border-radius:50%;
+  background:var(--bg-soft);color:var(--text);border:none;cursor:pointer;
   transition:background .15s,color .15s;flex-shrink:0;
 }
-.compose-icon-btn:hover{background:var(--surface-hover);color:var(--text)}
+.compose-icon-btn:hover{background:var(--surface-hover)}
 .compose-icon-btn:active{background:var(--bg-soft)}
-.compose-icon-btn .ic{width:19px;height:19px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.compose-icon-btn .ic{width:20px;height:20px;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .compose-send-btn{
-  width:40px;height:40px;display:grid;place-items:center;border-radius:12px;
-  background:var(--accent);color:var(--accent-ink);border:none;cursor:pointer;
-  transition:opacity .15s,background .15s;flex-shrink:0;
+  width:40px;height:40px;display:grid;place-items:center;border-radius:50%;
+  background:var(--bg-soft);color:var(--text);border:none;cursor:pointer;
+  transition:background .15s,color .15s,opacity .15s;flex-shrink:0;
 }
-.compose-send-btn:hover{opacity:.9}
-.compose-send-btn:disabled{background:var(--bg-soft);color:var(--muted2);opacity:1;cursor:default}
-.compose-send-btn .ic{width:19px;height:19px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.compose-send-btn:disabled .ic{opacity:.6}
-.compose-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 14px 12px}
+.compose-send-btn:hover{background:var(--surface-hover)}
+.compose-send-btn:disabled{color:var(--muted2);opacity:.5;cursor:default}
+.compose-send-btn .ic{width:20px;height:20px;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.compose-meta{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:2px 16px 12px}
 .compose-privacy{
   display:inline-flex;align-items:center;gap:6px;
-  font-family:var(--font-mono);font-size:9.5px;letter-spacing:.02em;
-  color:var(--muted2);background:var(--bg-soft);border:1px solid var(--border);
-  padding:3px 8px;border-radius:999px;min-width:0;
+  font-family:inherit;font-size:11.5px;letter-spacing:0;
+  color:var(--muted);background:transparent;border:none;padding:0;min-width:0;
 }
-.compose-privacy .ic{width:13px;height:13px}
-.compose-privacy.is-cr{color:var(--accent);background:var(--accent-soft);border-color:transparent}
-.compose-hint{font-family:var(--font-mono);font-size:9px;color:var(--muted2);white-space:nowrap}
-@media(max-width:480px){.compose-hint{display:none}}
+.compose-privacy .ic{width:14px;height:14px}
+.compose-privacy.is-cr{color:var(--accent)}
 /* A form panel whose whole content is hidden must not leave an empty card */
 .panel:has(> #assignmentCompose.auth-hidden),
 .panel:has(> #noticeCompose.auth-hidden){display:none}
@@ -1743,19 +1738,17 @@ body.sheet-open{overflow:hidden}
         <p class="page-sub">Share with your class — posts stay anonymous unless the CR is posting.</p>
       </div>
       <div class="panel compose-panel" id="composePanel">
-        <!-- Composer: attach tools on the left, input pill, send on the right -->
+        <!-- Composer: camera | input pill | gallery | send -->
         <div class="compose-bar">
-          <div class="compose-tools">
-            <button type="button" class="compose-icon-btn" aria-label="Camera" title="Camera" onclick="document.getElementById('postCameraInput').click()">
-              <svg class="ic"><use href="#i-camera"/></svg>
-            </button>
-            <button type="button" class="compose-icon-btn" aria-label="Gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
-              <svg class="ic"><use href="#i-image"/></svg>
-            </button>
-          </div>
+          <button type="button" class="compose-icon-btn" aria-label="Camera" title="Camera" onclick="document.getElementById('postCameraInput').click()">
+            <svg class="ic"><use href="#i-camera"/></svg>
+          </button>
           <div class="compose-field">
             <textarea id="postContent" class="compose-input" rows="1" maxlength="3000" aria-label="Write a community post" placeholder="What's on your mind?" oninput="updateCharCount();updateComposerState()"></textarea>
           </div>
+          <button type="button" class="compose-icon-btn" aria-label="Gallery" title="Gallery" onclick="document.getElementById('postGalleryInput').click()">
+            <svg class="ic"><use href="#i-image"/></svg>
+          </button>
           <button class="compose-send-btn" id="publishPostBtn" type="button" onclick="publishCommunityPost()" aria-label="Publish post" disabled>
             <svg class="ic"><use href="#i-send"/></svg>
           </button>
@@ -1765,7 +1758,6 @@ body.sheet-open{overflow:hidden}
             <svg class="ic"><use href="#i-incognito"/></svg>
             <span>Posting anonymously</span>
           </span>
-          <span class="compose-hint">Visible to your class</span>
         </div>
         <input type="file" id="postCameraInput" accept="image/*" capture style="display:none" onchange="handlePostImageSelect(this)">
         <input type="file" id="postGalleryInput" accept="image/*" style="display:none" onchange="handlePostImageSelect(this)">
@@ -6824,7 +6816,7 @@ function updateCharCount(){
   if(!ta) return;
   /* Auto-grow with the text, up to a comfortable ceiling. */
   ta.style.height = "auto";
-  ta.style.height = Math.max(38, Math.min(ta.scrollHeight, 220)) + "px";
+  ta.style.height = Math.max(40, Math.min(ta.scrollHeight, 220)) + "px";
 }
 window.addEventListener("resize", () => {
   if(document.getElementById("postContent")?.value) updateCharCount();
