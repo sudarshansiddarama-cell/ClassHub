@@ -400,43 +400,47 @@ label.f-label{
 .post-card{
   background:var(--surface);
   border:1px solid var(--border);
-  border-radius:14px;
+  border-radius:16px;
   margin-bottom:14px;
   position:relative;
   overflow:visible;
+  box-shadow:0 1px 2px rgba(16,16,17,.04), 0 6px 18px rgba(16,16,17,.04);
 }
 .post-card:hover{background:var(--surface-hover)}
 
-/* Header — avatar + username + menu */
+/* Header — avatar + username/time + menu */
 .post-header{
-  display:flex;align-items:center;gap:10px;padding:10px 12px 0;
+  display:flex;align-items:center;gap:12px;padding:14px 16px 10px;
 }
 .post-avatar{
-  width:32px;height:32px;border-radius:50%;
-  background:var(--accent-soft);color:var(--accent);
-  display:grid;place-items:center;font-weight:700;font-size:12px;flex-shrink:0;
-  border:1px solid var(--border);
+  width:46px;height:46px;border-radius:50%;
+  background:var(--bg-soft);color:var(--muted);
+  display:grid;place-items:center;font-weight:600;font-size:15px;flex-shrink:0;
+  border:none;
 }
+.post-avatar .ic{width:24px;height:24px;stroke-width:1.5}
 .post-avatar.cr{background:var(--accent);color:var(--accent-ink)}
 .post-author{flex:1;min-width:0}
+.post-name-row{display:flex;align-items:center;gap:6px;min-width:0}
 .post-author strong{
-  font-size:14px;font-weight:600;color:var(--text);letter-spacing:-.01em;
-  display:block;
+  font-size:16px;font-weight:600;color:var(--text);letter-spacing:-.01em;
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+.post-time{display:block;font-size:13px;color:var(--muted2);margin-top:1px}
 .post-cr-badge{
-  font-family:var(--font-mono);font-size:8px;font-weight:600;letter-spacing:.08em;
+  font-family:var(--font-mono);font-size:9px;font-weight:600;letter-spacing:.08em;
   color:var(--accent);background:var(--accent-soft);
-  padding:1px 6px;border-radius:999px;line-height:1.4;
-  display:inline-block;
+  padding:2px 7px;border-radius:999px;line-height:1.4;
+  display:inline-block;flex-shrink:0;
 }
 .post-menu-wrap{position:relative;flex-shrink:0}
 .post-menu{
-  width:28px;height:28px;display:grid;place-items:center;border-radius:50%;
-  background:transparent;border:none;color:var(--muted2);cursor:pointer;
+  width:34px;height:34px;display:grid;place-items:center;border-radius:50%;
+  background:transparent;border:none;color:var(--muted);cursor:pointer;
   flex-shrink:0;
 }
-.post-menu:hover{background:var(--bg-soft)}
-.post-menu svg{width:16px;height:16px;stroke-width:1.6}
+.post-menu:hover{background:var(--bg-soft);color:var(--text)}
+.post-menu svg{width:20px;height:20px;stroke-width:1.8}
 .post-menu-dropdown{
   position:absolute;top:calc(100% + 6px);right:0;z-index:40;
   min-width:170px;padding:5px;border-radius:12px;
@@ -466,39 +470,44 @@ label.f-label{
   font-size:13px;font-family:var(--font-mono);
 }
 
-/* Caption area below media */
-.post-caption{padding:0 12px 8px}
+/* Caption row — text left, "more" right */
+.post-caption{
+  display:flex;align-items:baseline;gap:10px;
+  padding:0 16px 14px;
+}
 .post-caption-text{
-  font-size:14px;line-height:1.55;color:var(--text);
+  flex:1;min-width:0;font-size:15px;line-height:1.5;color:var(--text);
   white-space:pre-wrap;overflow-wrap:anywhere;
 }
-.post-foot{
-  display:flex;justify-content:flex-end;padding:2px 12px 8px;
-}
 .post-more{
-  background:transparent;border:none;padding:0;cursor:pointer;
-  font:inherit;font-size:12px;font-weight:500;color:var(--muted2);
+  flex-shrink:0;margin-left:auto;background:transparent;border:none;padding:0;cursor:pointer;
+  font:inherit;font-size:15px;font-weight:500;color:var(--muted2);
 }
 .post-more:hover{color:var(--text);text-decoration:underline}
 
-/* Actions row — heart, comment */
+/* Actions row — heart + count, comment + count */
 .post-actions{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:6px 12px 4px;
+  display:flex;align-items:center;justify-content:flex-start;
+  padding:4px 8px 0;
 }
-.post-action-left{display:flex;gap:16px}
+.post-action-left{display:flex;gap:2px}
 .post-action{
-  background:transparent;border:none;width:40px;height:40px;
-  display:grid;place-items:center;color:var(--muted2);cursor:pointer;
+  background:transparent;border:none;height:40px;padding:0 8px;
+  display:inline-flex;align-items:center;gap:7px;color:var(--text);cursor:pointer;
   border-radius:8px;flex-shrink:0;
 }
-.post-action:hover{background:var(--bg-soft);color:var(--text)}
+.post-action:hover{background:var(--bg-soft)}
 .post-action.liked{color:var(--red)}
 .post-action svg{width:24px;height:24px;stroke-width:1.6}
+.post-count{
+  font-size:14px;font-weight:500;color:var(--text);line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.post-action.liked .post-count{color:var(--red)}
 
 /* Comments */
 .comment-list{margin-top:0}
-.comment-items{display:flex;flex-direction:column;gap:6px;padding:0 12px 10px}
+.comment-items{display:flex;flex-direction:column;gap:6px;padding:0 16px 10px}
 .comment-item{
   display:flex;gap:8px;align-items:flex-start;padding:6px 0;overflow-wrap:anywhere;
 }
@@ -529,7 +538,7 @@ label.f-label{
 }
 /* Comment compose */
 .comment-compose{
-  display:flex;gap:8px;align-items:center;padding:4px 12px 12px;
+  display:flex;gap:8px;align-items:center;padding:4px 16px 14px;
   border-top:1px solid var(--border);
 }
 .comment-compose .comment-avatar{width:28px;height:28px;font-size:11px}
@@ -554,16 +563,18 @@ label.f-label{
 .compose-bar{display:flex;align-items:center;gap:8px;padding:10px 10px 4px}
 .compose-field{
   flex:1;min-width:0;display:flex;align-items:center;
-  background:var(--bg-soft);border:1px solid transparent;border-radius:999px;
-  transition:border-color .15s,background .15s;
+  background:var(--bg-soft);border:none;border-radius:999px;
+  transition:background .15s;
 }
-.compose-field:focus-within{border-color:var(--border-strong);background:var(--surface-hover)}
+.compose-field:focus-within{background:var(--surface-hover)}
 .compose-bar .compose-input{
   flex:1 1 auto;min-width:0;height:40px;max-height:220px;padding:9px 16px;margin:0;resize:none;
   font:inherit;font-size:15px;line-height:1.4;color:var(--text);background:transparent;
   border:none;box-sizing:border-box;outline:none;overflow-y:auto;
+  scrollbar-width:none;-ms-overflow-style:none;
   -webkit-tap-highlight-color:transparent;-webkit-focus-ring-color:transparent;box-shadow:none;
 }
+.compose-bar .compose-input::-webkit-scrollbar{width:0;height:0;display:none}
 .compose-bar .compose-input:focus,
 .compose-bar .compose-input:focus-visible,
 .compose-bar .compose-input:-moz-focusring{outline:none !important;box-shadow:0 0 0 0 transparent !important;-webkit-focus-ring-color:transparent}
@@ -2260,6 +2271,24 @@ function formatDate(value){
   const d = new Date(value);
   if(Number.isNaN(d.getTime())) return "";
   return d.toLocaleString([], {year:"numeric",month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});
+}
+function relativeTime(value){
+  if(!value) return "";
+  const then = new Date(value).getTime();
+  if(Number.isNaN(then)) return "";
+  const minutes = Math.max(0, Math.floor((Date.now() - then) / 60000));
+  if(minutes < 1) return "Just now";
+  if(minutes < 60) return minutes + "m ago";
+  const hours = Math.floor(minutes / 60);
+  if(hours < 24) return hours + "h ago";
+  const days = Math.floor(hours / 24);
+  if(days < 7) return days + "d ago";
+  const weeks = Math.floor(days / 7);
+  if(weeks < 5) return weeks + "w ago";
+  const d = new Date(value);
+  const opts = { month:"short", day:"numeric" };
+  if(d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+  return d.toLocaleDateString([], opts);
 }
 function showToast(message){
   const toast = document.getElementById("toast");
@@ -7056,22 +7085,30 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
 
   const header = makeElement("div","post-header");
 
-  // Avatar only for CR (named posts). Anonymous posts show no avatar/logo.
+  // Generic person avatar for anonymous posts; CR keeps the orange initials.
   if(isCR){
     const av = makeElement("div","post-avatar cr");
     av.textContent = initials(crName);
     header.appendChild(av);
+  } else {
+    const av = makeElement("div","post-avatar");
+    av.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>`;
+    header.appendChild(av);
   }
 
   const authorBlock = makeElement("div","post-author");
+  const nameRow = makeElement("div","post-name-row");
   const nameStrong = makeElement("strong");
   nameStrong.textContent = isCR ? crName : "Anonymous";
-  authorBlock.appendChild(nameStrong);
+  nameRow.appendChild(nameStrong);
   if(isCR){
     const crBadge = makeElement("span","post-cr-badge","CR");
     crBadge.title = "Class Representative";
-    authorBlock.appendChild(crBadge);
+    nameRow.appendChild(crBadge);
   }
+  authorBlock.appendChild(nameRow);
+  const timeEl = makeElement("span","post-time", relativeTime(post.created_at));
+  if(timeEl.textContent) authorBlock.appendChild(timeEl);
 
   header.appendChild(authorBlock);
 
@@ -7164,18 +7201,20 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
   // Like button (optimistic)
   if(likesEnabled){
     const likeBtn = makeElement("button","post-action" + (liked ? " liked" : ""));
-    likeBtn.innerHTML = `<svg class="ic" style="${liked ? "fill:currentColor" : ""}"><use href="#i-heart"/></svg>`;
-    
+    likeBtn.innerHTML = `<svg class="ic" style="${liked ? "fill:currentColor" : ""}"><use href="#i-heart"/></svg><span class="post-count">${likeCount}</span>`;
+    const likeCountEl = likeBtn.querySelector(".post-count");
+
     likeBtn.addEventListener("click", async () => {
       if(!currentUser) return;
-      
+
       const wasLiked = liked;
       liked = !liked;
       likeCount += liked ? 1 : -1;
-      
+
       likeBtn.classList.toggle("liked", liked);
       const svg = likeBtn.querySelector("svg");
       if(svg) svg.style.fill = liked ? "currentColor" : "none";
+      if(likeCountEl) likeCountEl.textContent = likeCount;
 
       try {
         if(wasLiked){
@@ -7194,6 +7233,7 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
         likeCount += liked ? 1 : -1;
         likeBtn.classList.toggle("liked", liked);
         if(svg) svg.style.fill = liked ? "currentColor" : "none";
+        if(likeCountEl) likeCountEl.textContent = likeCount;
         showToast("Like failed");
       }
     });
@@ -7202,8 +7242,9 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
 
   // Comment button — same toggle as the small "more" control
   if(commentsEnabled){
+    const cCount = (commentMap[post.id] || []).length;
     const cBtn = makeElement("button","post-action");
-    cBtn.innerHTML = `<svg class="ic"><use href="#i-chat"/></svg>`;
+    cBtn.innerHTML = `<svg class="ic"><use href="#i-chat"/></svg><span class="post-count">${cCount}</span>`;
     cBtn.title = "Comments";
     cBtn.addEventListener("click", () => {
       const more = card.querySelector(".post-more");
@@ -7216,23 +7257,19 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
 
   card.appendChild(actions);
 
-  /* ===== CAPTION (no "Anonymous" prefix — the header already names the author) ===== */
+  /* ===== CAPTION / "more" ROW ===== */
+  const captionWrap = makeElement("div","post-caption");
   const captionContent = (post.content || "").trim();
   if(captionContent){
-    const captionWrap = makeElement("div","post-caption");
     const captionText = makeElement("div","post-caption-text");
     captionText.textContent = captionContent;
     captionWrap.appendChild(captionText);
-    card.appendChild(captionWrap);
   }
-
-  /* ===== LOWER-RIGHT "more" — opens the comments ===== */
-  const foot = makeElement("div","post-foot");
   const moreBtn = makeElement("button","post-more","more");
   moreBtn.type = "button";
   moreBtn.setAttribute("aria-expanded","false");
-  foot.appendChild(moreBtn);
-  card.appendChild(foot);
+  captionWrap.appendChild(moreBtn);
+  card.appendChild(captionWrap);
 
   /* ===== COMMENTS SECTION (hidden until "more" is pressed) ===== */
   if(commentsEnabled){
