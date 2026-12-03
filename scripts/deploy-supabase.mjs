@@ -41,6 +41,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261126000000_add_formatted_pages.sql",
   "supabase/migrations/20261201000000_add_chat_messages.sql",
   "supabase/migrations/20261202000000_community_anonymous_identity.sql",
+  "supabase/migrations/20261203000000_add_class_polls.sql",
 ];
 
 function log(step, message) {

@@ -554,6 +554,126 @@ label.f-label{
 .comment-compose button:hover{opacity:.9}
 .comment-compose button:disabled{opacity:.6;cursor:default}
 
+/* ---------- CLASS POLLS ---------- */
+#polls > .page-crumbs,
+#polls > .section-head,
+#polls > .poll-create-panel,
+#polls > #pollsList{max-width:760px;margin-left:auto;margin-right:auto}
+#polls > .section-head{margin-bottom:14px}
+#polls .page-sub{font-size:12.5px;color:var(--muted);margin:0;max-width:62ch}
+#polls .section-head-row{align-items:flex-start;gap:16px}
+#polls .section-head-row .btn{flex-shrink:0;padding:8px 12px;font-size:12px;margin-left:auto}
+.poll-privacy{
+  display:flex;align-items:center;gap:6px;margin-top:8px;
+  font-family:var(--font-mono);font-size:10.5px;color:var(--muted2);line-height:1.5;
+}
+.poll-privacy .ic{width:13px;height:13px;flex:0 0 13px}
+.poll-create-panel{margin-bottom:14px}
+.poll-option-rows{display:flex;flex-direction:column;gap:8px;margin:6px 0}
+.poll-option-row{display:flex;align-items:center;gap:8px}
+.poll-option-row .field{flex:1;min-width:0;margin:0}
+.poll-option-remove{
+  width:36px;height:36px;border-radius:8px;border:1px solid var(--border);
+  display:grid;place-items:center;color:var(--muted);flex:0 0 36px;background:transparent;
+}
+.poll-option-remove:hover:not(:disabled){border-color:var(--red);color:var(--red)}
+.poll-option-remove:disabled{opacity:.35;cursor:not-allowed}
+.poll-option-remove .ic{width:14px;height:14px}
+
+.poll-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  margin-bottom:14px;position:relative;
+  box-shadow:0 1px 2px rgba(16,16,17,.04), 0 6px 18px rgba(16,16,17,.04);
+}
+.poll-head{padding:14px 16px 0}
+.poll-question{
+  font-size:17px;line-height:1.35;font-weight:600;letter-spacing:-.02em;
+  color:var(--text);margin:12px 16px 2px;overflow-wrap:anywhere;
+}
+.poll-options{display:flex;flex-direction:column;gap:8px;padding:12px 16px 4px}
+.poll-option{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:10px 12px;border:1px solid var(--border);border-radius:12px;
+  background:var(--bg-soft);color:var(--text);cursor:pointer;
+  transition:border-color .12s,background-color .12s;
+}
+.poll-option:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-hover)}
+.poll-option:disabled{cursor:default;opacity:.92}
+.poll-option.selected{border-color:var(--accent);background:var(--accent-soft)}
+.poll-marker{
+  width:20px;height:20px;border-radius:50%;flex:0 0 20px;
+  border:1px solid var(--border-strong);display:grid;place-items:center;
+  color:var(--accent-ink);background:transparent;
+}
+.poll-marker .ic{width:12px;height:12px;stroke-width:3}
+.poll-option.selected .poll-marker{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.poll-option-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.poll-option-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.poll-option-label{font-size:14px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.poll-option-pct{font-family:var(--font-mono);font-size:11px;color:var(--muted2);flex-shrink:0}
+.poll-option.selected .poll-option-pct{color:var(--accent)}
+.poll-bar{display:block;height:4px;border-radius:999px;background:var(--border);overflow:hidden}
+.poll-bar-fill{display:block;height:100%;border-radius:inherit;background:var(--border-strong);transition:width .3s ease}
+.poll-option.selected .poll-bar-fill{background:var(--accent)}
+.poll-option.winner:not(.selected) .poll-bar-fill{background:var(--accent)}
+.poll-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 16px 14px}
+.poll-total{font-family:var(--font-mono);font-size:10.5px;color:var(--muted2)}
+.poll-status{
+  font-family:var(--font-mono);font-size:9px;font-weight:500;letter-spacing:.06em;
+  text-transform:uppercase;padding:2px 7px;border-radius:999px;line-height:1.5;
+}
+.poll-status.open{color:var(--green);background:var(--green-soft)}
+.poll-status.ended{color:var(--muted2);background:var(--bg-soft);border:1px solid var(--border)}
+.poll-actions{margin-left:auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.poll-actions .link-btn{font-size:9.5px;padding:6px 8px}
+.poll-actions .link-btn .ic{width:12px;height:12px}
+
+/* CR ballot modal */
+.poll-votes-overlay{
+  position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.55);padding:16px;
+}
+.poll-votes-overlay.open{display:flex}
+body.poll-modal-open{overflow:hidden}
+.poll-votes-panel{
+  width:min(560px,100%);max-height:86vh;display:flex;flex-direction:column;
+  background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  box-shadow:0 24px 80px rgba(0,0,0,.4);overflow:hidden;
+}
+.poll-votes-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 16px 0}
+.poll-votes-kicker{
+  font-family:var(--font-mono);font-size:9.5px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 2px;
+}
+.poll-votes-title{font-size:16px;font-weight:600;letter-spacing:-.02em;margin:0}
+.poll-votes-question{font-size:14px;line-height:1.5;color:var(--muted);margin:8px 16px 0;overflow-wrap:anywhere}
+.poll-votes-body{flex:1;overflow:auto;padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.poll-votes-group{border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.poll-votes-group-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 12px;background:var(--bg-soft);font-size:12.5px;font-weight:500;
+}
+.poll-votes-group-head span:last-child{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);font-weight:400}
+.poll-voter{display:flex;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid var(--border)}
+.poll-voter-avatar{
+  width:28px;height:28px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-size:10px;font-weight:600;flex:0 0 28px;
+}
+.poll-voter-body{flex:1;min-width:0}
+.poll-voter-body strong{display:block;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.poll-voter-body small{
+  display:block;font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.poll-votes-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--border)}
+.poll-votes-foot .btn{padding:8px 12px;font-size:12px}
+.poll-votes-foot .btn-row{margin:0;margin-left:auto}
+.poll-votes-empty{padding:8px 12px;border-top:1px solid var(--border);font-size:12px;color:var(--muted2);font-family:var(--font-mono)}
+@media(max-width:560px){
+  .poll-votes-overlay{padding:0;align-items:flex-end}
+  .poll-votes-panel{max-height:92vh;border-radius:16px 16px 0 0;width:100%}
+}
+
 /* ---------- COMPOSER ---------- */
 .panel.compose-panel{
   margin-bottom:14px;border:1px solid var(--border);border-radius:26px;
@@ -1499,6 +1619,7 @@ body.sheet-open{overflow:hidden}
   <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
   <symbol id="i-mcq" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h2M7 11h2M7 14h2M7 17h2"/><path d="M12 8v4M12 14v2"/></symbol>
+  <symbol id="i-poll" viewBox="0 0 24 24"><path d="M5 21V11M11 21V4M17 21v-6M3 21h18"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
   <symbol id="i-user-fill" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="currentColor" stroke="none"/><path d="M4 21v-1c0-3.3 3.6-6 8-6s8 2.7 8 6v1z" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-incognito" viewBox="0 0 24 24"><path d="M3 10h18"/><path d="M5.5 10 7 5.5A2 2 0 0 1 8.9 4h6.2a2 2 0 0 1 1.9 1.5L18.5 10"/><path d="M3 10l1.2 5.2A2 2 0 0 0 6.2 17h1.1a2 2 0 0 0 2-1.6L10 12.5"/><path d="M21 10l-1.2 5.2A2 2 0 0 1 17.8 17h-1.1a2 2 0 0 1-2-1.6L14 12.5"/></symbol>
@@ -1556,6 +1677,7 @@ body.sheet-open{overflow:hidden}
     <button class="side-link" data-page="chat" onclick="openSection('chat')"><svg class="ic"><use href="#i-chat"/></svg>Class Chat</button>
     <button class="side-link" data-page="ai" onclick="openSection('ai')"><svg class="ic"><use href="#i-spark"/></svg>AI Assistant</button>
     <button class="side-link" data-page="community" onclick="openSection('community')"><svg class="ic"><use href="#i-users"/></svg>Community</button>
+    <button class="side-link" data-page="polls" onclick="openSection('polls')"><svg class="ic"><use href="#i-poll"/></svg>Class Polls</button>
     <button class="side-link" data-page="mcq-practice" onclick="openSection('mcq-practice')"><svg class="ic"><use href="#i-mcq"/></svg>MCQ Practice</button>
     <button class="side-link" data-page="accounts" onclick="openSection('accounts')"><svg class="ic"><use href="#i-users"/></svg>Accounts</button>
     <div class="side-label">Account</div>
@@ -1647,14 +1769,20 @@ body.sheet-open{overflow:hidden}
           <span class="action-copy"><strong>Community</strong><small>Posts, likes &amp; comments</small></span>
           <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
         </button>
-        <button class="action-row" type="button" onclick="openSection('photos')">
+        <button class="action-row" type="button" onclick="openSection('polls')">
           <span class="action-index">10</span>
+          <span class="action-icon"><svg class="ic"><use href="#i-poll"/></svg></span>
+          <span class="action-copy"><strong>Class Polls</strong><small>Vote on class decisions</small></span>
+          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
+        </button>
+        <button class="action-row" type="button" onclick="openSection('photos')">
+          <span class="action-index">11</span>
           <span class="action-icon"><svg class="ic"><use href="#i-image"/></svg></span>
           <span class="action-copy"><strong>Case Studies</strong><small>Folder-wise patient case photos</small></span>
           <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
         </button>
         <button class="action-row" type="button" onclick="openSection('accounts')">
-          <span class="action-index">11</span>
+          <span class="action-index">12</span>
           <span class="action-icon"><svg class="ic"><use href="#i-users"/></svg></span>
           <span class="action-copy"><strong>Accounts</strong><small>Discover classmates' profiles</small></span>
           <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
@@ -1789,6 +1917,37 @@ body.sheet-open{overflow:hidden}
         <div id="communityStatus" class="status" style="padding:0 16px 12px" aria-live="polite"></div>
       </div>
       <div id="communityPosts"><div class="panel empty">Community posts will appear here.</div></div>
+    </section>
+
+    <!-- CLASS POLLS -->
+    <section id="polls" class="page">
+      <div class="section-head">
+        <div class="section-head-row">
+          <p class="page-sub">Vote on class decisions. Everyone sees the result — only the CR can see who voted for which option.</p>
+          <button class="btn secondary" type="button" id="newPollBtn" onclick="togglePollCreator()" style="display:none">
+            <svg class="ic ic-sm"><use href="#i-plus"/></svg> New poll
+          </button>
+        </div>
+        <div class="poll-privacy">
+          <svg class="ic"><use href="#i-incognito"/></svg>
+          <span>Your vote is anonymous to classmates. Only the CR can start polls and pull the ballot.</span>
+        </div>
+      </div>
+      <div class="panel poll-create-panel" id="pollCreatePanel" style="display:none">
+        <label class="f-label" for="pollQuestion">Question</label>
+        <input id="pollQuestion" class="field" maxlength="240" placeholder="e.g. Which day works best for the class photo?">
+        <label class="f-label">Options</label>
+        <div id="pollOptionRows" class="poll-option-rows"></div>
+        <div class="btn-row">
+          <button class="btn ghost" type="button" id="addPollOptionBtn" onclick="addPollOptionRow()">
+            <svg class="ic ic-sm"><use href="#i-plus"/></svg> Add option
+          </button>
+          <button class="btn" type="button" id="createPollBtn" onclick="publishPoll()">Create poll</button>
+          <button class="btn ghost" type="button" onclick="togglePollCreator(false)">Cancel</button>
+        </div>
+        <div id="pollCreateStatus" class="status" aria-live="polite"></div>
+      </div>
+      <div id="pollsList"><div class="panel empty">Loading polls…</div></div>
     </section>
 
     <!-- MCQ PRACTICE -->
@@ -2062,9 +2221,33 @@ Q: Next question... Ans: A
       <button class="more-item" type="button" onclick="goFromMore('assignments')"><svg class="ic"><use href="#i-grad"/></svg>Assignments</button>
       <button class="more-item" type="button" onclick="goFromMore('ai')"><svg class="ic"><use href="#i-spark"/></svg>AI Assistant</button>
       <button class="more-item" type="button" onclick="goFromMore('community')"><svg class="ic"><use href="#i-users"/></svg>Community</button>
+      <button class="more-item" type="button" onclick="goFromMore('polls')"><svg class="ic"><use href="#i-poll"/></svg>Class Polls</button>
       <button class="more-item" type="button" onclick="goFromMore('mcq-practice')"><svg class="ic"><use href="#i-mcq"/></svg>MCQ Practice</button>
       <button class="more-item" type="button" onclick="goFromMore('accounts')"><svg class="ic"><use href="#i-users"/></svg>Accounts</button>
       <button class="more-item" type="button" onclick="goFromMore('profile')"><svg class="ic"><use href="#i-user"/></svg>My Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- CR POLL BALLOT -->
+<div id="pollVotesOverlay" class="poll-votes-overlay" role="dialog" aria-modal="true" aria-labelledby="pollVotesTitle" aria-hidden="true">
+  <div class="poll-votes-panel">
+    <div class="poll-votes-head">
+      <div>
+        <p class="poll-votes-kicker">CR ballot</p>
+        <h2 class="poll-votes-title" id="pollVotesTitle">Pull votes</h2>
+      </div>
+      <button class="icon-btn" type="button" onclick="closePollVotes()" aria-label="Close ballot"><svg class="ic"><use href="#i-close"/></svg></button>
+    </div>
+    <p class="poll-votes-question" id="pollVotesQuestion"></p>
+    <div id="pollVotesBody" class="poll-votes-body"></div>
+    <div class="poll-votes-foot">
+      <span id="pollVotesTotal" class="poll-total"></span>
+      <div class="btn-row">
+        <button class="btn secondary" type="button" onclick="copyPollVotesCsv()">Copy CSV</button>
+        <button class="btn" type="button" onclick="downloadPollVotesCsv()"><svg class="ic ic-sm"><use href="#i-download"/></svg>Download CSV</button>
+        <button class="btn danger" type="button" onclick="deletePollFromModal()">Delete poll</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2358,13 +2541,13 @@ function setAvatar(imgId, fbId, url, name){
 }
 
 /* ================= NAVIGATION ================= */
-const MORE_PAGES = new Set(["pdfs","photos","notices","assignments","ai","community","accounts","profile","mcq-practice"]);
+const MORE_PAGES = new Set(["pdfs","photos","notices","assignments","ai","community","polls","accounts","profile","mcq-practice"]);
 const PAGE_LABELS = {
   home:"ClassHub", search:"Topic Search", notes:"Notes", pdfs:"Test Papers", photos:"Case Studies",
-  notices:"Notices", assignments:"Assignments", community:"Class Community", "mcq-practice":"MCQ Practice",
-  profile:"Student Profile", accounts:"Accounts", chat:"Class Chat", ai:"AI Assistant"
+  notices:"Notices", assignments:"Assignments", community:"Class Community", polls:"Class Polls",
+  "mcq-practice":"MCQ Practice", profile:"Student Profile", accounts:"Accounts", chat:"Class Chat", ai:"AI Assistant"
 };
-const TOP_LEVEL_CRUMB_PAGES = new Set(["search","notices","assignments","community","mcq-practice","profile","accounts","chat"]);
+const TOP_LEVEL_CRUMB_PAGES = new Set(["search","notices","assignments","community","polls","mcq-practice","profile","accounts","chat"]);
 let moreLastFocus = null;
 
 function openMoreSheet(){
@@ -2440,6 +2623,10 @@ function openSection(pageId){
   if(pageId==="profile") { if(currentUser) loadStudentProfile(); else waitForAuthThen(loadStudentProfile); }
   if(pageId==="accounts") { if(currentUser) loadAccountsDirectory(); else waitForAuthThen(loadAccountsDirectory); }
   if(pageId==="community") { if(currentUser) window.loadCommunityPosts(); else waitForAuthThen(window.loadCommunityPosts); }
+  if(pageId==="polls"){
+    if(typeof window.loadPolls === "function") window.loadPolls();
+    else waitForAuthThen(()=>{ if(typeof window.loadPolls === "function") window.loadPolls(); });
+  }
   if(pageId==="mcq-practice") window.loadMcqPractice();
   window.scrollTo({top:0, behavior:reduceMotion ? "auto" : "smooth"});
 }
@@ -2548,6 +2735,7 @@ async function updateAuthUI(user){
     try{ loadStudentProfile(); }catch(e){ console.error(e); }
     try{ if(typeof loadAccountsDirectory==="function") loadAccountsDirectory(); }catch(e){ console.error(e); }
     try{ if(currentPage==="community") await window.loadCommunityPosts(); }catch(e){ console.error(e); }
+    try{ if(currentPage==="polls") await window.loadPolls(); }catch(e){ console.error(e); }
     try{ if(currentPage==="chat") await loadChatMessages(); }catch(e){ console.error(e); }
     try{ resetAiChat(); }catch(e){ console.error(e); }
     return;
@@ -2571,6 +2759,7 @@ async function updateAuthUI(user){
   if(currentPage === "profile" && typeof loadStudentProfile === "function") loadStudentProfile();
   if(currentPage === "accounts" && typeof loadAccountsDirectory === "function") loadAccountsDirectory();
   if(currentPage === "community" && typeof window.loadCommunityPosts === "function") window.loadCommunityPosts();
+  if(currentPage === "polls" && typeof window.loadPolls === "function") window.loadPolls();
   if(currentPage === "chat" && typeof loadChatMessages === "function") loadChatMessages();
   if(currentPage === "ai" && typeof openAiChat === "function") openAiChat();
 
@@ -2586,6 +2775,7 @@ async function updateAuthUI(user){
   try{ resetAiChat(); }catch(e){ console.error(e); }
   if(currentPage==="ai"){ try{ await openAiChat(); }catch(e){ console.error(e); } }
   try{ if(currentPage==="community") await window.loadCommunityPosts(); }catch(e){ console.error(e); }
+  try{ if(currentPage==="polls") await window.loadPolls(); }catch(e){ console.error(e); }
   try{ if(currentPage==="chat") await loadChatMessages(); }catch(e){ console.error(e); }
   if(currentPage==="profile") loadStudentProfile();
   if(currentPage==="accounts" && typeof loadAccountsDirectory==="function") loadAccountsDirectory();
@@ -2611,8 +2801,9 @@ window.addEventListener("pageshow", ()=>{
 });
 initialiseGoogleAuth();
 
-/* A shared community link opens the community page directly. */
+/* Shared links open their page directly. */
 if(location.hash === "#community") openSection("community");
+else if(location.hash === "#polls") openSection("polls");
 
 /* ================= STUDENT PROFILE ================= */
 async function loadStudentProfile(){
@@ -7514,6 +7705,498 @@ window.publishCommunityPost = async function(){
     setStatus("communityStatus","Could not publish post: "+friendlyError(error),"error");
   }finally{ updateComposerState(); }
 };
+
+/* ================= CLASS POLLS ================= */
+let pollVotesState = { poll: null, rows: [] };
+let pollVotesRequest = 0;
+let pollVotesLastFocus = null;
+
+function pollErrorMessage(error){
+  const msg = String(error && error.message ? error.message : error || "");
+  if(/has ended|is closed|poll has ended/i.test(msg)) return "This poll has ended.";
+  if(/at least two options/i.test(msg)) return "Add at least two options.";
+  if(/at most 6 options/i.test(msg)) return "Use 6 options or fewer.";
+  if(/only the cr can/i.test(msg)) return "Only the CR can do that.";
+  if(/no longer exists|not found|0 rows/i.test(msg)) return "That poll is no longer available.";
+  if(/does not belong/i.test(msg)) return "That option is no longer available.";
+  if(/write a poll question/i.test(msg)) return "Write a poll question first.";
+  if(/too long/i.test(msg)) return "That text is too long.";
+  return friendlyError(error, "Could not update the poll. Please try again.");
+}
+
+function updatePollComposerVisibility(){
+  const button = document.getElementById("newPollBtn");
+  const panel = document.getElementById("pollCreatePanel");
+  const isCR = !!currentUser && currentUser.id === CR_USER_ID;
+  if(button) button.style.display = isCR ? "inline-flex" : "none";
+  if(!isCR && panel) panel.style.display = "none";
+}
+
+function ensurePollOptionRows(){
+  const wrap = document.getElementById("pollOptionRows");
+  if(!wrap) return;
+  while(wrap.children.length < 2) addPollOptionRow();
+}
+
+function refreshPollOptionRows(){
+  const wrap = document.getElementById("pollOptionRows");
+  if(!wrap) return;
+  const rows = [...wrap.children];
+  rows.forEach((row, index)=>{
+    const input = row.querySelector("input");
+    if(input) input.placeholder = "Option " + (index + 1);
+    const remove = row.querySelector(".poll-option-remove");
+    if(remove) remove.disabled = rows.length <= 2;
+  });
+  const addButton = document.getElementById("addPollOptionBtn");
+  if(addButton) addButton.disabled = rows.length >= 6;
+}
+
+function addPollOptionRow(value=""){
+  const wrap = document.getElementById("pollOptionRows");
+  if(!wrap) return;
+  if(wrap.children.length >= 6){ showToast("A poll can have up to 6 options"); return; }
+
+  const row = makeElement("div","poll-option-row");
+  const input = document.createElement("input");
+  input.className = "field";
+  input.maxLength = 160;
+  input.placeholder = "Option " + (wrap.children.length + 1);
+  input.value = value;
+  input.setAttribute("aria-label","Poll option " + (wrap.children.length + 1));
+
+  const remove = makeElement("button","poll-option-remove");
+  remove.type = "button";
+  remove.setAttribute("aria-label","Remove option");
+  remove.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-close"/></svg>`;
+  remove.addEventListener("click", ()=>{
+    if(wrap.children.length <= 2) return;
+    row.remove();
+    refreshPollOptionRows();
+  });
+
+  row.append(input, remove);
+  wrap.appendChild(row);
+  refreshPollOptionRows();
+}
+
+function togglePollCreator(force){
+  const panel = document.getElementById("pollCreatePanel");
+  if(!panel) return;
+  if(!currentUser || currentUser.id !== CR_USER_ID){
+    showToast("Only the CR can create class polls");
+    return;
+  }
+  const open = typeof force === "boolean" ? force : panel.style.display === "none";
+  panel.style.display = open ? "block" : "none";
+  if(open){
+    ensurePollOptionRows();
+    setStatus("pollCreateStatus","");
+    setTimeout(()=>document.getElementById("pollQuestion")?.focus(), 0);
+  }
+}
+
+async function publishPoll(){
+  if(!currentUser || currentUser.id !== CR_USER_ID){
+    showToast("Only the CR can create class polls");
+    return;
+  }
+
+  const questionBox = document.getElementById("pollQuestion");
+  const question = questionBox ? questionBox.value.trim() : "";
+  const optionInputs = [...document.querySelectorAll("#pollOptionRows input")];
+  const seen = new Set();
+  const options = [];
+  optionInputs.forEach(input=>{
+    const value = input.value.trim();
+    if(value && !seen.has(value)){ seen.add(value); options.push(value); }
+  });
+
+  if(question.length < 3){ setStatus("pollCreateStatus","Write a poll question first.","error"); return; }
+  if(options.length < 2){ setStatus("pollCreateStatus","Add at least two different options.","error"); return; }
+
+  const button = document.getElementById("createPollBtn");
+  if(button) button.disabled = true;
+  setStatus("pollCreateStatus","Creating poll…");
+
+  try{
+    const {error} = await db.rpc("class_poll_create", { p_question: question, p_options: options });
+    if(error) throw error;
+    if(questionBox) questionBox.value = "";
+    const wrap = document.getElementById("pollOptionRows");
+    if(wrap) wrap.replaceChildren();
+    ensurePollOptionRows();
+    togglePollCreator(false);
+    setStatus("pollCreateStatus","");
+    showToast("Class poll created");
+    await window.loadPolls();
+  }catch(error){
+    console.error("Create poll:", error);
+    setStatus("pollCreateStatus",pollErrorMessage(error),"error");
+  }finally{
+    if(button) button.disabled = false;
+  }
+}
+
+window.loadPolls = async function(){
+  const container = document.getElementById("pollsList");
+  if(!container) return;
+  updatePollComposerVisibility();
+
+  if(!currentUser){
+    container.replaceChildren();
+    const gate = makeElement("div","gate");
+    gate.innerHTML = `<svg class="ic ic-lg" style="color:var(--accent);margin-bottom:10px"><use href="#i-poll"/></svg>
+      <h2 class="panel-title" style="justify-content:center">Vote with your class</h2>
+      <p class="muted" style="margin-bottom:14px">Sign in with Google to vote in class polls and see the results.</p>`;
+    gate.appendChild(makeButton("Continue with Google",()=>signInWithGoogle(),"btn"));
+    container.appendChild(gate);
+    return;
+  }
+
+  skeletonList(container,2);
+  try{
+    const {data, error} = await db.rpc("class_poll_list");
+    if(error) throw error;
+
+    const polls = (data || []).map(p=>({
+      id: p.poll_id,
+      question: p.question,
+      created_at: p.poll_created_at,
+      closes_at: p.closes_at,
+      is_closed: !!p.is_closed,
+      total_votes: Number(p.total_votes || 0),
+      my_option_id: p.my_option_id || null,
+      creator_name: p.creator_name || null,
+      creator_is_cr: !!p.creator_is_cr,
+      can_manage: !!p.can_manage,
+      options: Array.isArray(p.options)
+        ? p.options.map(o=>({ id:o.id, label:o.label, votes:Number(o.votes || 0) }))
+        : []
+    }));
+
+    container.replaceChildren();
+    if(!polls.length){
+      const message = currentUser.id === CR_USER_ID
+        ? "No class polls yet. Tap New poll to start one."
+        : "No class polls yet. Your CR can start one.";
+      container.appendChild(makeEmptyState(message,"i-poll"));
+      return;
+    }
+    polls.forEach(poll=>container.appendChild(buildPollCard(poll)));
+  }catch(error){
+    console.error("Polls loading failed:", error);
+    container.replaceChildren(makeEmptyState(pollErrorMessage(error)));
+  }
+};
+
+function buildPollCard(poll){
+  const card = makeElement("div","poll-card");
+  const isCR = !!poll.creator_is_cr;
+  const creator = poll.creator_name || "CR";
+
+  const header = makeElement("div","post-header poll-head");
+  if(isCR){
+    const avatar = makeElement("div","post-avatar cr");
+    avatar.textContent = initials(creator);
+    header.appendChild(avatar);
+  } else {
+    const avatar = makeElement("div","post-avatar");
+    avatar.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-user-fill"/></svg>`;
+    header.appendChild(avatar);
+  }
+
+  const author = makeElement("div","post-author");
+  const nameRow = makeElement("div","post-name-row");
+  nameRow.appendChild(makeElement("strong","", isCR ? creator : "Anonymous"));
+  if(isCR){
+    const badge = makeElement("span","post-cr-badge","CR");
+    badge.title = "Class Representative";
+    nameRow.appendChild(badge);
+  }
+  author.appendChild(nameRow);
+  const time = makeElement("span","post-time", relativeTime(poll.created_at));
+  if(time.textContent) author.appendChild(time);
+  header.appendChild(author);
+  card.appendChild(header);
+
+  card.appendChild(makeElement("h3","poll-question", poll.question));
+
+  const total = Math.max(0, Number(poll.total_votes) || 0);
+  const maxVotes = poll.options.reduce((max, option)=>Math.max(max, Number(option.votes) || 0), 0);
+  const optionsWrap = makeElement("div","poll-options");
+
+  poll.options.forEach(option=>{
+    const votes = Number(option.votes) || 0;
+    const pct = total ? Math.round((votes / total) * 100) : 0;
+    const selected = poll.my_option_id === option.id;
+    const winner = !selected && total > 0 && votes === maxVotes && maxVotes > 0;
+
+    const button = makeElement("button","poll-option" + (selected ? " selected" : "") + (winner ? " winner" : ""));
+    button.type = "button";
+    button.disabled = poll.is_closed;
+    button.setAttribute("aria-pressed", selected ? "true" : "false");
+    button.setAttribute("aria-label",
+      `${option.label}: ${pct} percent, ${votes} ${votes === 1 ? "vote" : "votes"}${selected ? ", your vote" : ""}`
+    );
+
+    const marker = makeElement("span","poll-marker");
+    if(selected) marker.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>`;
+
+    const main = makeElement("span","poll-option-main");
+    const top = makeElement("span","poll-option-top");
+    top.appendChild(makeElement("span","poll-option-label", option.label));
+    top.appendChild(makeElement("span","poll-option-pct", pct + "%"));
+
+    const bar = makeElement("span","poll-bar");
+    const fill = makeElement("span","poll-bar-fill");
+    fill.style.width = pct + "%";
+    bar.appendChild(fill);
+    main.append(top,bar);
+    button.append(marker,main);
+    button.addEventListener("click", ()=>votePoll(poll, option, button));
+    optionsWrap.appendChild(button);
+  });
+  card.appendChild(optionsWrap);
+
+  const foot = makeElement("div","poll-foot");
+  foot.appendChild(makeElement("span","poll-total", total === 1 ? "1 vote" : total + " votes"));
+  foot.appendChild(makeElement("span","poll-status " + (poll.is_closed ? "ended" : "open"), poll.is_closed ? "Ended" : "Open"));
+
+  const actions = makeElement("div","poll-actions");
+  if(poll.can_manage){
+    actions.appendChild(pollActionButton("Pull votes","i-download",()=>openPollVotes(poll)));
+    actions.appendChild(pollActionButton(
+      poll.is_closed ? "Reopen" : "End poll",
+      poll.is_closed ? "i-plus" : "i-check",
+      ()=>togglePollClosed(poll)
+    ));
+  }
+  foot.appendChild(actions);
+  card.appendChild(foot);
+  return card;
+}
+
+function pollActionButton(label, icon, onClick){
+  const button = makeElement("button","link-btn");
+  button.type = "button";
+  button.innerHTML = `<svg class="ic" aria-hidden="true"><use href="#${icon}"/></svg>`;
+  button.appendChild(document.createTextNode(label));
+  button.addEventListener("click", onClick);
+  return button;
+}
+
+async function votePoll(poll, option, button){
+  if(!currentUser){ showToast("Please sign in first"); return; }
+  if(poll.is_closed){ showToast("This poll has ended"); return; }
+  if(poll.my_option_id === option.id){ showToast("You already voted for this option"); return; }
+  if(button && button.disabled) return;
+
+  const card = button.closest(".poll-card");
+  card?.querySelectorAll(".poll-option").forEach(el=>{ el.disabled = true; });
+  try{
+    const {error} = await db.rpc("class_poll_vote", { p_poll_id: poll.id, p_option_id: option.id });
+    if(error) throw error;
+    showToast(poll.my_option_id ? "Vote changed" : "Vote recorded");
+    await window.loadPolls();
+  }catch(error){
+    console.error("Vote failed:", error);
+    card?.querySelectorAll(".poll-option").forEach(el=>{ el.disabled = poll.is_closed; });
+    showToast(pollErrorMessage(error));
+  }
+}
+
+async function togglePollClosed(poll){
+  if(!poll.can_manage){ showToast("Only the CR can end a poll"); return; }
+  const ending = !poll.is_closed;
+  if(ending && !confirm("End this poll? Students will no longer be able to vote.")) return;
+  try{
+    const {error} = await db.rpc("class_poll_set_closed", { p_poll_id: poll.id, p_closed: ending });
+    if(error) throw error;
+    showToast(ending ? "Poll ended" : "Poll reopened");
+    await window.loadPolls();
+  }catch(error){
+    console.error("Toggle poll:", error);
+    showToast(pollErrorMessage(error));
+  }
+}
+
+async function openPollVotes(poll){
+  if(!currentUser || currentUser.id !== CR_USER_ID){
+    showToast("Only the CR can pull poll votes");
+    return;
+  }
+  const overlay = document.getElementById("pollVotesOverlay");
+  const body = document.getElementById("pollVotesBody");
+  if(!overlay || !body) return;
+
+  const requestId = ++pollVotesRequest;
+  pollVotesLastFocus = document.activeElement;
+  pollVotesState = { poll, rows: [] };
+  document.getElementById("pollVotesQuestion").textContent = poll.question;
+  document.getElementById("pollVotesTotal").textContent = "Loading ballot…";
+  body.replaceChildren(makeElement("div","poll-votes-empty","Loading votes…"));
+  overlay.classList.add("open");
+  overlay.setAttribute("aria-hidden","false");
+  document.body.classList.add("poll-modal-open");
+  setTimeout(()=>{ if(overlay.classList.contains("open")) overlay.querySelector(".icon-btn")?.focus(); }, 0);
+
+  try{
+    const {data, error} = await db.rpc("class_poll_votes", { p_poll_id: poll.id });
+    if(error) throw error;
+    if(requestId !== pollVotesRequest) return;
+    pollVotesState.rows = Array.isArray(data) ? data : [];
+    renderPollVotes();
+  }catch(error){
+    console.error("Pull votes:", error);
+    if(requestId !== pollVotesRequest) return;
+    body.replaceChildren(makeElement("div","poll-votes-empty",pollErrorMessage(error)));
+    document.getElementById("pollVotesTotal").textContent = "";
+  }
+}
+
+function renderPollVotes(){
+  const { poll, rows } = pollVotesState;
+  const body = document.getElementById("pollVotesBody");
+  const total = document.getElementById("pollVotesTotal");
+  if(!body || !poll) return;
+
+  total.textContent = (rows.length === 1 ? "1 ballot" : rows.length + " ballots") + " · visible to the CR only";
+  body.replaceChildren();
+
+  poll.options.forEach(option=>{
+    const voters = rows.filter(row=>row.option_id === option.id);
+    const group = makeElement("div","poll-votes-group");
+    const head = makeElement("div","poll-votes-group-head");
+    head.appendChild(makeElement("span","", option.label));
+    head.appendChild(makeElement("span","", voters.length === 1 ? "1 vote" : voters.length + " votes"));
+    group.appendChild(head);
+
+    if(!voters.length){
+      group.appendChild(makeElement("div","poll-votes-empty","No votes yet."));
+    }
+
+    voters.forEach(row=>{
+      const item = makeElement("div","poll-voter");
+      item.appendChild(makeElement("div","poll-voter-avatar", initials(row.display_name || "Student")));
+      const info = makeElement("div","poll-voter-body");
+      info.appendChild(makeElement("strong","", row.display_name || "Student"));
+      const bits = [];
+      if(row.voter_email) bits.push(row.voter_email);
+      if(row.voted_at){
+        const when = new Date(row.voted_at);
+        if(!Number.isNaN(when.getTime())) bits.push(when.toLocaleString([], { month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" }));
+      }
+      info.appendChild(makeElement("small","", bits.join(" · ")));
+      item.appendChild(info);
+      group.appendChild(item);
+    });
+
+    body.appendChild(group);
+  });
+}
+
+function closePollVotes(){
+  pollVotesRequest++;
+  const overlay = document.getElementById("pollVotesOverlay");
+  if(overlay){
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden","true");
+  }
+  document.body.classList.remove("poll-modal-open");
+  pollVotesState = { poll: null, rows: [] };
+  if(pollVotesLastFocus && typeof pollVotesLastFocus.focus === "function") pollVotesLastFocus.focus();
+  pollVotesLastFocus = null;
+}
+
+function pollVotesCsv(){
+  const { poll, rows } = pollVotesState;
+  if(!poll) return "";
+  const quote = value => `"${String(value == null ? "" : value).replace(/"/g,'""')}"`;
+  const lines = ["Voter,Email,Option,Voted at"];
+  rows.forEach(row=>{
+    const when = row.voted_at && !Number.isNaN(new Date(row.voted_at).getTime())
+      ? new Date(row.voted_at).toISOString()
+      : "";
+    lines.push([
+      quote(row.display_name || "Student"),
+      quote(row.voter_email || ""),
+      quote(row.option_label || ""),
+      quote(when)
+    ].join(","));
+  });
+  return lines.join("\r\n");
+}
+
+async function copyPollVotesCsv(){
+  const csv = pollVotesCsv();
+  if(!csv) return;
+  try{
+    if(navigator.clipboard && window.isSecureContext){
+      await navigator.clipboard.writeText(csv);
+      showToast("Ballot copied as CSV");
+      return;
+    }
+  }catch(error){ /* fall through to the legacy copy path */ }
+
+  const area = document.createElement("textarea");
+  area.value = csv;
+  area.style.position = "fixed";
+  area.style.top = "-1000px";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.focus();
+  area.select();
+  let copied = false;
+  try{ copied = document.execCommand("copy"); }catch(error){ copied = false; }
+  area.remove();
+  showToast(copied ? "Ballot copied as CSV" : "Could not copy the ballot");
+}
+
+function downloadPollVotesCsv(){
+  const csv = pollVotesCsv();
+  if(!csv) return;
+  const poll = pollVotesState.poll;
+  const blob = new Blob(["\ufeff" + csv], { type:"text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "classhub-poll-" + String(poll.id).slice(0,8) + ".csv";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  showToast("Ballot downloaded");
+}
+
+async function deletePollFromModal(){
+  const poll = pollVotesState.poll;
+  if(!poll) return;
+  if(!poll.can_manage){ showToast("Only the CR can delete a poll"); return; }
+  if(!confirm("Delete this poll and all its votes permanently?")) return;
+
+  try{
+    const {data, error} = await db.from("class_polls").delete().eq("id", poll.id).select("id");
+    if(error) throw error;
+    if(!data || !data.length) throw new Error("You don't have permission to delete this poll");
+    closePollVotes();
+    showToast("Poll deleted");
+    await window.loadPolls();
+  }catch(error){
+    console.error("Delete poll:", error);
+    showToast(pollErrorMessage(error));
+  }
+}
+
+document.getElementById("pollVotesOverlay")?.addEventListener("click", event=>{
+  if(event.target && event.target.id === "pollVotesOverlay") closePollVotes();
+});
+document.addEventListener("keydown", event=>{
+  const overlay = document.getElementById("pollVotesOverlay");
+  if(!overlay || !overlay.classList.contains("open")) return;
+  if(event.key === "Escape"){ event.preventDefault(); closePollVotes(); }
+  else if(event.key === "Tab"){ trapFocus(event, overlay); }
+});
 
 /* ================= MCQ PRACTICE ================= */
 const MCQ_ENDPOINT = `${SUPABASE_URL}/functions/v1/mcq`;
