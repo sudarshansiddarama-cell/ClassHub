@@ -1747,17 +1747,15 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
 }
 
 /* ---------- HOME ---------- */
-.home-hero{
-  position:relative;padding:22px;margin-bottom:18px;
-  border:1px solid var(--border);border-radius:16px;
-  background:var(--surface);box-shadow:none;
-  animation:none;
+/* ---------- HOME — NON-LINEAR ---------- */
+.home-header{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin-bottom:18px;
 }
 .home-kicker{
   display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   font-family:var(--font-mono);font-size:9px;font-weight:500;
   letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);
-  position:relative;z-index:1;
 }
 .home-kicker .kicker-dot{
   width:6px;height:6px;border-radius:50%;background:var(--accent);
@@ -1765,32 +1763,28 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
 }
 .home-kicker .kicker-sep{color:var(--border-strong)}
 .home-greeting{
-  position:relative;z-index:1;
-  font-family:var(--font-display);font-size:clamp(28px,8vw,40px);
+  font-family:var(--font-display);font-size:clamp(24px,7vw,32px);
   font-weight:500;line-height:1.1;letter-spacing:-.025em;
-  margin:10px 0 6px;color:var(--text);text-wrap:balance;
+  margin:0;color:var(--text);text-wrap:balance;
 }
 .home-sub{
-  position:relative;z-index:1;
-  max-width:38ch;font-size:12.5px;line-height:1.6;color:var(--muted);
+  font-size:12.5px;line-height:1.6;color:var(--muted);max-width:34ch;
 }
 .home-search{
-  position:relative;z-index:1;
-  display:flex;align-items:center;gap:10px;width:100%;min-height:48px;
-  margin:16px 0 0;padding:0 14px;
+  display:flex;align-items:center;gap:10px;width:230px;min-height:44px;
+  flex-shrink:0;padding:0 12px;
   border:1px solid var(--border);border-radius:10px;
-  background:var(--input-bg);color:var(--muted);
-  text-align:left;box-shadow:none;
-  transition:background-color .15s,border-color .15s;
+  background:var(--input-bg);color:var(--muted);text-align:left;
+  box-shadow:none;transition:background-color .15s,border-color .15s;
 }
 .home-search:hover{background:var(--surface-hover);border-color:var(--border-strong)}
 .home-search .search-ic{
-  width:32px;height:32px;flex:0 0 32px;border-radius:8px;display:grid;place-items:center;
+  width:30px;height:30px;flex:0 0 30px;border-radius:8px;display:grid;place-items:center;
   background:transparent;color:var(--muted);box-shadow:none;
 }
 .home-search .search-ic .ic{width:16px;height:16px;stroke-width:1.5;color:currentColor}
 .home-search-text{
-  flex:1;min-width:0;font-family:var(--font-sans);font-size:13px;letter-spacing:-.005em;
+  flex:1;min-width:0;font-family:var(--font-sans);font-size:12.5px;letter-spacing:-.005em;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .home-search .search-key{
@@ -1799,13 +1793,75 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
   background:var(--surface);box-shadow:none;
 }
 .home-search .search-arrow{
-  flex:0 0 28px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  flex:0 0 26px;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;
   color:var(--muted2);background:var(--surface);border:1px solid var(--border);
-  transition:color .15s,background-color .15s,border-color .15s;
-  transform:none;
+  transition:color .15s,background-color .15s,border-color .15s;transform:none;
 }
-.home-search .search-arrow .ic{width:14px;height:14px}
+.home-search .search-arrow .ic{width:13px;height:13px}
 .home-search:hover .search-arrow{color:var(--accent);border-color:var(--accent);transform:none}
+
+/* Focus card (large) + featured cards stacked — asymmetric row */
+.home-focus{
+  display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:22px;
+}
+.focus-card{
+  display:flex;flex-direction:column;justify-content:space-between;
+  min-height:210px;padding:20px;border:1px solid var(--border);border-radius:14px;
+  background:var(--surface);color:var(--text);box-shadow:none;overflow:hidden;position:relative;
+}
+.focus-kicker{
+  font-family:var(--font-mono);font-size:8px;font-weight:500;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--muted2);margin:0 0 10px;
+}
+.focus-card h3{
+  font-family:var(--font-display);font-size:20px;font-weight:500;letter-spacing:-.02em;
+  line-height:1.2;margin:0 0 6px;color:var(--text);
+}
+.focus-card p{
+  font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 16px;
+}
+.focus-card .btn{min-height:auto;padding:8px 14px;font-size:12px}
+.focus-card::after{
+  content:"";position:absolute;top:-40px;right:-40px;width:120px;height:120px;
+  border-radius:50%;background:var(--accent-soft);opacity:.6;pointer-events:none;
+}
+.home-featured{
+  display:flex;flex-direction:column;gap:10px;
+}
+.feature-card{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  min-height:96px;padding:14px;text-align:left;
+  border:1px solid var(--border);border-radius:10px;
+  background:var(--surface);color:var(--text);box-shadow:none;
+  transition:background-color .15s,border-color .15s;animation:none;
+}
+.feature-card:hover{background:var(--surface-hover);border-color:var(--border-strong)}
+.feature-icon{
+  width:32px;height:32px;flex:0 0 32px;border-radius:8px;display:grid;place-items:center;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--border);
+  box-shadow:none;margin-bottom:4px;
+}
+.feature-icon .ic{width:17px;height:17px}
+.feature-label{
+  font-family:var(--font-mono);font-size:8px;font-weight:500;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted2);margin:0 0 4px;
+}
+.feature-title{
+  font-family:var(--font-display);font-size:16px;font-weight:500;letter-spacing:-.015em;
+  line-height:1.15;margin:0 0 4px;
+}
+.feature-desc{
+  font-size:11px;line-height:1.45;color:var(--muted);max-width:22ch;
+}
+.feature-arrow{
+  position:absolute;right:12px;bottom:12px;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;color:var(--muted2);
+  border:1px solid var(--border);background:var(--input-bg);
+  transition:color .15s,background-color .15s,border-color .15s;transform:none;
+}
+.feature-arrow .ic{width:12px;height:12px}
+.feature-card:hover .feature-arrow{color:var(--accent);background:var(--surface-hover);border-color:var(--border-strong);transform:none}
 .home-featured{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
   margin-bottom:24px;border:0;border-radius:0;overflow:visible;
@@ -1845,7 +1901,7 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
 .feature-arrow .ic{width:13px;height:13px}
 .feature-card:hover .feature-arrow{color:var(--accent);background:var(--surface-hover);border-color:var(--border-strong);transform:none}
 
-/* home sections + desk cards */
+/* home sections + asymmetric desk grid */
 .home-section{margin-top:24px}
 .home-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 3px 12px}
 .home-section-head h3{
@@ -1856,8 +1912,11 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
   font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;
   text-transform:uppercase;color:var(--muted2);
 }
-.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-@media(min-width:720px){.home-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+.home-grid.mix{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;
+}
+.desk-card.wide{grid-column:span 2}
+.desk-card.tall{grid-row:span 2;min-height:220px}
 .desk-card{
   position:relative;overflow:hidden;
   display:flex;flex-direction:column;align-items:flex-start;gap:6px;
@@ -1880,8 +1939,7 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
   position:absolute;top:13px;right:13px;width:22px;height:22px;border-radius:50%;
   display:grid;place-items:center;color:var(--muted2);
   border:1px solid var(--border);background:var(--input-bg);
-  transition:color .15s,background-color .15s,border-color .15s;
-  transform:none;
+  transition:color .15s,background-color .15s,border-color .15s;transform:none;
 }
 .desk-arrow .ic{width:11px;height:11px}
 .desk-card:hover .desk-arrow{color:var(--accent);background:var(--surface-hover);border-color:var(--border-strong);transform:none}
@@ -1919,19 +1977,24 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
   .icon-btn{width:34px;height:34px}
   .avatar-btn{width:30px;height:30px}
   main{padding:20px 16px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom)) 16px}
-  .home-hero{padding:18px;border-radius:14px;margin-bottom:14px}
-  .home-greeting{font-size:clamp(26px,9vw,34px);margin-top:8px}
+  .home-header{flex-direction:column;align-items:flex-start;gap:10px}
+  .home-greeting{font-size:clamp(24px,9vw,30px);margin-top:8px}
   .home-sub{font-size:12px}
-  .home-search{min-height:46px;margin-top:14px}
+  .home-search{width:100%;flex-shrink:1;min-height:44px;margin-top:10px}
   .home-search .search-key{display:none}
-  .home-featured{gap:9px;margin-bottom:20px}
-  .feature-card{min-height:164px;padding:14px;border-radius:12px}
-  .feature-title{font-size:19px}
-  .feature-icon{width:32px;height:32px;flex-basis:32px;border-radius:8px}
-  .feature-label{margin-top:12px;font-size:7.5px}
+  .home-focus{grid-template-columns:1fr}
+  .focus-card{min-height:170px;padding:16px}
+  .home-featured{gap:9px}
+  .feature-card{min-height:88px;padding:12px;border-radius:10px}
+  .feature-title{font-size:15px}
+  .feature-icon{width:30px;height:30px;flex-basis:30px;border-radius:7px}
+  .feature-label{margin-top:10px;font-size:7.5px}
   .home-section{margin-top:20px}
   .home-section-head h3{font-size:19px}
   .home-section-head span{font-size:8px}
+  .home-grid.mix{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .desk-card.wide{grid-column:auto}
+  .desk-card.tall{grid-row:auto;min-height:130px}
   .desk-card{min-height:120px;padding:12px;border-radius:10px}
   .desk-icon{width:32px;height:32px;flex-basis:32px;border-radius:8px}
   .desk-title{font-size:12.5px}
@@ -1953,7 +2016,7 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
   .brand{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){
-  .home-hero,.feature-card,.desk-card{animation:none!important}
+  .feature-card,.desk-card{animation:none!important}
 }
 
 </style>
@@ -2063,15 +2126,17 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
 
     <!-- HOME -->
     <section id="home" class="page active">
-      <div class="home-hero">
-        <div class="home-kicker">
-          <span class="kicker-dot" aria-hidden="true"></span>
-          <span>Study desk</span>
-          <span class="kicker-sep" aria-hidden="true">/</span>
-          <span id="homeDateLabel">Today</span>
+      <!-- Compact header row -->
+      <div class="home-header">
+        <div>
+          <div class="home-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            <span>Study desk</span>
+            <span class="kicker-sep" aria-hidden="true">/</span>
+            <span id="homeDateLabel">Today</span>
+          </div>
+          <h2 id="heroTitle" class="home-greeting">Welcome back</h2>
         </div>
-        <h2 id="heroTitle" class="home-greeting">Welcome back</h2>
-        <p class="home-sub">Your notes, papers and tests — gathered in one quiet study room.</p>
         <button class="home-search" type="button" onclick="openSection('search')" aria-label="Search notes, papers, and topics">
           <span class="search-ic" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
           <span class="home-search-text">Search notes, papers, topics&hellip;</span>
@@ -2080,48 +2145,58 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
         </button>
       </div>
 
-      <div class="home-featured" aria-label="Featured tools">
-        <button class="feature-card feature-search" type="button" onclick="openSection('search')">
-          <span class="feature-icon" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
-          <span class="feature-label">Across every book</span>
-          <span class="feature-title">Topic Search</span>
-          <span class="feature-desc">Find anything across your books, with book and page.</span>
-          <span class="feature-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-        </button>
-        <button class="feature-card feature-ai" type="button" onclick="openSection('ai')">
-          <span class="feature-icon" aria-hidden="true"><svg class="ic"><use href="#i-spark"/></svg></span>
-          <span class="feature-label">Study companion</span>
-          <span class="feature-title">AI Assistant</span>
-          <span class="feature-desc">Ask, revise, or turn a chapter into a quiz.</span>
-          <span class="feature-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-        </button>
+      <!-- Focus card (large, left) + featured cards stacked (right) -->
+      <div class="home-focus">
+        <div class="focus-card">
+          <span class="focus-kicker">Today's focus</span>
+          <h3>Sanskrit · Padarth Vijnana</h3>
+          <p>Chapter 3 — Dravya, Guna, Karma</p>
+          <button class="btn" type="button" onclick="openSection('notes')">Open chapter</button>
+        </div>
+        <div class="home-featured">
+          <button class="feature-card feature-search" type="button" onclick="openSection('search')">
+            <span class="feature-icon" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
+            <span class="feature-label">Across every book</span>
+            <span class="feature-title">Topic Search</span>
+            <span class="feature-desc">Find anything across books, with page.</span>
+            <span class="feature-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+          </button>
+          <button class="feature-card feature-ai" type="button" onclick="openSection('ai')">
+            <span class="feature-icon" aria-hidden="true"><svg class="ic"><use href="#i-spark"/></svg></span>
+            <span class="feature-label">Study companion</span>
+            <span class="feature-title">AI Assistant</span>
+            <span class="feature-desc">Ask, revise, turn a chapter into a quiz.</span>
+            <span class="feature-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+          </button>
+        </div>
       </div>
 
+      <!-- Asymmetric desk grid -->
       <section class="home-section" aria-labelledby="homeStudyTitle">
         <div class="home-section-head">
           <h3 id="homeStudyTitle">Study</h3>
           <span>04 spaces</span>
         </div>
-        <div class="home-grid">
-          <button class="desk-card" data-tone="orange" type="button" onclick="openSection('notes')">
+        <div class="home-grid mix">
+          <button class="desk-card wide" type="button" onclick="openSection('notes')">
             <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>
             <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
             <span class="desk-title">Notes</span>
             <span class="desk-desc">Your PDFs, filed by subject.</span>
           </button>
-          <button class="desk-card" data-tone="blue" type="button" onclick="openSection('pdfs')">
+          <button class="desk-card" type="button" onclick="openSection('pdfs')">
             <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg></span>
             <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
             <span class="desk-title">Test Papers</span>
             <span class="desk-desc">PYQs &amp; current-year papers</span>
           </button>
-          <button class="desk-card" data-tone="violet" type="button" onclick="openSection('mcq-practice')">
+          <button class="desk-card" type="button" onclick="openSection('mcq-practice')">
             <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-mcq"/></svg></span>
             <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
             <span class="desk-title">MCQ Practice</span>
             <span class="desk-desc">Turn any chapter into a quiz</span>
           </button>
-          <button class="desk-card" data-tone="rose" type="button" onclick="openSection('photos')">
+          <button class="desk-card tall" type="button" onclick="openSection('photos')">
             <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-image"/></svg></span>
             <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
             <span class="desk-title">Case Studies</span>
@@ -2135,38 +2210,38 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
           <h3 id="homeClassTitle">Class</h3>
           <span>06 spaces</span>
         </div>
-        <div class="home-grid">
-          <button class="desk-card" data-tone="amber" type="button" onclick="openSection('notices')">
+        <div class="home-grid mix">
+          <button class="desk-card" type="button" onclick="openSection('notices')">
             <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-bell"/></svg></span>
             <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
             <span class="desk-title">Notices</span>
             <span class="desk-desc">Important class updates</span>
           </button>
-          <button class="desk-card" data-tone="violet" type="button" onclick="openSection('assignments')">
+          <button class="desk-card" type="button" onclick="openSection('assignments')">
             <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-grad"/></svg></span>
             <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
             <span class="desk-title">Assignments</span>
             <span class="desk-desc">Homework, due dates &amp; submissions</span>
           </button>
-          <button class="desk-card" data-tone="teal" type="button" onclick="openSection('chat')">
+          <button class="desk-card" type="button" onclick="openSection('chat')">
             <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-chat"/></svg></span>
             <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
             <span class="desk-title">Class Chat</span>
             <span class="desk-desc">Talk with classmates</span>
           </button>
-          <button class="desk-card" data-tone="orange" type="button" onclick="openSection('community')">
+          <button class="desk-card" type="button" onclick="openSection('community')">
             <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-users"/></svg></span>
             <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
             <span class="desk-title">Community</span>
             <span class="desk-desc">Posts, likes &amp; comments</span>
           </button>
-          <button class="desk-card" data-tone="blue" type="button" onclick="openSection('polls')">
+          <button class="desk-card" type="button" onclick="openSection('polls')">
             <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-poll"/></svg></span>
             <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
             <span class="desk-title">Class Polls</span>
             <span class="desk-desc">Vote on class decisions</span>
           </button>
-          <button class="desk-card" data-tone="green" type="button" onclick="openSection('accounts')">
+          <button class="desk-card" type="button" onclick="openSection('accounts')">
             <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-users"/></svg></span>
             <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
             <span class="desk-title">Accounts</span>
