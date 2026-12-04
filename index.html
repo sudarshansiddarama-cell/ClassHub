@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<meta name="theme-color" content="#0D0D0E" id="themeColorMeta">
+<meta name="theme-color" content="#08090C" id="themeColorMeta">
 <title>ClassHub</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='8' fill='%230D0D0E'/%3E%3Ctext x='32' y='44' font-family='monospace' font-size='34' fill='%23F2F2F0' text-anchor='middle'%3EC%3C/text%3E%3C/svg%3E">
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"></noscript>
 <style>
 /* ============================================================
    CLASSHUB — SIGNAL EDITION · Design System
@@ -1599,6 +1599,362 @@ body.sheet-open{overflow:hidden}
   main .btn,main .link-btn,main .option-card{min-height:44px}
   main .page-crumbs{margin-bottom:10px}
 }
+/* ============================================================
+   CLASSHUB — HUMAN EDITION · Premium, hand-crafted
+   Editorial serif headings · solid surfaces · single warm accent
+   No blur, no gradients, no drop shadows, no entrance animation.
+   ============================================================ */
+
+/* ---------- DESIGN TOKENS ---------- */
+:root{
+  --font-display:"Instrument Serif",Georgia,"Noto Serif","Times New Roman","Noto Serif Devanagari",serif;
+  --r-md:10px;
+  --r-xl:14px;
+  --topbar-h:56px;
+  --nav-h:60px;
+  --card-border:var(--border);
+  --input-bg:var(--surface);
+  --accent-soft:rgba(201,74,18,.10);
+}
+[data-theme="dark"]{
+  --bg:#0A0B0E;
+  --surface:#121418;
+  --surface-hover:#1A1C22;
+  --bg-soft:#0C0E11;
+  --text:#F2F2F0;
+  --muted:#8B8B90;
+  --muted2:#6E6E73;
+  --accent:#C94A12;
+  --accent-ink:#FFFFFF;
+  --green:#5BD38B;
+  --red:#FF6B5E;
+  --amber:#E8B45C;
+  --border:#2A2A2D;
+  --border-strong:#3A3A3F;
+}
+[data-theme="light"]{
+  --bg:#F5F2EC;
+  --surface:#FFFFFF;
+  --surface-hover:#F4F1E8;
+  --bg-soft:#EFEBDD;
+  --text:#1A1814;
+  --muted:#70665C;
+  --muted2:#978B7D;
+  --accent:#B23A0E;
+  --accent-ink:#FFFFFF;
+  --green:#177A4E;
+  --red:#BE3D31;
+  --amber:#8C5B05;
+  --border:#D8D4CC;
+  --border-strong:#C9C5BC;
+}
+
+/* reset atmosphere overrides */
+html{background:var(--bg)}
+body{background:var(--bg);position:relative;letter-spacing:0}
+body::before{display:none}
+body::after{display:none}
+.app-shell{position:relative}
+::selection{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--muted2)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- TOPBAR ---------- */
+.topbar{
+  height:var(--topbar-h);
+  padding:0 16px;
+  gap:10px;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+  box-shadow:none;
+}
+.topbar::after{display:none}
+.brand{
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--font-display);font-size:20px;font-weight:500;letter-spacing:-.015em;
+  color:var(--text);min-width:0;
+}
+.brand-mark{
+  width:30px;height:30px;flex:0 0 30px;border-radius:8px;display:grid;place-items:center;
+  background:var(--accent);color:var(--accent-ink);
+  font-family:var(--font-display);font-weight:700;font-size:17px;line-height:1;
+  user-select:none;
+}
+.icon-btn{
+  width:36px;height:36px;border-radius:6px;color:var(--muted);border:1px solid transparent;
+  transition:background-color .15s,border-color .15s,color .15s;
+}
+.icon-btn:hover{background:var(--surface);border-color:var(--border);color:var(--text)}
+.badge{
+  top:1px;right:1px;min-width:15px;height:15px;padding:0 4px;border-radius:4px;
+  background:var(--accent);color:var(--accent-ink);
+  font-family:var(--font-mono);font-size:9px;font-weight:500;
+}
+.avatar-btn{
+  width:32px;height:32px;padding:0;border:1px solid var(--border-strong);
+  border-radius:50%;background:var(--surface);overflow:hidden;
+}
+.avatar-btn:hover{border-color:var(--muted2);background:var(--surface-hover)}
+.avatar-fallback{background:var(--surface);color:var(--text);font-size:11px}
+.status-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:none;animation:none}
+
+/* ---------- SHELL ---------- */
+.sidebar{
+  width:208px;padding:16px 8px;
+  background:var(--bg);
+  border-right:1px solid var(--border);
+  backdrop-filter:none;
+}
+.side-label{
+  font-family:var(--font-mono);font-size:10px;font-weight:400;letter-spacing:.02em;
+  color:var(--muted2);padding:16px 10px 6px;
+}
+.side-link{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;
+  color:var(--muted);font-size:12.5px;font-weight:400;margin-bottom:1px;
+  transition:background-color .15s,color .15s;
+}
+.side-link .ic{width:16px;height:16px}
+.side-link:hover{background:var(--surface);color:var(--text)}
+.side-link.active{background:var(--surface);color:var(--text);border-left:2px solid var(--accent);padding-left:8px}
+.side-link.active::before{display:none}
+.side-link.active .ic{stroke:var(--accent);stroke-width:1.6}
+main{
+  padding:24px 16px calc(var(--nav-h) + 32px + env(safe-area-inset-bottom));
+  max-width:900px;
+}
+@media(min-width:960px){main{padding:32px 32px 64px;max-width:960px}}
+
+/* ---------- TYPE ---------- */
+h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
+.page-sub{font-size:13px;line-height:1.6;color:var(--muted);margin-bottom:12px}
+.muted{font-size:12.5px;line-height:1.6;color:var(--muted)}
+.panel-title{
+  font-family:var(--font-display);font-size:15px;font-weight:500;
+  letter-spacing:-.01em;margin:0 0 10px;color:var(--text);
+  display:flex;align-items:center;gap:8px;
+}
+.notes-subtitle{
+  font-family:var(--font-display);font-size:15px;font-weight:500;
+  letter-spacing:-.01em;margin:0 0 6px;color:var(--text);
+}
+.notes-list-title{
+  font-size:10px;letter-spacing:.14em;color:var(--muted2);margin:12px 0 8px;
+  text-transform:uppercase;font-family:var(--font-mono);font-weight:500;
+}
+
+/* ---------- HOME ---------- */
+.home-hero{
+  position:relative;padding:22px;margin-bottom:18px;
+  border:1px solid var(--border);border-radius:16px;
+  background:var(--surface);box-shadow:none;
+  animation:none;
+}
+.home-kicker{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-family:var(--font-mono);font-size:9px;font-weight:500;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted2);
+  position:relative;z-index:1;
+}
+.home-kicker .kicker-dot{
+  width:6px;height:6px;border-radius:50%;background:var(--accent);
+  box-shadow:none;
+}
+.home-kicker .kicker-sep{color:var(--border-strong)}
+.home-greeting{
+  position:relative;z-index:1;
+  font-family:var(--font-display);font-size:clamp(28px,8vw,40px);
+  font-weight:500;line-height:1.1;letter-spacing:-.025em;
+  margin:10px 0 6px;color:var(--text);text-wrap:balance;
+}
+.home-sub{
+  position:relative;z-index:1;
+  max-width:38ch;font-size:12.5px;line-height:1.6;color:var(--muted);
+}
+.home-search{
+  position:relative;z-index:1;
+  display:flex;align-items:center;gap:10px;width:100%;min-height:48px;
+  margin:16px 0 0;padding:0 14px;
+  border:1px solid var(--border);border-radius:10px;
+  background:var(--input-bg);color:var(--muted);
+  text-align:left;box-shadow:none;
+  transition:background-color .15s,border-color .15s;
+}
+.home-search:hover{background:var(--surface-hover);border-color:var(--border-strong)}
+.home-search .search-ic{
+  width:32px;height:32px;flex:0 0 32px;border-radius:8px;display:grid;place-items:center;
+  background:transparent;color:var(--muted);box-shadow:none;
+}
+.home-search .search-ic .ic{width:16px;height:16px;stroke-width:1.5;color:currentColor}
+.home-search-text{
+  flex:1;min-width:0;font-family:var(--font-sans);font-size:13px;letter-spacing:-.005em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.home-search .search-key{
+  flex:0 0 auto;font-family:var(--font-mono);font-size:9px;color:var(--muted2);
+  border:1px solid var(--border);border-radius:6px;padding:3px 6px;
+  background:var(--surface);box-shadow:none;
+}
+.home-search .search-arrow{
+  flex:0 0 28px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;
+  color:var(--muted2);background:var(--surface);border:1px solid var(--border);
+  transition:color .15s,background-color .15s,border-color .15s;
+  transform:none;
+}
+.home-search .search-arrow .ic{width:14px;height:14px}
+.home-search:hover .search-arrow{color:var(--accent);border-color:var(--accent);transform:none}
+.home-featured{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  margin-bottom:24px;border:0;border-radius:0;overflow:visible;
+}
+.feature-card{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:flex-start;
+  min-height:176px;padding:16px;text-align:left;
+  border:1px solid var(--border);border-radius:14px;
+  background:var(--surface);color:var(--text);box-shadow:none;
+  transition:background-color .15s,border-color .15s;
+  animation:none;
+}
+.feature-card:hover{background:var(--surface-hover);border-color:var(--border-strong)}
+.feature-icon{
+  width:36px;height:36px;flex:0 0 36px;border-radius:10px;display:grid;place-items:center;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--border);
+  box-shadow:none;
+}
+.feature-icon .ic{width:18px;height:18px}
+.feature-label{
+  margin-top:14px;font-family:var(--font-mono);font-size:8px;font-weight:500;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--muted2);
+}
+.feature-title{
+  display:block;font-family:var(--font-display);font-size:20px;line-height:1.1;
+  font-weight:500;letter-spacing:-.015em;margin:4px 0 6px;
+}
+.feature-desc{display:block;font-size:11px;line-height:1.45;color:var(--muted);max-width:24ch}
+.feature-arrow{
+  position:absolute;right:13px;bottom:13px;width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;color:var(--muted2);
+  border:1px solid var(--border);background:var(--input-bg);
+  transition:color .15s,background-color .15s,border-color .15s;
+  transform:none;
+}
+.feature-arrow .ic{width:13px;height:13px}
+.feature-card:hover .feature-arrow{color:var(--accent);background:var(--surface-hover);border-color:var(--border-strong);transform:none}
+
+/* home sections + desk cards */
+.home-section{margin-top:24px}
+.home-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 3px 12px}
+.home-section-head h3{
+  font-family:var(--font-display);font-size:20px;font-weight:500;
+  letter-spacing:-.02em;line-height:1;margin:0;
+}
+.home-section-head span{
+  font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--muted2);
+}
+.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:720px){.home-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}}
+.desk-card{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:flex-start;gap:6px;
+  min-height:128px;padding:14px;text-align:left;
+  border:1px solid var(--border);border-radius:12px;
+  background:var(--surface);color:var(--text);box-shadow:none;
+  transition:background-color .15s,border-color .15s;
+  animation:none;
+}
+.desk-card:hover{background:var(--surface-hover);border-color:var(--border-strong)}
+.desk-icon{
+  width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;
+  color:var(--accent);background:var(--accent-soft);border:1px solid var(--border);
+  box-shadow:none;
+}
+.desk-icon .ic{width:17px;height:17px}
+.desk-title{font-size:13px;font-weight:600;letter-spacing:-.01em;line-height:1.25;padding-right:20px}
+.desk-desc{font-size:10.5px;line-height:1.4;color:var(--muted);max-width:24ch}
+.desk-arrow{
+  position:absolute;top:13px;right:13px;width:22px;height:22px;border-radius:50%;
+  display:grid;place-items:center;color:var(--muted2);
+  border:1px solid var(--border);background:var(--input-bg);
+  transition:color .15s,background-color .15s,border-color .15s;
+  transform:none;
+}
+.desk-arrow .ic{width:11px;height:11px}
+.desk-card:hover .desk-arrow{color:var(--accent);background:var(--surface-hover);border-color:var(--border-strong);transform:none}
+
+/* single warm accent for every tone card (no rainbow) */
+.desk-card .desk-icon{color:var(--accent);background:var(--accent-soft)}
+
+/* ensure base components stay flat */
+.panel,.btn,.link-btn,.option-card,.item,.chat-bubble,.post-card,.chat-box,.more-panel,.more-item,.account-card{
+  box-shadow:none!important;transform:none!important;
+}
+.btn:hover:not(:disabled){transform:none}
+.option-card:hover{transform:none}
+
+/* ---------- BOTTOM NAV ---------- */
+.bottom-nav{box-shadow:none}
+.nav-btn{
+  border-radius:0;font-size:9.5px;font-weight:400;
+  transition:color .15s,background-color .15s;
+}
+.nav-btn:hover{color:var(--text);background:var(--bg-soft)}
+.nav-btn.active{color:var(--accent);background:transparent}
+.nav-btn.active .ic{stroke:var(--accent);stroke-width:1.7}
+.nav-btn.active::after{
+  content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:16px;height:2px;background:var(--accent);border-radius:0;
+}
+
+/* ---------- MOBILE ---------- */
+@media(max-width:640px){
+  :root{--topbar-h:56px}
+  .topbar{padding:0 14px}
+  .brand{font-size:18px;gap:8px}
+  .brand-mark{width:28px;height:28px;flex-basis:28px;border-radius:7px;font-size:16px}
+  .icon-btn{width:34px;height:34px}
+  .avatar-btn{width:30px;height:30px}
+  main{padding:20px 16px calc(var(--nav-h) + 40px + env(safe-area-inset-bottom)) 16px}
+  .home-hero{padding:18px;border-radius:14px;margin-bottom:14px}
+  .home-greeting{font-size:clamp(26px,9vw,34px);margin-top:8px}
+  .home-sub{font-size:12px}
+  .home-search{min-height:46px;margin-top:14px}
+  .home-search .search-key{display:none}
+  .home-featured{gap:9px;margin-bottom:20px}
+  .feature-card{min-height:164px;padding:14px;border-radius:12px}
+  .feature-title{font-size:19px}
+  .feature-icon{width:32px;height:32px;flex-basis:32px;border-radius:8px}
+  .feature-label{margin-top:12px;font-size:7.5px}
+  .home-section{margin-top:20px}
+  .home-section-head h3{font-size:19px}
+  .home-section-head span{font-size:8px}
+  .desk-card{min-height:120px;padding:12px;border-radius:10px}
+  .desk-icon{width:32px;height:32px;flex-basis:32px;border-radius:8px}
+  .desk-title{font-size:12.5px}
+  .desk-desc{font-size:10px}
+  .panel{padding:12px;border-radius:10px}
+  .option-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .option-card{min-height:104px;padding:12px}
+  .post-card{border-radius:14px;padding:0}
+  .more-panel{border-radius:10px 10px 0 0}
+  .bottom-nav{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));height:58px;border-radius:14px}
+  .nav-btn{font-size:8.5px}
+}
+@media(max-width:380px){
+  .home-greeting{font-size:26px}
+  .feature-title{font-size:18px}
+  .desk-desc{font-size:9.5px}
+  .nav-btn{font-size:8px}
+  .nav-btn .ic{width:18px;height:18px}
+  .brand{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-hero,.feature-card,.desk-card{animation:none!important}
+}
 
 </style>
 <base target="_blank">
@@ -1646,7 +2002,10 @@ body.sheet-open{overflow:hidden}
 
 <!-- ============ TOPBAR ============ -->
 <header class="topbar" style="position:sticky;z-index:40">
-  <h1 class="brand" id="topbarTitle" onclick="openSection('home')" style="cursor:pointer" aria-label="ClassHub home">ClassHub</h1>
+  <h1 class="brand" onclick="openSection('home')" style="cursor:pointer" aria-label="ClassHub home">
+    <span class="brand-mark" aria-hidden="true">C</span>
+    <span id="topbarTitle">ClassHub</span>
+  </h1>
   <div class="topbar-right">
     <div class="conn-pill"><span class="status-dot" id="connDot"></span><span id="connectionStatus">Connecting…</span></div>
     <button class="icon-btn" onclick="openSection('notices')" aria-label="Notices" id="bellBtn">
@@ -1704,90 +2063,117 @@ body.sheet-open{overflow:hidden}
 
     <!-- HOME -->
     <section id="home" class="page active">
-      <div class="home-head">
-        <h2 id="heroTitle" class="home-greeting">Hi, Sudarshan</h2>
-      </div>
-      <button class="home-search" type="button" onclick="openSection('search')" aria-label="Search notes, papers, and topics">
-        <svg class="ic"><use href="#i-search"/></svg>
-        <span class="home-search-text">Search notes, papers, topics…</span>
-        <svg class="ic"><use href="#i-right"/></svg>
-      </button>
-      <div class="home-featured">
-        <button class="action-row" type="button" onclick="openSection('search')">
-          <span class="action-index">01</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-search"/></svg></span>
-          <span class="action-copy"><strong>Topic Search</strong><small>Find any topic across all books</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
-        </button>
-        <button class="action-row" type="button" onclick="openSection('ai')">
-          <span class="action-index">02</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-spark"/></svg></span>
-          <span class="action-copy"><strong>AI Assistant</strong><small>Ask, revise, and quiz yourself</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
+      <div class="home-hero">
+        <div class="home-kicker">
+          <span class="kicker-dot" aria-hidden="true"></span>
+          <span>Study desk</span>
+          <span class="kicker-sep" aria-hidden="true">/</span>
+          <span id="homeDateLabel">Today</span>
+        </div>
+        <h2 id="heroTitle" class="home-greeting">Welcome back</h2>
+        <p class="home-sub">Your notes, papers and tests — gathered in one quiet study room.</p>
+        <button class="home-search" type="button" onclick="openSection('search')" aria-label="Search notes, papers, and topics">
+          <span class="search-ic" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
+          <span class="home-search-text">Search notes, papers, topics&hellip;</span>
+          <kbd class="search-key" aria-hidden="true">&#8984; K</kbd>
+          <span class="search-arrow" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
         </button>
       </div>
-      <div class="action-list">
-        <button class="action-row" type="button" onclick="openSection('notes')">
-          <span class="action-index">03</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-book"/></svg></span>
-          <span class="action-copy"><strong>Notes</strong><small>Subject-wise PDF library</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
+
+      <div class="home-featured" aria-label="Featured tools">
+        <button class="feature-card feature-search" type="button" onclick="openSection('search')">
+          <span class="feature-icon" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
+          <span class="feature-label">Across every book</span>
+          <span class="feature-title">Topic Search</span>
+          <span class="feature-desc">Find anything across your books, with book and page.</span>
+          <span class="feature-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
         </button>
-        <button class="action-row" type="button" onclick="openSection('pdfs')">
-          <span class="action-index">04</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-folder"/></svg></span>
-          <span class="action-copy"><strong>Test Papers</strong><small>PYQs &amp; current-year papers</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
-        </button>
-        <button class="action-row" type="button" onclick="openSection('mcq-practice')">
-          <span class="action-index">05</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-mcq"/></svg></span>
-          <span class="action-copy"><strong>MCQ Practice</strong><small>Generate quizzes from your PDFs</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
-        </button>
-        <button class="action-row" type="button" onclick="openSection('notices')">
-          <span class="action-index">06</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-bell"/></svg></span>
-          <span class="action-copy"><strong>Notices</strong><small>Important class updates</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
-        </button>
-        <button class="action-row" type="button" onclick="openSection('assignments')">
-          <span class="action-index">07</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-grad"/></svg></span>
-          <span class="action-copy"><strong>Assignments</strong><small>Homework, due dates &amp; submissions</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
-        </button>
-        <button class="action-row" type="button" onclick="openSection('chat')">
-          <span class="action-index">08</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-chat"/></svg></span>
-          <span class="action-copy"><strong>Class Chat</strong><small>Talk with classmates</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
-        </button>
-        <button class="action-row" type="button" onclick="openSection('community')">
-          <span class="action-index">09</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-users"/></svg></span>
-          <span class="action-copy"><strong>Community</strong><small>Posts, likes &amp; comments</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
-        </button>
-        <button class="action-row" type="button" onclick="openSection('polls')">
-          <span class="action-index">10</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-poll"/></svg></span>
-          <span class="action-copy"><strong>Class Polls</strong><small>Vote on class decisions</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
-        </button>
-        <button class="action-row" type="button" onclick="openSection('photos')">
-          <span class="action-index">11</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-image"/></svg></span>
-          <span class="action-copy"><strong>Case Studies</strong><small>Folder-wise patient case photos</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
-        </button>
-        <button class="action-row" type="button" onclick="openSection('accounts')">
-          <span class="action-index">12</span>
-          <span class="action-icon"><svg class="ic"><use href="#i-users"/></svg></span>
-          <span class="action-copy"><strong>Accounts</strong><small>Discover classmates' profiles</small></span>
-          <span class="action-arrow"><svg class="ic"><use href="#i-right"/></svg></span>
+        <button class="feature-card feature-ai" type="button" onclick="openSection('ai')">
+          <span class="feature-icon" aria-hidden="true"><svg class="ic"><use href="#i-spark"/></svg></span>
+          <span class="feature-label">Study companion</span>
+          <span class="feature-title">AI Assistant</span>
+          <span class="feature-desc">Ask, revise, or turn a chapter into a quiz.</span>
+          <span class="feature-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
         </button>
       </div>
+
+      <section class="home-section" aria-labelledby="homeStudyTitle">
+        <div class="home-section-head">
+          <h3 id="homeStudyTitle">Study</h3>
+          <span>04 spaces</span>
+        </div>
+        <div class="home-grid">
+          <button class="desk-card" data-tone="orange" type="button" onclick="openSection('notes')">
+            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>
+            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+            <span class="desk-title">Notes</span>
+            <span class="desk-desc">Your PDFs, filed by subject.</span>
+          </button>
+          <button class="desk-card" data-tone="blue" type="button" onclick="openSection('pdfs')">
+            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg></span>
+            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+            <span class="desk-title">Test Papers</span>
+            <span class="desk-desc">PYQs &amp; current-year papers</span>
+          </button>
+          <button class="desk-card" data-tone="violet" type="button" onclick="openSection('mcq-practice')">
+            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-mcq"/></svg></span>
+            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+            <span class="desk-title">MCQ Practice</span>
+            <span class="desk-desc">Turn any chapter into a quiz</span>
+          </button>
+          <button class="desk-card" data-tone="rose" type="button" onclick="openSection('photos')">
+            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-image"/></svg></span>
+            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+            <span class="desk-title">Case Studies</span>
+            <span class="desk-desc">Folder-wise case photos</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="home-section" aria-labelledby="homeClassTitle">
+        <div class="home-section-head">
+          <h3 id="homeClassTitle">Class</h3>
+          <span>06 spaces</span>
+        </div>
+        <div class="home-grid">
+          <button class="desk-card" data-tone="amber" type="button" onclick="openSection('notices')">
+            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-bell"/></svg></span>
+            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+            <span class="desk-title">Notices</span>
+            <span class="desk-desc">Important class updates</span>
+          </button>
+          <button class="desk-card" data-tone="violet" type="button" onclick="openSection('assignments')">
+            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-grad"/></svg></span>
+            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+            <span class="desk-title">Assignments</span>
+            <span class="desk-desc">Homework, due dates &amp; submissions</span>
+          </button>
+          <button class="desk-card" data-tone="teal" type="button" onclick="openSection('chat')">
+            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-chat"/></svg></span>
+            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+            <span class="desk-title">Class Chat</span>
+            <span class="desk-desc">Talk with classmates</span>
+          </button>
+          <button class="desk-card" data-tone="orange" type="button" onclick="openSection('community')">
+            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-users"/></svg></span>
+            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+            <span class="desk-title">Community</span>
+            <span class="desk-desc">Posts, likes &amp; comments</span>
+          </button>
+          <button class="desk-card" data-tone="blue" type="button" onclick="openSection('polls')">
+            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-poll"/></svg></span>
+            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+            <span class="desk-title">Class Polls</span>
+            <span class="desk-desc">Vote on class decisions</span>
+          </button>
+          <button class="desk-card" data-tone="green" type="button" onclick="openSection('accounts')">
+            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-users"/></svg></span>
+            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
+            <span class="desk-title">Accounts</span>
+            <span class="desk-desc">Discover classmates&rsquo; profiles</span>
+          </button>
+        </div>
+      </section>
     </section>
 
     <!-- TOPIC SEARCH -->
@@ -2171,7 +2557,7 @@ Q: Next question... Ans: A
           <div id="aiMessages" class="ai-messages" role="log" aria-live="polite" aria-relevant="additions">
             <div class="ai-welcome">
               <h2>Ask</h2>
-              <p>Understand a concept, revise a topic, or make a study plan.</p>
+              <p>Ask about any subject in simple terms, or turn a chapter into a quiz.</p>
             </div>
           </div>
           <div class="ai-compose-wrap">
@@ -2394,7 +2780,7 @@ function applyTheme(t, persist=true){
   document.documentElement.dataset.theme = t;
   document.getElementById("themeIcon").innerHTML = `<use href="#i-${t==="dark"?"sun":"moon"}"/>`;
   const themeMeta = document.getElementById("themeColorMeta");
-  if(themeMeta) themeMeta.content = t === "dark" ? "#0D0D0E" : "#F4F4F2";
+  if(themeMeta) themeMeta.content = t === "dark" ? "#08090C" : "#F4EFE6";
   if(persist) localStorage.setItem("classhub_theme", t);
 }
 function toggleTheme(){
@@ -2413,6 +2799,28 @@ if(themeMedia){
 }
 
 /* ================= HELPERS ================= */
+function timeGreeting(){
+  const hour = new Date().getHours();
+  if(hour < 12) return "Good morning";
+  if(hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+function setHeroGreeting(firstName){
+  const el = document.getElementById("heroTitle");
+  if(!el) return;
+  if(!firstName){ el.textContent = "Welcome to ClassHub"; return; }
+  el.replaceChildren(document.createTextNode(timeGreeting() + ", "));
+  const name = document.createElement("em");
+  name.textContent = firstName;
+  el.appendChild(name);
+}
+function updateHomeDate(){
+  const el = document.getElementById("homeDateLabel");
+  if(!el) return;
+  const now = new Date();
+  el.textContent = new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"short"})
+    .format(now).toUpperCase();
+}
 function setStatus(id, message, type=""){
   const el = document.getElementById(id);
   if(!el) return;
@@ -2728,7 +3136,7 @@ async function updateAuthUI(user){
     avatarBar.removeAttribute("src");
     setAvatar("authAvatar","avatarFallback","","");
     document.getElementById("avatarFallback").textContent = "?";
-    document.getElementById("heroTitle").textContent = "Welcome to ClassHub";
+    setHeroGreeting("");
     if(chatInputName) chatInputName.value = "";
     setStatus("authStatus","");
     /* clear everything that belonged to the previous user */
@@ -2747,7 +3155,7 @@ async function updateAuthUI(user){
 
   name.textContent = displayName;
   message.textContent = user.email || "Signed in with Google";
-  document.getElementById("heroTitle").textContent = `Welcome back, ${displayName.split(" ")[0]}`;
+  setHeroGreeting(displayName.split(" ")[0]);
   if(photo) avatarBar.src = photo;
   setAvatar("authAvatar","avatarFallback", photo, displayName);
   if(chatInputName) chatInputName.value = displayName;
@@ -6544,8 +6952,13 @@ function renderAiWelcome(){
   box.replaceChildren();
   const wrap = makeElement("div","ai-welcome");
   const name = aiFirstName();
+  const subjectNames = noteSubjects.map(s=>s.name).join(", ");
+  const firstSubject = subjectNames.split(",")[0].trim();
+  const pText = name
+    ? `Ask about ${firstSubject} in simple terms.`
+    : "Ask about any subject in simple terms.";
   wrap.appendChild(makeElement("h2","",name ? `Hi ${name}, what are we studying?` : "Ask"));
-  wrap.appendChild(makeElement("p","","Understand a concept, revise a topic, or make a study plan."));
+  wrap.appendChild(makeElement("p",pText));
   const suggestions = makeElement("div","ai-suggestions");
   AI_SUGGESTIONS.forEach(text=>{
     suggestions.appendChild(makeButton(text,()=>sendAiMessage(text),"ai-suggestion"));
@@ -9627,6 +10040,17 @@ async function extractPdfText(file, onProgress, signal){
 }
 
 /* ===== END OCR PATCH ===== */
+
+/* ================= ATELIER UI EXTRAS ================= */
+updateHomeDate();
+setInterval(updateHomeDate, 60 * 60 * 1000);
+document.addEventListener("keydown", event=>{
+  if((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k"){
+    event.preventDefault();
+    openSection("search");
+    setTimeout(()=>document.getElementById("topicSearchInput")?.focus(), 80);
+  }
+});
 
 </script>
 </body>
