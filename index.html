@@ -42,13 +42,13 @@
   --font-mono:"Geist Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 [data-theme="light"]{
-  --bg:#F4F4F2;
+  --bg:#F5F6F8;
   --surface:#FFFFFF;
-  --surface-hover:#FAFAF8;
-  --bg-soft:#F7F7F5;
-  --text:#111111;
-  --muted:#6B6B70;
-  --muted2:#8A8A8F;
+  --surface-hover:#F8F9FB;
+  --bg-soft:#F2F4F7;
+  --text:#111318;
+  --muted:#5F6572;
+  --muted2:#8A909C;
   --accent:#E5440D;
   --accent-ink:#0D0D0E;
   --accent-soft:rgba(229,68,13,.08);
@@ -57,8 +57,8 @@
   --red:#C43A2B;
   --red-soft:rgba(196,58,43,.07);
   --amber:#8A5A00;
-  --border:#DADAD6;
-  --border-strong:#BEBEB8;
+  --border:#E1E4E9;
+  --border-strong:#C4C9D1;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -1633,20 +1633,20 @@ body.sheet-open{overflow:hidden}
   --border-strong:#3A3A3F;
 }
 [data-theme="light"]{
-  --bg:#F5F2EC;
+  --bg:#F5F6F8;
   --surface:#FFFFFF;
-  --surface-hover:#F4F1E8;
-  --bg-soft:#EFEBDD;
-  --text:#1A1814;
-  --muted:#70665C;
-  --muted2:#978B7D;
+  --surface-hover:#F2F4F7;
+  --bg-soft:#F1F3F6;
+  --text:#111318;
+  --muted:#5F6572;
+  --muted2:#8A909C;
   --accent:#B23A0E;
   --accent-ink:#FFFFFF;
   --green:#177A4E;
   --red:#BE3D31;
   --amber:#8C5B05;
-  --border:#D8D4CC;
-  --border-strong:#C9C5BC;
+  --border:#E2E5EA;
+  --border-strong:#C6CBD3;
 }
 
 /* reset atmosphere overrides */
@@ -2045,8 +2045,10 @@ html[data-theme="dark"]{
   --dash-book-page:#E7E7E4;
   --dash-book-page-r:#C9C9C6;
   --dash-book-cover:#85858A;
+  --dash-book-cover-d:#636368;
   --dash-book-ink:#F4F4F1;
   --dash-book-rule:#57575C;
+  --dash-book-ribbon:#F4F4F1;
   --dash-book-shadow:rgba(255,255,255,.07);
   --dash-ic-bg:transparent;
   --dash-ic-border:transparent;
@@ -2061,37 +2063,39 @@ html[data-theme="dark"]{
   --dash-focus-ring:rgba(255,255,255,.45);
 }
 html[data-theme="light"]{
-  --dash-bg:#F7F5F0;
+  --dash-bg:#F5F6F8;
   --dash-surface:#FFFFFF;
-  --dash-surface-2:#FBFAF7;
-  --dash-hover:#F3EFE7;
-  --dash-ink:#171512;
-  --dash-muted:#67625A;
-  --dash-faint:#948C80;
-  --dash-border:#E4DFD5;
-  --dash-border-strong:#CFC8BC;
-  --dash-chev:#5C564D;
+  --dash-surface-2:#FAFBFC;
+  --dash-hover:#F1F3F6;
+  --dash-ink:#0F1115;
+  --dash-muted:#5C6270;
+  --dash-faint:#8B919C;
+  --dash-border:#E3E6EB;
+  --dash-border-strong:#C8CED7;
+  --dash-chev:#4A5160;
   --dash-hero-bg:#FFFFFF;
-  --dash-hero-glow:rgba(120,100,70,.06);
-  --dash-hero-streak:rgba(90,78,60,.07);
-  --dash-hero-border:#E6E0D5;
+  --dash-hero-glow:rgba(15,23,42,.035);
+  --dash-hero-streak:rgba(15,23,42,.05);
+  --dash-hero-border:#E3E6EB;
   --dash-book-page:#FFFFFF;
-  --dash-book-page-r:#F1ECE3;
-  --dash-book-cover:#D2CABB;
-  --dash-book-ink:#2D2821;
-  --dash-book-rule:#B7AE9F;
-  --dash-book-shadow:rgba(60,50,35,.08);
-  --dash-ic-bg:#F2EFE8;
-  --dash-ic-border:#E7E2D8;
-  --dash-ic-ink:#3B362E;
-  --dash-card-shadow:0 1px 2px rgba(45,38,25,.04),0 10px 24px rgba(45,38,25,.035);
-  --dash-header-border:#E8E3D9;
+  --dash-book-page-r:#F2F4F7;
+  --dash-book-cover:#C9CFD8;
+  --dash-book-cover-d:#AEB6C1;
+  --dash-book-ink:#1A1F28;
+  --dash-book-rule:#C3C9D2;
+  --dash-book-ribbon:#E5440D;
+  --dash-book-shadow:rgba(15,23,42,.10);
+  --dash-ic-bg:#F1F3F6;
+  --dash-ic-border:#E3E7ED;
+  --dash-ic-ink:#2C3340;
+  --dash-card-shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.035);
+  --dash-header-border:#E7EAEF;
   --dash-nav-bg:#FFFFFF;
-  --dash-nav-border:#E1DCD2;
-  --dash-nav-ink:#857D70;
-  --dash-nav-active:#171512;
-  --dash-nav-shadow:0 10px 28px rgba(45,38,25,.10);
-  --dash-focus-ring:rgba(20,17,12,.35);
+  --dash-nav-border:#E1E5EB;
+  --dash-nav-ink:#7C8494;
+  --dash-nav-active:#0F1115;
+  --dash-nav-shadow:0 10px 28px rgba(16,24,40,.10);
+  --dash-focus-ring:rgba(15,17,21,.35);
 }
 
 /* Colourful-but-quiet icon tiles for light mode only. */
@@ -2254,12 +2258,14 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
   display:block;
   filter:drop-shadow(0 10px 16px var(--dash-book-shadow));
 }
-.dash-book-page{fill:var(--dash-book-page);stroke:var(--dash-book-ink);stroke-width:1.6;stroke-linejoin:round}
+.dash-book-page{fill:var(--dash-book-page);stroke:var(--dash-book-ink);stroke-width:1.8;stroke-linejoin:round}
 .dash-book-page-r{fill:var(--dash-book-page-r)}
-.dash-book-cover{fill:var(--dash-book-cover);stroke:var(--dash-book-ink);stroke-width:1.4;stroke-linejoin:round}
-.dash-book-fold{stroke:var(--dash-book-ink);stroke-width:1.6;stroke-linecap:round}
-.dash-book-rule{stroke:var(--dash-book-rule);stroke-width:1.4;stroke-linecap:round}
-.dash-book-sparks path{stroke:var(--dash-book-ink);stroke-width:2;stroke-linecap:round;opacity:.85}
+.dash-book-cover{fill:var(--dash-book-cover);stroke:var(--dash-book-ink);stroke-width:1.8;stroke-linejoin:round}
+.dash-book-cover-d{fill:var(--dash-book-cover-d);stroke:var(--dash-book-ink);stroke-width:1.8;stroke-linejoin:round}
+.dash-book-fold{stroke:var(--dash-book-ink);stroke-width:3;stroke-linecap:round}
+.dash-book-ribbon{fill:var(--dash-book-ribbon);stroke:var(--dash-book-ink);stroke-width:1.2;stroke-linejoin:round}
+.dash-book-rule{stroke:var(--dash-book-rule);stroke-width:1.6;stroke-linecap:round}
+.dash-book-sparks path{stroke:var(--dash-book-ink);stroke-width:2.2;stroke-linecap:round;opacity:.8}
 .dash-book-shadow{fill:var(--dash-book-shadow);stroke:none}
 
 /* ---------- SEARCH ---------- */
@@ -2670,18 +2676,19 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
             </svg>
             <svg class="dash-hero-book" viewBox="0 0 240 190" fill="none">
               <g class="dash-book-sparks">
-                <path d="M67 26 82 42"/>
-                <path d="M98 17l2 17"/>
-                <path d="M43 48l19 5"/>
+                <path d="M34 32 46 44"/>
+                <path d="M66 20l1 15"/>
+                <path d="M16 54l15 4"/>
               </g>
-              <path class="dash-book-shadow" d="M22 151c35-18 82-21 98-9 16-12 63-9 98 9-34 21-77 26-98 15-21 11-64 6-98-15Z"/>
-              <g transform="rotate(-2 120 100)">
-                <path class="dash-book-cover" d="M22 132c34-20 75-22 98-9 23-13 64-11 98 9l-4 15c-30-17-67-18-94-5-27-13-64-12-94 5Z"/>
-                <path class="dash-book-page" d="M120 61C96 48 61 47 31 57v64c32-10 65-9 89 5Z"/>
-                <path class="dash-book-page dash-book-page-r" d="M120 61c24-13 59-14 89-4v64c-32-10-65-9-89 5Z"/>
-                <path class="dash-book-fold" d="M120 61v65"/>
-                <path class="dash-book-rule" d="M43 79c15-5 34-6 56-2M43 92c15-5 34-6 56-2M43 105c15-5 34-6 56-2M141 77c22-4 41-3 56 2M141 90c22-4 41-3 56 2M141 103c22-4 41-3 56 2"/>
-              </g>
+              <ellipse class="dash-book-shadow" cx="120" cy="169" rx="86" ry="8"/>
+              <path class="dash-book-cover" d="M18 141c31-14 72-15 102 0 30-15 71-14 102 0l-6 16c-27-13-64-14-96 0-32-14-69-13-96 0z"/>
+              <path class="dash-book-page" d="M30 52c24-9 66-9 90 4v83c-24-13-66-13-90-4z"/>
+              <path class="dash-book-page dash-book-page-r" d="M210 52c-24-9-66-9-90 4v83c24-13 66-13 90-4z"/>
+              <path class="dash-book-cover-d" d="M30 52v83l10-2V54zM210 52v83l-10-2V54z"/>
+              <path class="dash-book-fold" d="M120 56v83"/>
+              <path class="dash-book-rule" d="M45 72c16-3 36-2 53 3M45 88c16-3 36-2 53 3M45 104c16-3 36-2 53 3M45 120c16-3 36-2 53 3M142 75c17-5 37-6 53-3M142 91c17-5 37-6 53-3M142 107c17-5 37-6 53-3M142 123c17-5 37-6 53-3"/>
+              <path class="dash-book-ribbon" d="M111 56h18V28h-18z"/>
+              <path class="dash-book-fold" d="M120 28v28" stroke-width="1.2" opacity=".45"/>
             </svg>
           </div>
         </section>
