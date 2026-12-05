@@ -9,9 +9,9 @@
 <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
 <style>
 /* ============================================================
    CLASSHUB — SIGNAL EDITION · Design System
@@ -249,6 +249,13 @@ main{
 .option-card small{font-family:var(--font-mono);font-size:10px;color:var(--muted2);text-align:right;white-space:nowrap}
 .option-card::after{content:"\203A";font-family:var(--font-mono);font-size:15px;color:var(--muted2);line-height:1}
 .option-card:hover::after{color:var(--text)}
+html[data-theme="dark"] .option-card strong::before{
+  content:"";width:3px;height:14px;flex:0 0 3px;border-radius:99px;
+  background:var(--accent);opacity:.9;
+}
+html[data-theme="dark"] .option-card:nth-child(4n+2) strong::before{background:#8EB8FF}
+html[data-theme="dark"] .option-card:nth-child(4n+3) strong::before{background:#7EE3D2}
+html[data-theme="dark"] .option-card:nth-child(4n+4) strong::before{background:#C6B6FF}
 
 /* ---------- FORMS ---------- */
 .field{
@@ -1395,7 +1402,7 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .rd-col{
   width:100%;max-width:var(--rd-width);margin:0 auto;
   padding:34px clamp(24px,4vw,44px) 104px;
-  font-family:Georgia,"Iowan Old Style","Palatino Linotype","Noto Serif","Times New Roman","Noto Sans Devanagari","Nirmala UI",serif;
+  font-family:var(--font-sans);
   font-size:var(--rd-font);line-height:var(--rd-leading);letter-spacing:0;color:var(--text);
   overflow-wrap:break-word;text-rendering:optimizeLegibility;
 }
@@ -1601,13 +1608,13 @@ body.sheet-open{overflow:hidden}
 }
 /* ============================================================
    CLASSHUB — HUMAN EDITION · Premium, hand-crafted
-   Editorial serif headings · solid surfaces · single warm accent
-   No blur, no gradients, no drop shadows, no entrance animation.
+   App-native sans type · solid surfaces · color-coded accents
+   Cool depth in dark · clean white in light.
    ============================================================ */
 
 /* ---------- DESIGN TOKENS ---------- */
 :root{
-  --font-display:"Instrument Serif",Georgia,"Noto Serif","Times New Roman","Noto Serif Devanagari",serif;
+  --font-display:var(--font-sans);
   --r-md:10px;
   --r-xl:14px;
   --topbar-h:56px;
@@ -1617,20 +1624,21 @@ body.sheet-open{overflow:hidden}
   --accent-soft:rgba(201,74,18,.10);
 }
 [data-theme="dark"]{
-  --bg:#0A0B0E;
-  --surface:#121418;
-  --surface-hover:#1A1C22;
-  --bg-soft:#0C0E11;
-  --text:#F2F2F0;
-  --muted:#8B8B90;
-  --muted2:#6E6E73;
-  --accent:#C94A12;
+  --bg:#080A10;
+  --surface:#0F121A;
+  --surface-hover:#171C28;
+  --bg-soft:#0B0E15;
+  --text:#F1F4FA;
+  --muted:#949DB2;
+  --muted2:#6F788C;
+  --accent:#FF7A45;
   --accent-ink:#FFFFFF;
+  --accent-soft:rgba(255,122,69,.12);
   --green:#5BD38B;
   --red:#FF6B5E;
-  --amber:#E8B45C;
-  --border:#2A2A2D;
-  --border-strong:#3A3A3F;
+  --amber:#F0B45C;
+  --border:#252C3B;
+  --border-strong:#364055;
 }
 [data-theme="light"]{
   --bg:#F5F6F8;
@@ -1652,6 +1660,13 @@ body.sheet-open{overflow:hidden}
 /* reset atmosphere overrides */
 html{background:var(--bg)}
 body{background:var(--bg);position:relative;letter-spacing:0}
+html[data-theme="dark"] body:not([data-page="home"]){
+  background:
+    radial-gradient(120% 50% at 50% -12%,rgba(99,102,241,.18),transparent 62%),
+    radial-gradient(80% 32% at 100% 4%,rgba(34,211,238,.08),transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+}
 body::before{display:none}
 body::after{display:none}
 .app-shell{position:relative}
@@ -1674,7 +1689,7 @@ body::after{display:none}
 .topbar::after{display:none}
 .brand{
   display:flex;align-items:center;gap:10px;
-  font-family:var(--font-display);font-size:20px;font-weight:500;letter-spacing:-.015em;
+  font-family:var(--font-display);font-size:20px;font-weight:600;letter-spacing:-.02em;
   color:var(--text);min-width:0;
 }
 .brand-mark{
@@ -1733,12 +1748,12 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
 .page-sub{font-size:13px;line-height:1.6;color:var(--muted);margin-bottom:12px}
 .muted{font-size:12.5px;line-height:1.6;color:var(--muted)}
 .panel-title{
-  font-family:var(--font-display);font-size:15px;font-weight:500;
+  font-family:var(--font-display);font-size:15px;font-weight:600;
   letter-spacing:-.01em;margin:0 0 10px;color:var(--text);
   display:flex;align-items:center;gap:8px;
 }
 .notes-subtitle{
-  font-family:var(--font-display);font-size:15px;font-weight:500;
+  font-family:var(--font-display);font-size:15px;font-weight:600;
   letter-spacing:-.01em;margin:0 0 6px;color:var(--text);
 }
 .notes-list-title{
@@ -2028,39 +2043,40 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
 
 /* ---------- THEME TOKENS ---------- */
 html[data-theme="dark"]{
-  --dash-bg:#08090B;
-  --dash-surface:#0D0E11;
-  --dash-surface-2:#101114;
-  --dash-hover:#15161A;
-  --dash-ink:#F5F5F3;
-  --dash-muted:#A3A3A8;
-  --dash-faint:#77777D;
-  --dash-border:#2A2B30;
-  --dash-border-strong:#3B3C42;
-  --dash-chev:#F5F5F3;
-  --dash-hero-bg:#0C0D10;
-  --dash-hero-glow:rgba(255,255,255,.055);
-  --dash-hero-streak:rgba(255,255,255,.055);
-  --dash-hero-border:#2C2D32;
-  --dash-book-page:#E7E7E4;
-  --dash-book-page-r:#C9C9C6;
-  --dash-book-cover:#85858A;
-  --dash-book-cover-d:#636368;
-  --dash-book-ink:#F4F4F1;
-  --dash-book-rule:#57575C;
-  --dash-book-ribbon:#F4F4F1;
-  --dash-book-shadow:rgba(255,255,255,.07);
-  --dash-ic-bg:transparent;
-  --dash-ic-border:transparent;
-  --dash-ic-ink:var(--dash-ink);
-  --dash-card-shadow:none;
-  --dash-header-border:rgba(255,255,255,.06);
-  --dash-nav-bg:#0B0C0F;
-  --dash-nav-border:#2C2D32;
-  --dash-nav-ink:#8A8A90;
-  --dash-nav-active:#F5F5F3;
-  --dash-nav-shadow:0 10px 30px rgba(0,0,0,.45);
-  --dash-focus-ring:rgba(255,255,255,.45);
+  --dash-bg:#080A10;
+  --dash-surface:#0E121C;
+  --dash-surface-2:#121724;
+  --dash-hover:#171D2B;
+  --dash-ink:#F2F5FC;
+  --dash-muted:#9AA4BA;
+  --dash-faint:#6E798E;
+  --dash-border:#242C3D;
+  --dash-border-strong:#3A4761;
+  --dash-chev:#C0CADD;
+  --dash-hero-bg:#0B101C;
+  --dash-hero-glow:rgba(99,102,241,.24);
+  --dash-hero-glow-2:rgba(34,211,238,.10);
+  --dash-hero-streak:rgba(129,140,248,.20);
+  --dash-hero-border:#2B3650;
+  --dash-book-page:#EDF0F7;
+  --dash-book-page-r:#C7CEE0;
+  --dash-book-cover:#5A6C93;
+  --dash-book-cover-d:#3D4A68;
+  --dash-book-ink:#F3F6FD;
+  --dash-book-rule:#8C9AB8;
+  --dash-book-ribbon:#FF7A45;
+  --dash-book-shadow:rgba(0,0,0,.55);
+  --dash-ic-bg:#151B29;
+  --dash-ic-border:#273248;
+  --dash-ic-ink:#D9E3F7;
+  --dash-card-shadow:0 1px 2px rgba(0,0,0,.45),0 14px 34px rgba(0,0,0,.20);
+  --dash-header-border:rgba(148,163,184,.14);
+  --dash-nav-bg:#0C1019;
+  --dash-nav-border:#283349;
+  --dash-nav-ink:#8C97AC;
+  --dash-nav-active:#C7D2FE;
+  --dash-nav-shadow:0 14px 40px rgba(0,0,0,.55);
+  --dash-focus-ring:rgba(148,163,255,.55);
 }
 html[data-theme="light"]{
   --dash-bg:#F5F6F8;
@@ -2075,6 +2091,7 @@ html[data-theme="light"]{
   --dash-chev:#4A5160;
   --dash-hero-bg:#FFFFFF;
   --dash-hero-glow:rgba(15,23,42,.035);
+  --dash-hero-glow-2:rgba(59,130,246,.035);
   --dash-hero-streak:rgba(15,23,42,.05);
   --dash-hero-border:#E3E6EB;
   --dash-book-page:#FFFFFF;
@@ -2098,6 +2115,19 @@ html[data-theme="light"]{
   --dash-focus-ring:rgba(15,17,21,.35);
 }
 
+html[data-theme="dark"] #home .tone-search{--dash-ic-bg:#10213D;--dash-ic-ink:#8EB8FF;--dash-ic-border:#21406E}
+html[data-theme="dark"] #home .tone-ai{--dash-ic-bg:#1A1433;--dash-ic-ink:#C6B6FF;--dash-ic-border:#352A5C}
+html[data-theme="dark"] #home .tone-notes{--dash-ic-bg:#0D2623;--dash-ic-ink:#7EE3D2;--dash-ic-border:#1D423C}
+html[data-theme="dark"] #home .tone-papers{--dash-ic-bg:#2A1E0E;--dash-ic-ink:#F5C97C;--dash-ic-border:#4B361A}
+html[data-theme="dark"] #home .tone-mcq{--dash-ic-bg:#2C1320;--dash-ic-ink:#F6A6C0;--dash-ic-border:#4C2436}
+html[data-theme="dark"] #home .tone-notices{--dash-ic-bg:#2B1B0D;--dash-ic-ink:#F5B878;--dash-ic-border:#4C3019}
+html[data-theme="dark"] #home .tone-assignments{--dash-ic-bg:#181733;--dash-ic-ink:#BDB8FF;--dash-ic-border:#302D5B}
+html[data-theme="dark"] #home .tone-chat{--dash-ic-bg:#0D2521;--dash-ic-ink:#7ADFCB;--dash-ic-border:#1D403A}
+html[data-theme="dark"] #home .tone-community{--dash-ic-bg:#0E2231;--dash-ic-ink:#8FD2F7;--dash-ic-border:#1E3E55}
+html[data-theme="dark"] #home .tone-polls{--dash-ic-bg:#241631;--dash-ic-ink:#D4ACF8;--dash-ic-border:#412C57}
+html[data-theme="dark"] #home .tone-cases{--dash-ic-bg:#11251A;--dash-ic-ink:#8EDCA9;--dash-ic-border:#254530}
+html[data-theme="dark"] #home .tone-smart{--dash-ic-bg:#11251A;--dash-ic-ink:#8EDCA9;--dash-ic-border:#254530}
+
 /* Colourful-but-quiet icon tiles for light mode only. */
 html[data-theme="light"] #home .tone-search{--dash-ic-bg:#EAF1FE;--dash-ic-ink:#1D5DC4;--dash-ic-border:#D9E6FB}
 html[data-theme="light"] #home .tone-ai{--dash-ic-bg:#F1EBFF;--dash-ic-ink:#6D3BD1;--dash-ic-border:#E7DDFC}
@@ -2111,11 +2141,6 @@ html[data-theme="light"] #home .tone-community{--dash-ic-bg:#E7F3FA;--dash-ic-in
 html[data-theme="light"] #home .tone-polls{--dash-ic-bg:#F4ECFC;--dash-ic-ink:#7A2CB5;--dash-ic-border:#EADFF6}
 html[data-theme="light"] #home .tone-cases{--dash-ic-bg:#E8F5EE;--dash-ic-ink:#15734B;--dash-ic-border:#D8EDE2}
 html[data-theme="light"] #home .tone-smart{--dash-ic-bg:#E8F5EE;--dash-ic-ink:#15734B;--dash-ic-border:#D8EDE2}
-html[data-theme="dark"] #home .dash-card-icon,
-html[data-theme="dark"] #home .dash-mini-icon,
-html[data-theme="dark"] #home .dash-smart-icon{
-  background:transparent;border-color:transparent;color:var(--dash-ink);
-}
 
 /* ---------- HOME HEADER ---------- */
 body[data-page="home"]{
@@ -2196,6 +2221,7 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
   border-radius:clamp(18px,4.8vw,24px);
   background:
     radial-gradient(130% 150% at 100% 0%,var(--dash-hero-glow),transparent 58%),
+    radial-gradient(90% 130% at 0% 100%,var(--dash-hero-glow-2),transparent 62%),
     var(--dash-hero-bg);
   box-shadow:var(--dash-card-shadow);
 }
