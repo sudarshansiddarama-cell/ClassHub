@@ -2019,10 +2019,530 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
   .feature-card,.desk-card{animation:none!important}
 }
 
+/* ============================================================
+   HOME DASHBOARD — reference layout, dual theme
+   All colors resolve through theme tokens: no hard-coded
+   black/white inside components. Dark = monochrome.
+   Light = neutral surfaces + tasteful icon colors.
+   ============================================================ */
+
+/* ---------- THEME TOKENS ---------- */
+html[data-theme="dark"]{
+  --dash-bg:#08090B;
+  --dash-surface:#0D0E11;
+  --dash-surface-2:#101114;
+  --dash-hover:#15161A;
+  --dash-ink:#F5F5F3;
+  --dash-muted:#A3A3A8;
+  --dash-faint:#77777D;
+  --dash-border:#2A2B30;
+  --dash-border-strong:#3B3C42;
+  --dash-chev:#F5F5F3;
+  --dash-hero-bg:#0C0D10;
+  --dash-hero-glow:rgba(255,255,255,.055);
+  --dash-hero-streak:rgba(255,255,255,.055);
+  --dash-hero-border:#2C2D32;
+  --dash-book-page:#E7E7E4;
+  --dash-book-page-r:#C9C9C6;
+  --dash-book-cover:#85858A;
+  --dash-book-ink:#F4F4F1;
+  --dash-book-rule:#57575C;
+  --dash-book-shadow:rgba(255,255,255,.07);
+  --dash-ic-bg:transparent;
+  --dash-ic-border:transparent;
+  --dash-ic-ink:var(--dash-ink);
+  --dash-card-shadow:none;
+  --dash-header-border:rgba(255,255,255,.06);
+  --dash-nav-bg:#0B0C0F;
+  --dash-nav-border:#2C2D32;
+  --dash-nav-ink:#8A8A90;
+  --dash-nav-active:#F5F5F3;
+  --dash-nav-shadow:0 10px 30px rgba(0,0,0,.45);
+  --dash-focus-ring:rgba(255,255,255,.45);
+}
+html[data-theme="light"]{
+  --dash-bg:#F7F5F0;
+  --dash-surface:#FFFFFF;
+  --dash-surface-2:#FBFAF7;
+  --dash-hover:#F3EFE7;
+  --dash-ink:#171512;
+  --dash-muted:#67625A;
+  --dash-faint:#948C80;
+  --dash-border:#E4DFD5;
+  --dash-border-strong:#CFC8BC;
+  --dash-chev:#5C564D;
+  --dash-hero-bg:#FFFFFF;
+  --dash-hero-glow:rgba(120,100,70,.06);
+  --dash-hero-streak:rgba(90,78,60,.07);
+  --dash-hero-border:#E6E0D5;
+  --dash-book-page:#FFFFFF;
+  --dash-book-page-r:#F1ECE3;
+  --dash-book-cover:#D2CABB;
+  --dash-book-ink:#2D2821;
+  --dash-book-rule:#B7AE9F;
+  --dash-book-shadow:rgba(60,50,35,.08);
+  --dash-ic-bg:#F2EFE8;
+  --dash-ic-border:#E7E2D8;
+  --dash-ic-ink:#3B362E;
+  --dash-card-shadow:0 1px 2px rgba(45,38,25,.04),0 10px 24px rgba(45,38,25,.035);
+  --dash-header-border:#E8E3D9;
+  --dash-nav-bg:#FFFFFF;
+  --dash-nav-border:#E1DCD2;
+  --dash-nav-ink:#857D70;
+  --dash-nav-active:#171512;
+  --dash-nav-shadow:0 10px 28px rgba(45,38,25,.10);
+  --dash-focus-ring:rgba(20,17,12,.35);
+}
+
+/* Colourful-but-quiet icon tiles for light mode only. */
+html[data-theme="light"] #home .tone-search{--dash-ic-bg:#EAF1FE;--dash-ic-ink:#1D5DC4;--dash-ic-border:#D9E6FB}
+html[data-theme="light"] #home .tone-ai{--dash-ic-bg:#F1EBFF;--dash-ic-ink:#6D3BD1;--dash-ic-border:#E7DDFC}
+html[data-theme="light"] #home .tone-notes{--dash-ic-bg:#E6F4F1;--dash-ic-ink:#0F746A;--dash-ic-border:#D8EBE7}
+html[data-theme="light"] #home .tone-papers{--dash-ic-bg:#FDF2E2;--dash-ic-ink:#A55A06;--dash-ic-border:#F5E6D0}
+html[data-theme="light"] #home .tone-mcq{--dash-ic-bg:#FCEBEF;--dash-ic-ink:#B42348;--dash-ic-border:#F5DCE2}
+html[data-theme="light"] #home .tone-notices{--dash-ic-bg:#FCF1E3;--dash-ic-ink:#B45309;--dash-ic-border:#F5E5D1}
+html[data-theme="light"] #home .tone-assignments{--dash-ic-bg:#ECEBFE;--dash-ic-ink:#4438B8;--dash-ic-border:#DEDCFB}
+html[data-theme="light"] #home .tone-chat{--dash-ic-bg:#E5F3F0;--dash-ic-ink:#0E6F66;--dash-ic-border:#D5EAE6}
+html[data-theme="light"] #home .tone-community{--dash-ic-bg:#E7F3FA;--dash-ic-ink:#0C6A9B;--dash-ic-border:#D7E9F5}
+html[data-theme="light"] #home .tone-polls{--dash-ic-bg:#F4ECFC;--dash-ic-ink:#7A2CB5;--dash-ic-border:#EADFF6}
+html[data-theme="light"] #home .tone-cases{--dash-ic-bg:#E8F5EE;--dash-ic-ink:#15734B;--dash-ic-border:#D8EDE2}
+html[data-theme="light"] #home .tone-smart{--dash-ic-bg:#E8F5EE;--dash-ic-ink:#15734B;--dash-ic-border:#D8EDE2}
+html[data-theme="dark"] #home .dash-card-icon,
+html[data-theme="dark"] #home .dash-mini-icon,
+html[data-theme="dark"] #home .dash-smart-icon{
+  background:transparent;border-color:transparent;color:var(--dash-ink);
+}
+
+/* ---------- HOME HEADER ---------- */
+body[data-page="home"]{
+  background:var(--dash-bg);
+}
+body[data-page="home"] main{
+  background:var(--dash-bg);
+}
+body[data-page="home"] .topbar{
+  background:var(--dash-bg);
+  border-bottom:1px solid var(--dash-header-border);
+  padding-left:clamp(16px,4.5vw,28px);
+  padding-right:clamp(14px,4vw,26px);
+}
+body[data-page="home"] .brand{
+  font-family:var(--font-sans);
+  font-size:clamp(22px,5.8vw,30px);
+  font-weight:700;
+  letter-spacing:-.045em;
+  color:var(--dash-ink);
+}
+body[data-page="home"] .brand-mark{display:none}
+body[data-page="home"] .topbar-right{gap:clamp(6px,1.8vw,9px)}
+body[data-page="home"] .conn-pill{display:none}
+body[data-page="home"] .topbar .icon-btn{
+  width:clamp(34px,9vw,40px);
+  height:clamp(34px,9vw,40px);
+  border:1px solid var(--dash-border);
+  border-radius:50%;
+  background:transparent;
+  color:var(--dash-ink);
+}
+body[data-page="home"] .topbar .icon-btn .ic{width:18px;height:18px}
+body[data-page="home"] .topbar .icon-btn:hover,
+body[data-page="home"] .avatar-btn:hover{
+  background:var(--dash-surface);
+  border-color:var(--dash-border-strong);
+}
+body[data-page="home"] .avatar-btn{
+  width:clamp(34px,9vw,40px);
+  height:clamp(34px,9vw,40px);
+  background:transparent;
+  border-color:var(--dash-border);
+}
+body[data-page="home"] .avatar-fallback{
+  background:var(--dash-surface);
+  color:var(--dash-ink);
+  font-size:12px;
+  font-weight:600;
+}
+body[data-page="home"] .badge{
+  background:var(--dash-ink);
+  color:var(--dash-bg);
+}
+body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
+
+/* ---------- DASHBOARD SHELL ---------- */
+.dash{
+  width:100%;
+  max-width:840px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:clamp(12px,3vw,16px);
+}
+
+/* ---------- HERO ---------- */
+.dash-hero{
+  position:relative;
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:8px;
+  min-height:clamp(146px,34vw,188px);
+  padding:clamp(18px,4.4vw,28px);
+  border:1px solid var(--dash-hero-border);
+  border-radius:clamp(18px,4.8vw,24px);
+  background:
+    radial-gradient(130% 150% at 100% 0%,var(--dash-hero-glow),transparent 58%),
+    var(--dash-hero-bg);
+  box-shadow:var(--dash-card-shadow);
+}
+.dash-hero-copy{
+  position:relative;
+  z-index:1;
+  min-width:0;
+}
+.dash-hero-kicker{
+  display:block;
+  margin:0 0 2px;
+  color:var(--dash-muted);
+  font-size:clamp(12.5px,3.4vw,16px);
+  font-weight:500;
+  letter-spacing:-.01em;
+}
+.dash-hero-name{
+  margin:0;
+  color:var(--dash-ink);
+  font-family:var(--font-sans);
+  font-size:clamp(29px,8.5vw,52px);
+  font-weight:700;
+  line-height:1.02;
+  letter-spacing:-.045em;
+  overflow-wrap:anywhere;
+}
+.dash-hero-tag{
+  margin:clamp(6px,2vw,10px) 0 0;
+  color:var(--dash-muted);
+  font-size:clamp(11.5px,3.1vw,15px);
+  letter-spacing:.005em;
+}
+.dash-hero-tag span{margin:0 .35em;opacity:.7}
+.dash-hero-art{
+  position:relative;
+  z-index:0;
+  align-self:stretch;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  min-width:clamp(104px,29vw,168px);
+  margin-right:clamp(-8px,-1vw,0px);
+}
+.dash-hero-streaks{
+  position:absolute;
+  top:-22%;
+  right:-18%;
+  width:150%;
+  height:144%;
+  fill:none;
+  stroke:var(--dash-hero-streak);
+  stroke-width:17;
+  stroke-linecap:round;
+  pointer-events:none;
+}
+.dash-hero-book{
+  position:relative;
+  width:clamp(104px,29vw,162px);
+  height:auto;
+  display:block;
+  filter:drop-shadow(0 10px 16px var(--dash-book-shadow));
+}
+.dash-book-page{fill:var(--dash-book-page);stroke:var(--dash-book-ink);stroke-width:1.6;stroke-linejoin:round}
+.dash-book-page-r{fill:var(--dash-book-page-r)}
+.dash-book-cover{fill:var(--dash-book-cover);stroke:var(--dash-book-ink);stroke-width:1.4;stroke-linejoin:round}
+.dash-book-fold{stroke:var(--dash-book-ink);stroke-width:1.6;stroke-linecap:round}
+.dash-book-rule{stroke:var(--dash-book-rule);stroke-width:1.4;stroke-linecap:round}
+.dash-book-sparks path{stroke:var(--dash-book-ink);stroke-width:2;stroke-linecap:round;opacity:.85}
+.dash-book-shadow{fill:var(--dash-book-shadow);stroke:none}
+
+/* ---------- SEARCH ---------- */
+.dash-search{
+  display:flex;
+  align-items:center;
+  gap:clamp(11px,3vw,15px);
+  width:100%;
+  min-height:clamp(50px,13vw,62px);
+  padding:0 clamp(15px,4.4vw,22px);
+  border:1px solid var(--dash-border);
+  border-radius:999px;
+  background:var(--dash-surface);
+  color:var(--dash-muted);
+  text-align:left;
+  box-shadow:var(--dash-card-shadow);
+  transition:background-color .15s,border-color .15s;
+}
+.dash-search:hover{background:var(--dash-hover);border-color:var(--dash-border-strong)}
+.dash-search-ic,
+.dash-search-filter{display:grid;place-items:center;flex:0 0 auto;color:var(--dash-ink)}
+.dash-search-ic .ic{width:clamp(20px,5.2vw,24px);height:clamp(20px,5.2vw,24px);stroke-width:1.7}
+.dash-search-filter .ic{width:clamp(19px,5vw,22px);height:clamp(19px,5vw,22px)}
+.dash-search-text{
+  flex:1;
+  min-width:0;
+  color:var(--dash-muted);
+  font-size:clamp(12.5px,3.5vw,16px);
+  letter-spacing:-.01em;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* ---------- FEATURE CARDS ---------- */
+.dash-grid{display:grid;gap:clamp(9px,2.6vw,14px)}
+.dash-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dash-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash-card{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:clamp(8px,2.6vw,14px);
+  width:100%;
+  min-height:clamp(76px,20.5vw,98px);
+  padding:clamp(10px,2.9vw,16px);
+  border:1px solid var(--dash-border);
+  border-radius:clamp(14px,4vw,18px);
+  background:var(--dash-surface);
+  color:var(--dash-ink);
+  text-align:left;
+  box-shadow:var(--dash-card-shadow);
+  transition:background-color .15s,border-color .15s;
+}
+.dash-card:hover{background:var(--dash-hover);border-color:var(--dash-border-strong)}
+.dash-card-icon{
+  width:clamp(37px,9.6vw,46px);
+  height:clamp(37px,9.6vw,46px);
+  flex:0 0 clamp(37px,9.6vw,46px);
+  border:1px solid var(--dash-ic-border);
+  border-radius:clamp(10px,2.8vw,13px);
+  display:grid;
+  place-items:center;
+  background:var(--dash-ic-bg);
+  color:var(--dash-ic-ink);
+  transition:background-color .15s,color .15s,border-color .15s;
+}
+.dash-card-icon .ic{width:clamp(20px,5.4vw,25px);height:clamp(20px,5.4vw,25px);stroke-width:1.6}
+.dash-card-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.dash-card-copy strong{
+  font-family:var(--font-sans);
+  font-size:clamp(12.5px,3.5vw,16px);
+  font-weight:600;
+  line-height:1.2;
+  letter-spacing:-.02em;
+  overflow-wrap:break-word;
+}
+.dash-card-copy small{
+  font-size:clamp(9.5px,2.7vw,12.5px);
+  line-height:1.3;
+  color:var(--dash-muted);
+  overflow-wrap:break-word;
+}
+.dash-card-chev{display:grid;place-items:center;flex:0 0 auto;color:var(--dash-chev);opacity:.9}
+.dash-card-chev .ic{width:clamp(15px,4vw,20px);height:clamp(15px,4vw,20px);stroke-width:1.7}
+.dash-card-wide{min-height:clamp(80px,21vw,100px)}
+.dash-card-wide .dash-card-copy small{white-space:normal}
+
+/* ---------- MORE FEATURES ---------- */
+.dash-section{margin-top:clamp(4px,1.4vw,8px)}
+.dash-section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:clamp(10px,2.7vw,14px);
+}
+.dash-section-head h3{
+  margin:0;
+  color:var(--dash-ink);
+  font-family:var(--font-sans);
+  font-size:clamp(18px,5vw,22px);
+  font-weight:600;
+  line-height:1.1;
+  letter-spacing:-.03em;
+}
+.dash-explore{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:36px;
+  padding:4px 0;
+  color:var(--dash-ink);
+  border-radius:8px;
+  font-size:clamp(11px,3vw,13px);
+  font-weight:500;
+  letter-spacing:-.01em;
+  white-space:nowrap;
+}
+.dash-explore .ic{width:16px;height:16px}
+.dash-explore:hover{color:var(--dash-muted)}
+.dash-mini{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(5px,1.7vw,9px);
+  min-height:clamp(76px,18vw,92px);
+  padding:clamp(8px,2.4vw,13px);
+  border:1px solid var(--dash-border);
+  border-radius:clamp(13px,3.6vw,17px);
+  background:var(--dash-surface);
+  color:var(--dash-ink);
+  text-align:center;
+  box-shadow:var(--dash-card-shadow);
+  transition:background-color .15s,border-color .15s;
+}
+.dash-mini:hover{background:var(--dash-hover);border-color:var(--dash-border-strong)}
+.dash-mini-icon{
+  width:clamp(31px,8vw,37px);
+  height:clamp(31px,8vw,37px);
+  flex:0 0 auto;
+  border:1px solid var(--dash-ic-border);
+  border-radius:clamp(8px,2.4vw,10px);
+  display:grid;
+  place-items:center;
+  background:var(--dash-ic-bg);
+  color:var(--dash-ic-ink);
+}
+.dash-mini-icon .ic{width:clamp(19px,5vw,23px);height:clamp(19px,5vw,23px);stroke-width:1.6}
+.dash-mini-label{
+  font-size:clamp(10px,2.8vw,12.5px);
+  font-weight:500;
+  line-height:1.15;
+  letter-spacing:-.01em;
+}
+
+/* ---------- STUDY SMART ---------- */
+.dash-smart{
+  display:flex;
+  align-items:center;
+  gap:clamp(10px,2.8vw,15px);
+  width:100%;
+  margin-top:clamp(2px,1vw,4px);
+  padding:clamp(11px,3.2vw,17px);
+  border:1px solid var(--dash-border);
+  border-radius:clamp(14px,4vw,18px);
+  background:var(--dash-surface);
+  color:var(--dash-ink);
+  text-align:left;
+  box-shadow:var(--dash-card-shadow);
+  transition:background-color .15s,border-color .15s;
+}
+.dash-smart:hover{background:var(--dash-hover);border-color:var(--dash-border-strong)}
+.dash-smart-icon{
+  width:clamp(38px,10vw,48px);
+  height:clamp(38px,10vw,48px);
+  flex:0 0 clamp(38px,10vw,48px);
+  border:1px solid var(--dash-ic-border);
+  border-radius:clamp(10px,2.8vw,13px);
+  display:grid;
+  place-items:center;
+  background:var(--dash-ic-bg);
+  color:var(--dash-ic-ink);
+}
+.dash-smart-icon .ic{width:clamp(21px,5.6vw,26px);height:clamp(21px,5.6vw,26px);stroke-width:1.6}
+.dash-smart-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.dash-smart-copy strong{
+  font-family:var(--font-sans);
+  font-size:clamp(12.5px,3.5vw,15.5px);
+  font-weight:600;
+  line-height:1.25;
+  letter-spacing:-.02em;
+}
+.dash-smart-copy small{
+  font-size:clamp(10px,2.8vw,12.5px);
+  line-height:1.3;
+  color:var(--dash-muted);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* ---------- BOTTOM NAV (reference-style floating pill) ---------- */
+@media(max-width:959px){
+  .bottom-nav{
+    left:max(12px,env(safe-area-inset-left));
+    right:max(12px,env(safe-area-inset-right));
+    bottom:calc(10px + env(safe-area-inset-bottom));
+    height:62px;
+    padding:0 8px;
+    justify-content:space-between;
+    background:var(--dash-nav-bg);
+    border:1px solid var(--dash-nav-border);
+    border-radius:20px;
+    box-shadow:var(--dash-nav-shadow);
+    overflow:hidden;
+  }
+  .nav-btn{
+    max-width:none;
+    min-height:50px;
+    gap:3px;
+    padding-top:1px;
+    border-radius:12px;
+    color:var(--dash-nav-ink);
+    font-size:10px;
+    font-weight:500;
+    letter-spacing:-.01em;
+  }
+  .nav-btn .ic{width:20px;height:20px;stroke-width:1.6}
+  .nav-btn:hover{background:var(--dash-hover);color:var(--dash-ink)}
+  .nav-btn.active{background:transparent;color:var(--dash-nav-active)}
+  .nav-btn.active .ic{stroke:var(--dash-nav-active);stroke-width:1.8}
+  .nav-btn.active::after{
+    top:auto;
+    bottom:5px;
+    left:50%;
+    transform:translateX(-50%);
+    width:20px;
+    height:2px;
+    border-radius:2px;
+    background:var(--dash-nav-active);
+  }
+}
+
+/* ---------- DASHBOARD RESPONSIVE ---------- */
+@media(min-width:641px){
+  .dash-hero{min-height:188px}
+  .dash-hero-name{font-size:clamp(40px,6vw,54px)}
+  .dash-card{min-height:96px}
+  .dash-card-copy strong{font-size:16px}
+  .dash-card-copy small{font-size:12.5px}
+  .dash-mini{min-height:96px}
+  .dash-mini-label{font-size:12.5px}
+}
+@media(max-width:399px){
+  body[data-page="home"] .topbar{padding-left:14px;padding-right:12px}
+  body[data-page="home"] .topbar-right{gap:6px}
+  .dash-hero{padding:16px;min-height:138px;border-radius:18px}
+  .dash-hero-copy{padding-right:2px}
+  .dash-hero-art{min-width:96px}
+  .dash-hero-book{width:98px}
+  .dash-hero-tag{font-size:10.5px;margin-top:6px}
+  .dash-card{padding:9px;gap:7px;min-height:74px}
+  .dash-card-icon{width:34px;height:34px;flex-basis:34px;border-radius:9px}
+  .dash-card-icon .ic{width:18px;height:18px}
+  .dash-card-copy strong{font-size:12px}
+  .dash-card-copy small{font-size:9px}
+  .dash-card-chev .ic{width:14px;height:14px}
+  .dash-mini{min-height:74px;padding:7px}
+  .dash-mini-label{font-size:9.5px}
+  .dash-search{min-height:50px;padding:0 14px}
+  .dash-search-text{font-size:12px}
+  .dash-section-head h3{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+  .dash-card,.dash-mini,.dash-smart,.dash-search{transition:none}
+}
+
 </style>
 <base target="_blank">
 </head>
-<body>
+<body data-page="home">
 
 <!-- SVG SPRITE -->
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -2061,6 +2581,13 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h7M17 8h3M4 16h3M13 16h7"/><circle cx="14" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 6.5C10 4.8 7.3 4 4 4v15c3.3 0 6 .8 8 2.5 2-1.7 4.7-2.5 8-2.5V4c-3.3 0-6 .8-8 2.5z"/><path d="M12 6.5v15"/><path d="M7 8.5c1.2 0 2.4.2 3.5.7M7 12c1.2 0 2.4.2 3.5.7"/></symbol>
+  <symbol id="i-notebook" viewBox="0 0 24 24"><rect x="6" y="3" width="14" height="18" rx="2.5"/><path d="M6 8H4M6 12H4M6 16H4"/><path d="M10 8h6M10 12h6M10 16h4"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="11" cy="13" r="7"/><circle cx="11" cy="13" r="3"/><path d="m14 10 6-6"/><path d="M16 4h4v4"/></symbol>
+  <symbol id="i-chat-dots" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" stroke-width="2.4"/></symbol>
+  <symbol id="i-community" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-.8C3 16.6 5.7 14.5 9 14.5s6 2.1 6 4.7v.8"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 14.7c.5-.1 1-.2 1.5-.2 2.8 0 5 1.7 5 4v.5"/></symbol>
 </svg>
 
 <!-- ============ TOPBAR ============ -->
@@ -2126,129 +2653,124 @@ h1,h2,h3,h4{font-family:var(--font-display);letter-spacing:-.02em}
 
     <!-- HOME -->
     <section id="home" class="page active">
-      <!-- Compact header row -->
-      <div class="home-header">
-        <div>
-          <div class="home-kicker">
-            <span class="kicker-dot" aria-hidden="true"></span>
-            <span>Study desk</span>
-            <span class="kicker-sep" aria-hidden="true">/</span>
-            <span id="homeDateLabel">Today</span>
+      <div class="dash">
+
+        <!-- Welcome banner -->
+        <section class="dash-hero" aria-labelledby="heroTitle">
+          <div class="dash-hero-copy">
+            <span class="dash-hero-kicker" id="heroGreeting">Welcome back,</span>
+            <h2 class="dash-hero-name" id="heroTitle">ClassHub</h2>
+            <p class="dash-hero-tag">Learn <span aria-hidden="true">·</span> Practice <span aria-hidden="true">·</span> Grow</p>
           </div>
-          <h2 id="heroTitle" class="home-greeting">Welcome back</h2>
-        </div>
-        <button class="home-search" type="button" onclick="openSection('search')" aria-label="Search notes, papers, and topics">
-          <span class="search-ic" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
-          <span class="home-search-text">Search notes, papers, topics&hellip;</span>
-          <kbd class="search-key" aria-hidden="true">&#8984; K</kbd>
-          <span class="search-arrow" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
+          <div class="dash-hero-art" aria-hidden="true">
+            <svg class="dash-hero-streaks" viewBox="0 0 260 200" preserveAspectRatio="none">
+              <path d="M186 -18c-26 38 18 64-6 102s18 60-6 112"/>
+              <path d="M216 -26c-28 42 18 68-7 108s20 64-6 122"/>
+              <path d="M242 -34c-24 40 16 70-6 110s16 66-4 126"/>
+            </svg>
+            <svg class="dash-hero-book" viewBox="0 0 240 190" fill="none">
+              <g class="dash-book-sparks">
+                <path d="M67 26 82 42"/>
+                <path d="M98 17l2 17"/>
+                <path d="M43 48l19 5"/>
+              </g>
+              <path class="dash-book-shadow" d="M22 151c35-18 82-21 98-9 16-12 63-9 98 9-34 21-77 26-98 15-21 11-64 6-98-15Z"/>
+              <g transform="rotate(-2 120 100)">
+                <path class="dash-book-cover" d="M22 132c34-20 75-22 98-9 23-13 64-11 98 9l-4 15c-30-17-67-18-94-5-27-13-64-12-94 5Z"/>
+                <path class="dash-book-page" d="M120 61C96 48 61 47 31 57v64c32-10 65-9 89 5Z"/>
+                <path class="dash-book-page dash-book-page-r" d="M120 61c24-13 59-14 89-4v64c-32-10-65-9-89 5Z"/>
+                <path class="dash-book-fold" d="M120 61v65"/>
+                <path class="dash-book-rule" d="M43 79c15-5 34-6 56-2M43 92c15-5 34-6 56-2M43 105c15-5 34-6 56-2M141 77c22-4 41-3 56 2M141 90c22-4 41-3 56 2M141 103c22-4 41-3 56 2"/>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Search -->
+        <button class="dash-search" type="button" onclick="openSection('search')" aria-label="Search notes, papers and topics">
+          <span class="dash-search-ic" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
+          <span class="dash-search-text">Search notes, papers, topics&hellip;</span>
+          <span class="dash-search-filter" aria-hidden="true"><svg class="ic"><use href="#i-sliders"/></svg></span>
         </button>
+
+        <!-- Primary feature grid -->
+        <div class="dash-grid dash-grid-2">
+          <button class="dash-card tone-search" type="button" onclick="openSection('search')">
+            <span class="dash-card-icon" aria-hidden="true"><svg class="ic"><use href="#i-book-open"/></svg></span>
+            <span class="dash-card-copy"><strong>Topic Search</strong><small>Find any topic</small></span>
+            <span class="dash-card-chev" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
+          </button>
+          <button class="dash-card tone-ai" type="button" onclick="openSection('ai')">
+            <span class="dash-card-icon" aria-hidden="true"><svg class="ic"><use href="#i-spark"/></svg></span>
+            <span class="dash-card-copy"><strong>AI Assistant</strong><small>Ask, revise, quiz</small></span>
+            <span class="dash-card-chev" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
+          </button>
+          <button class="dash-card tone-notes" type="button" onclick="openSection('notes')">
+            <span class="dash-card-icon" aria-hidden="true"><svg class="ic"><use href="#i-notebook"/></svg></span>
+            <span class="dash-card-copy"><strong>Notes</strong><small>PDF library</small></span>
+            <span class="dash-card-chev" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
+          </button>
+          <button class="dash-card tone-papers" type="button" onclick="openSection('pdfs')">
+            <span class="dash-card-icon" aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg></span>
+            <span class="dash-card-copy"><strong>Test Papers</strong><small>PYQs &amp; papers</small></span>
+            <span class="dash-card-chev" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
+          </button>
+        </div>
+
+        <!-- MCQ practice -->
+        <button class="dash-card dash-card-wide tone-mcq" type="button" onclick="openSection('mcq-practice')">
+          <span class="dash-card-icon" aria-hidden="true"><svg class="ic"><use href="#i-target"/></svg></span>
+          <span class="dash-card-copy"><strong>MCQ Practice</strong><small>Generate quizzes from your PDFs</small></span>
+          <span class="dash-card-chev" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
+        </button>
+
+        <!-- More features -->
+        <section class="dash-section" aria-labelledby="moreFeaturesTitle">
+          <div class="dash-section-head">
+            <h3 id="moreFeaturesTitle">More Features</h3>
+            <button class="dash-explore" type="button" onclick="openMoreSheet()">
+              Explore All <svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </button>
+          </div>
+          <div class="dash-grid dash-grid-3">
+            <button class="dash-mini tone-notices" type="button" onclick="openSection('notices')">
+              <span class="dash-mini-icon" aria-hidden="true"><svg class="ic"><use href="#i-bell"/></svg></span>
+              <span class="dash-mini-label">Notices</span>
+            </button>
+            <button class="dash-mini tone-assignments" type="button" onclick="openSection('assignments')">
+              <span class="dash-mini-icon" aria-hidden="true"><svg class="ic"><use href="#i-grad"/></svg></span>
+              <span class="dash-mini-label">Assignments</span>
+            </button>
+            <button class="dash-mini tone-chat" type="button" onclick="openSection('chat')">
+              <span class="dash-mini-icon" aria-hidden="true"><svg class="ic"><use href="#i-chat-dots"/></svg></span>
+              <span class="dash-mini-label">Class Chat</span>
+            </button>
+            <button class="dash-mini tone-community" type="button" onclick="openSection('community')">
+              <span class="dash-mini-icon" aria-hidden="true"><svg class="ic"><use href="#i-community"/></svg></span>
+              <span class="dash-mini-label">Community</span>
+            </button>
+            <button class="dash-mini tone-polls" type="button" onclick="openSection('polls')">
+              <span class="dash-mini-icon" aria-hidden="true"><svg class="ic"><use href="#i-poll"/></svg></span>
+              <span class="dash-mini-label">Class Polls</span>
+            </button>
+            <button class="dash-mini tone-cases" type="button" onclick="openSection('photos')">
+              <span class="dash-mini-icon" aria-hidden="true"><svg class="ic"><use href="#i-image"/></svg></span>
+              <span class="dash-mini-label">Case Studies</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Study smart banner -->
+        <button class="dash-smart tone-smart" type="button" onclick="openSection('ai')">
+          <span class="dash-smart-icon" aria-hidden="true"><svg class="ic"><use href="#i-book-open"/></svg></span>
+          <span class="dash-smart-copy">
+            <strong>Study Smart with ClassHub</strong>
+            <small>Your Class. Your Learning Partner.</small>
+          </span>
+          <span class="dash-card-chev" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
+        </button>
+
       </div>
-
-      <!-- Focus card (large, left) + featured cards stacked (right) -->
-      <div class="home-focus">
-        <div class="focus-card">
-          <span class="focus-kicker">Today's focus</span>
-          <h3>Sanskrit · Padarth Vijnana</h3>
-          <p>Chapter 3 — Dravya, Guna, Karma</p>
-          <button class="btn" type="button" onclick="openSection('notes')">Open chapter</button>
-        </div>
-        <div class="home-featured">
-          <button class="feature-card feature-search" type="button" onclick="openSection('search')">
-            <span class="feature-icon" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
-            <span class="feature-label">Across every book</span>
-            <span class="feature-title">Topic Search</span>
-            <span class="feature-desc">Find anything across books, with page.</span>
-            <span class="feature-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-          </button>
-          <button class="feature-card feature-ai" type="button" onclick="openSection('ai')">
-            <span class="feature-icon" aria-hidden="true"><svg class="ic"><use href="#i-spark"/></svg></span>
-            <span class="feature-label">Study companion</span>
-            <span class="feature-title">AI Assistant</span>
-            <span class="feature-desc">Ask, revise, turn a chapter into a quiz.</span>
-            <span class="feature-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Asymmetric desk grid -->
-      <section class="home-section" aria-labelledby="homeStudyTitle">
-        <div class="home-section-head">
-          <h3 id="homeStudyTitle">Study</h3>
-          <span>04 spaces</span>
-        </div>
-        <div class="home-grid mix">
-          <button class="desk-card wide" type="button" onclick="openSection('notes')">
-            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-book"/></svg></span>
-            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-            <span class="desk-title">Notes</span>
-            <span class="desk-desc">Your PDFs, filed by subject.</span>
-          </button>
-          <button class="desk-card" type="button" onclick="openSection('pdfs')">
-            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-folder"/></svg></span>
-            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-            <span class="desk-title">Test Papers</span>
-            <span class="desk-desc">PYQs &amp; current-year papers</span>
-          </button>
-          <button class="desk-card" type="button" onclick="openSection('mcq-practice')">
-            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-mcq"/></svg></span>
-            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-            <span class="desk-title">MCQ Practice</span>
-            <span class="desk-desc">Turn any chapter into a quiz</span>
-          </button>
-          <button class="desk-card tall" type="button" onclick="openSection('photos')">
-            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-image"/></svg></span>
-            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-            <span class="desk-title">Case Studies</span>
-            <span class="desk-desc">Folder-wise case photos</span>
-          </button>
-        </div>
-      </section>
-
-      <section class="home-section" aria-labelledby="homeClassTitle">
-        <div class="home-section-head">
-          <h3 id="homeClassTitle">Class</h3>
-          <span>06 spaces</span>
-        </div>
-        <div class="home-grid mix">
-          <button class="desk-card" type="button" onclick="openSection('notices')">
-            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-bell"/></svg></span>
-            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-            <span class="desk-title">Notices</span>
-            <span class="desk-desc">Important class updates</span>
-          </button>
-          <button class="desk-card" type="button" onclick="openSection('assignments')">
-            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-grad"/></svg></span>
-            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-            <span class="desk-title">Assignments</span>
-            <span class="desk-desc">Homework, due dates &amp; submissions</span>
-          </button>
-          <button class="desk-card" type="button" onclick="openSection('chat')">
-            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-chat"/></svg></span>
-            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-            <span class="desk-title">Class Chat</span>
-            <span class="desk-desc">Talk with classmates</span>
-          </button>
-          <button class="desk-card" type="button" onclick="openSection('community')">
-            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-users"/></svg></span>
-            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-            <span class="desk-title">Community</span>
-            <span class="desk-desc">Posts, likes &amp; comments</span>
-          </button>
-          <button class="desk-card" type="button" onclick="openSection('polls')">
-            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-poll"/></svg></span>
-            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-            <span class="desk-title">Class Polls</span>
-            <span class="desk-desc">Vote on class decisions</span>
-          </button>
-          <button class="desk-card" type="button" onclick="openSection('accounts')">
-            <span class="desk-icon" aria-hidden="true"><svg class="ic"><use href="#i-users"/></svg></span>
-            <span class="desk-arrow" aria-hidden="true"><svg class="ic"><use href="#i-external"/></svg></span>
-            <span class="desk-title">Accounts</span>
-            <span class="desk-desc">Discover classmates&rsquo; profiles</span>
-          </button>
-        </div>
-      </section>
     </section>
 
     <!-- TOPIC SEARCH -->
@@ -2853,7 +3375,7 @@ const noteSubjects = [
 /* ================= THEME ================= */
 function applyTheme(t, persist=true){
   document.documentElement.dataset.theme = t;
-  document.getElementById("themeIcon").innerHTML = `<use href="#i-${t==="dark"?"sun":"moon"}"/>`;
+  document.getElementById("themeIcon").innerHTML = `<use href="#i-${t==="dark"?"moon":"sun"}"/>`;
   const themeMeta = document.getElementById("themeColorMeta");
   if(themeMeta) themeMeta.content = t === "dark" ? "#08090C" : "#F4EFE6";
   if(persist) localStorage.setItem("classhub_theme", t);
@@ -2882,12 +3404,15 @@ function timeGreeting(){
 }
 function setHeroGreeting(firstName){
   const el = document.getElementById("heroTitle");
+  const kicker = document.getElementById("heroGreeting");
   if(!el) return;
-  if(!firstName){ el.textContent = "Welcome to ClassHub"; return; }
-  el.replaceChildren(document.createTextNode(timeGreeting() + ", "));
-  const name = document.createElement("em");
-  name.textContent = firstName;
-  el.appendChild(name);
+  if(!firstName){
+    if(kicker) kicker.textContent = "Welcome to";
+    el.textContent = "ClassHub";
+    return;
+  }
+  if(kicker) kicker.textContent = "Welcome back,";
+  el.textContent = firstName;
 }
 function updateHomeDate(){
   const el = document.getElementById("homeDateLabel");
@@ -3075,6 +3600,7 @@ function openSection(pageId){
   const page = document.getElementById(pageId);
   if(!page) return;
   currentPage = pageId;
+  document.body.dataset.page = pageId;
   const topbarTitle = document.getElementById("topbarTitle");
   if(topbarTitle){
     topbarTitle.textContent = PAGE_LABELS[pageId] || "ClassHub";
