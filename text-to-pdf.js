@@ -1902,7 +1902,7 @@
     const hasText = !!text.trim();
     const tooLong = text.length > MAX_SOURCE_CHARS;
     const busy = state.generating || state.saving;
-    const finalFresh = !!(state.finalResult && text === state.lastText);
+    const finalFresh = !!(state.lastResult && text === state.lastText);
     els.previewBtn.disabled = busy || !hasText || tooLong;
     els.generateBtn.disabled = busy || !hasText || tooLong;
     els.downloadBtn.disabled = busy || !finalFresh;
@@ -1950,7 +1950,7 @@
     }
     const sourceChanged = state.lastText !== text;
     state.generating = true;
-    if(isFinal) state.saved = false;
+    if(isFinal || sourceChanged) state.saved = false;
     refreshActions();
     updateBadge();
     setT2pStatus(isFinal ? "Generating the final PDF…" : "Building the preview…");
@@ -1978,7 +1978,7 @@
         setT2pStatus("PDF generated — " + result.pageCount + (result.pageCount === 1 ? " page" : " pages") + ". Download it or save it to ClassHub.", "success");
         showToast("PDF generated");
       }else{
-        setT2pStatus("Preview ready — " + result.pageCount + (result.pageCount === 1 ? " page" : " pages") + ". Generate the PDF when it looks right.", "success");
+        setT2pStatus("Preview ready — " + result.pageCount + (result.pageCount === 1 ? " page" : " pages") + ". Generate the PDF, save it, or download it.", "success");
       }
     }catch(error){
       console.error("Text to PDF generation failed:", error);
@@ -1996,7 +1996,7 @@
   }
 
   function downloadGeneratedPdf(){
-    const result = state.finalResult;
+    const result = state.finalResult || state.lastResult;
     if(!result) return;
     const fileName = cleanFileName(els.fileName.value, "exam-paper");
     const blob = new Blob([result.bytes], { type:"application/pdf" });
@@ -2015,9 +2015,9 @@
 
   async function saveGeneratedPdf(){
     if(state.saving || state.generating) return;
-    const result = state.finalResult;
+    const result = state.finalResult || state.lastResult;
     if(!result || state.lastText !== els.source.value){
-      setT2pStatus("Generate the PDF first, then save it to ClassHub.", "error");
+      setT2pStatus("Generate or preview the PDF first, then save it to ClassHub.", "error");
       return;
     }
     if(typeof currentUser === "undefined" || !currentUser){
@@ -2249,7 +2249,7 @@
     els.downloadBtn.addEventListener("click", downloadGeneratedPdf);
     els.saveBtn.addEventListener("click", saveGeneratedPdf);
     els.source.addEventListener("input", ()=>{
-      if(state.finalResult) state.saved = false;
+      if(state.finalResult || state.lastResult) state.saved = false;
       updateCount();
       updateBadge();
       refreshActions();
