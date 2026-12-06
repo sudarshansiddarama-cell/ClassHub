@@ -56,7 +56,7 @@
   const SECTION_RE = /^(?:section|part|खण्ड|खंड|भाग)\b|^(?:mcq|multiple[\s-]+choice|objective|short[\s-]+(?:answer|essay|question)|long[\s-]+(?:answer|essay|question)|very[\s-]+short|one[\s-]+word|fill[\s-]+in[\s-]+the[\s-]+blanks|match[\s-]+the[\s-]+following|true[\s-]+or[\s-]+false|assertion|case[\s-]+study|बहुविकल्प|बहुविकल्पीय|वस्तुनिष्ठ|लघु[\s-]+उत्तरीय|दीर्घ[\s-]+उत्तरीय|अति[\s-]+लघु|रिक्त[\s-]+स्थान|सत्य[\s-]*\/?[\s-]*असत्य|मिलान)/i;
   const META_KEY_RE = /^(subject|batch|class|semester|year|paper|exam(?:ination)?|date|roll|name|enrol|course|branch|section|medium|time|duration|total\s*marks|maximum\s*marks|full\s*marks|m\.?m\.?|marks|instructions?|विषय|बैच|कक्षा|सेमेस्टर|वर्ष|प्रश्नपत्र|परीक्षा|दिनांक|नाम|क्रमांक|पाठ्यक्रम|शाखा|माध्यम|समय|अवधि|पूर्णांक|कुल\s*अंक|निर्देश)\s*[:：]/i;
   const RIGHT_META_RE = /(total\s*marks|maximum\s*marks|full\s*marks|m\.?m\.?|marks|time|duration|पूर्णांक|कुल\s*अंक|समय|अवधि|अंक)/i;
-  const INSTITUTION_RE = /(college|university|institute|vidyapeeth|vidyalaya|mahavidyalaya|sansthan|academy|faculty|department|महाविद्यालय|विश्वविद्यालय|संस्थान|विद्यापीठ|आयुर्वेद|वैद्यकीय|विद्यालय)/i;
+  const INSTITUTION_RE = /(college|university|institute|vidyapeeth|vidyalaya|mahavidyalaya|sansthan|academy|faculty|department|society|association|league|महाविद्यालय|विश्वविद्यालय|संस्थान|विद्यापीठ|आयुर्वेद|वैद्यकीय|विद्यालय)/i;
   const EXAM_TITLE_RE = /(examination|exam\b|test\b|question\s*paper|paper\b|pariksha|assessment|अर्धवार्षिक|वार्षिक|परीक्षा|प्रश्न[\s-]*पत्र|सत्र|मूल्यांकन)/i;
   const QUESTION_RE = /^(\s*(?:(?:Q(?:uestion)?|प्र(?:श्न)?)\.?\s*)?(?:\d{1,3}|[०-९]{1,3})\s*(?:[)\]:\-–—]|\.(?!\d))\s*)(.*)$/i;
   const PAREN_QUESTION_RE = /^(\s*\(\s*(?:\d{1,3}|[०-९]{1,3})\s*\)\s*)(.*)$/;
@@ -505,6 +505,9 @@
     const t = cleanText(text);
     return !!t && t.length < 180 && INSTITUTION_RE.test(t) && !/[:：]/.test(t);
   }
+  function isSocietyLine(text){
+    return /\b(?:society|association|league)\b/i.test(cleanText(text || ""));
+  }
   function isExamTitleLine(text){
     const t = cleanText(text);
     return !!t && t.length < 180 && EXAM_TITLE_RE.test(t);
@@ -659,7 +662,11 @@
       const text = textOfRuns(line.runs);
       if(!text.trim()) return;
       if(isInstitutionLine(text)){
-        header.institutions.push(line);
+        if(isSocietyLine(text) && header.institutions.some(l => !isSocietyLine(textOfRuns(l.runs)))){
+          header.institutions.unshift(line);
+        }else{
+          header.institutions.push(line);
+        }
         return;
       }
       const pairs = splitMetaPairs(text);
