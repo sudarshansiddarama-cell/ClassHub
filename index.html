@@ -2572,6 +2572,7 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
 }
 
 </style>
+<link rel="stylesheet" href="text-to-pdf.css">
 <base target="_blank">
 </head>
 <body data-page="home">
@@ -3542,6 +3543,18 @@ function makeButton(label, callback, className="btn secondary"){
   b.addEventListener("click", callback);
   return b;
 }
+/* Optional Text-to-PDF helper inside the existing upload panels. */
+function makeTextToPdfEntry(getContext){
+  const b = makeElement("button","t2p-entry");
+  b.type = "button";
+  b.setAttribute("aria-label","Create a PDF from typed or pasted text");
+  b.innerHTML = '<svg class="ic"><use href="#i-spark"/></svg><span>Text to PDF</span><span class="t2p-entry-arrow">→</span>';
+  b.addEventListener("click",()=>{
+    if(typeof openTextToPdf !== "function"){ showToast("Text to PDF is still loading"); return; }
+    openTextToPdf(typeof getContext === "function" ? getContext() : getContext);
+  });
+  return b;
+}
 function makeBreadcrumb(items){
   const nav = makeElement("nav","page-crumbs");
   nav.setAttribute("aria-label","Breadcrumb");
@@ -4002,6 +4015,9 @@ function renderNotesView(){
   fileLabel.appendChild(input);
   const uploadBtn = makeButton("Upload PDF",()=>uploadNotePDF(input,uploadBtn),"btn full notes-upload-btn");
   uploadBody.append(fileLabel, uploadBtn);
+  uploadBody.appendChild(makeTextToPdfEntry(()=>({
+    mode:"notes", subject:selectedNoteSubject, subcategory:selectedNoteSubcategory
+  })));
   uploadHeader.addEventListener("click",()=>{
     const nowOpen = !uploadBody.classList.contains("collapsed");
     uploadBody.classList.toggle("collapsed");
@@ -4404,6 +4420,10 @@ function renderTestPapersView(){
   label.appendChild(input);
   const upload = makeButton("Upload PDF",()=>uploadTestPDF(input,upload),"btn full");
   panel.append(label,upload);
+  panel.appendChild(makeTextToPdfEntry(()=>({
+    mode:"test", category:selectedTestCategory,
+    folder:selectedTestFolder ? {id:selectedTestFolder.id, folder_name:selectedTestFolder.folder_name} : null
+  })));
   root.appendChild(panel);
 
   const searchWrap = makeElement("div","search-wrap");
@@ -10687,5 +10707,6 @@ document.addEventListener("keydown", event=>{
 });
 
 </script>
+<script src="text-to-pdf.js"></script>
 </body>
 </html>

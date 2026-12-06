@@ -1,0 +1,178 @@
+/* ============================================================
+   ClassHub — Text to PDF (optional upload helper)
+   Uses the app's existing design tokens; no new palette.
+   ============================================================ */
+
+.t2p-entry{
+  display:flex;align-items:center;gap:8px;width:100%;
+  margin-top:6px;padding:9px 10px;
+  background:transparent;border:1px dashed var(--border-strong);border-radius:6px;
+  color:var(--muted);font-family:var(--font-mono);font-size:10.5px;font-weight:400;
+  text-align:left;letter-spacing:0;transition:background-color .12s,border-color .12s,color .12s;
+}
+.t2p-entry:hover{background:var(--surface-hover);border-color:var(--muted2);color:var(--text)}
+.t2p-entry .ic{width:14px;height:14px;color:var(--muted2);flex:0 0 14px}
+.t2p-entry .t2p-entry-arrow{margin-left:auto;color:var(--muted2);font-size:12px;line-height:1}
+
+body.t2p-open{overflow:hidden}
+
+#textPdfOverlay{
+  position:fixed;inset:0;z-index:100;display:none;
+  align-items:center;justify-content:center;padding:16px;
+  background:rgba(0,0,0,.62);
+}
+#textPdfOverlay.open{display:flex}
+.t2p-shell{
+  width:100%;max-width:1180px;height:min(92vh,900px);
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  background:var(--bg);border:1px solid var(--border-strong);border-radius:12px;
+}
+.t2p-head{
+  display:flex;align-items:center;gap:10px;flex:0 0 auto;
+  padding:10px 12px;border-bottom:1px solid var(--border);
+}
+.t2p-icon-btn{
+  display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;
+  border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--muted);
+}
+.t2p-icon-btn:hover{background:var(--surface);border-color:var(--border-strong);color:var(--text)}
+.t2p-icon-btn .ic{width:15px;height:15px}
+.t2p-head-copy{min-width:0;flex:1}
+.t2p-title{font-size:14px;font-weight:500;letter-spacing:-.02em;margin:0;line-height:1.25}
+.t2p-destination{
+  margin:1px 0 0;color:var(--muted2);font-family:var(--font-mono);
+  font-size:9.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.t2p-badge{
+  flex:0 0 auto;padding:3px 7px;border:1px solid var(--border);border-radius:99px;
+  font-family:var(--font-mono);font-size:9px;color:var(--muted2);white-space:nowrap;
+}
+.t2p-badge.ready{color:var(--green);border-color:var(--green)}
+.t2p-badge.dirty{color:var(--amber);border-color:var(--amber)}
+.t2p-badge.saved{color:var(--accent);border-color:var(--accent)}
+
+.t2p-tabs{display:none;flex:0 0 auto;border-bottom:1px solid var(--border);padding:6px 12px;gap:6px}
+.t2p-tab{
+  flex:1;padding:7px 10px;border:1px solid transparent;border-radius:6px;
+  font-family:var(--font-mono);font-size:10.5px;color:var(--muted);background:transparent;
+}
+.t2p-tab.active{color:var(--text);background:var(--surface);border-color:var(--border)}
+
+.t2p-body{flex:1;min-height:0;display:grid;grid-template-columns:minmax(320px,.92fr) minmax(0,1.08fr)}
+.t2p-editor{
+  min-height:0;display:flex;flex-direction:column;gap:6px;
+  padding:12px;border-right:1px solid var(--border);overflow:auto;
+}
+.t2p-pane-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.t2p-pane-label{
+  font-family:var(--font-mono);font-size:10px;font-weight:500;
+  color:var(--muted2);text-transform:uppercase;letter-spacing:.02em;
+}
+.t2p-link{
+  background:transparent;border:0;padding:2px 0;color:var(--muted2);
+  font-family:var(--font-mono);font-size:9.5px;text-decoration:underline;text-underline-offset:2px;
+}
+.t2p-link:hover{color:var(--text)}
+.t2p-source{
+  width:100%;flex:1;min-height:220px;resize:none;margin:0;
+  background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;
+  padding:10px 11px;color:var(--text);outline:none;
+  font-family:var(--font-mono);font-size:12px;line-height:1.55;letter-spacing:0;
+  -webkit-appearance:none;appearance:none;
+}
+.t2p-source:focus{border-color:var(--accent);background:var(--surface)}
+.t2p-source::placeholder{color:var(--muted2);font-size:11px;line-height:1.6}
+.t2p-hint{
+  color:var(--muted2);font-family:var(--font-mono);font-size:9px;line-height:1.55;
+  margin:0;overflow-wrap:anywhere;
+}
+.t2p-hint code{font-family:inherit;color:var(--muted);background:var(--surface);padding:0 3px;border-radius:3px}
+.t2p-file-row{display:flex;align-items:center;gap:8px;margin-top:2px}
+.t2p-file-row label{
+  flex:0 0 auto;font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);
+}
+.t2p-file-row input{
+  flex:1;min-width:0;background:var(--bg-soft);border:1px solid var(--border);border-radius:6px;
+  padding:7px 9px;color:var(--text);outline:none;font-size:12px;
+}
+.t2p-file-row input:focus{border-color:var(--accent);background:var(--surface)}
+.t2p-editor-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.t2p-editor-actions .btn{flex:1;min-width:150px}
+.t2p-count{margin-left:auto;font-family:var(--font-mono);font-size:9px;color:var(--muted2);white-space:nowrap}
+
+.t2p-preview{
+  min-height:0;display:flex;flex-direction:column;
+  background:var(--bg-soft);padding:10px 12px 12px;
+}
+.t2p-preview-head{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding:0 0 8px}
+.t2p-page-nav{display:flex;align-items:center;gap:4px;margin-left:auto}
+.t2p-page-btn{
+  display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--border);
+  border-radius:5px;background:var(--bg);color:var(--muted);
+}
+.t2p-page-btn:hover:not(:disabled){border-color:var(--border-strong);color:var(--text)}
+.t2p-page-btn .ic{width:13px;height:13px}
+.t2p-page-input{
+  width:42px;height:28px;border:1px solid var(--border);border-radius:5px;
+  background:var(--bg);color:var(--text);text-align:center;outline:none;
+  font-family:var(--font-mono);font-size:11px;-moz-appearance:textfield;appearance:textfield;
+}
+.t2p-page-input::-webkit-outer-spin-button,.t2p-page-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.t2p-page-input:focus{border-color:var(--accent)}
+.t2p-page-total{font-family:var(--font-mono);font-size:10px;color:var(--muted2);white-space:nowrap}
+.t2p-paper-wrap{
+  position:relative;flex:1;min-height:0;overflow:auto;display:flex;
+  align-items:flex-start;justify-content:center;padding:4px 2px 12px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+}
+.t2p-canvas{
+  display:none;width:auto;max-width:100%;height:auto;background:#fff;
+  border:1px solid var(--border-strong);box-shadow:0 2px 10px rgba(0,0,0,.16);
+}
+.t2p-canvas.show{display:block}
+.t2p-empty,.t2p-loading{
+  margin:auto;padding:30px 16px;max-width:320px;text-align:center;
+  color:var(--muted2);font-family:var(--font-mono);font-size:10.5px;line-height:1.7;
+}
+.t2p-empty .ic{width:20px;height:20px;color:var(--muted2);margin-bottom:8px}
+.t2p-loading{color:var(--muted)}
+
+.t2p-foot{
+  flex:0 0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);background:var(--bg);
+}
+.t2p-status{
+  flex:1;min-width:160px;font-family:var(--font-mono);font-size:9.5px;
+  color:var(--muted2);line-height:1.5;
+}
+.t2p-status.error{color:var(--red)}
+.t2p-status.success{color:var(--green)}
+.t2p-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.t2p-actions .btn{padding:8px 12px;font-size:11.5px}
+
+@media(max-width:900px){
+  #textPdfOverlay{padding:0;align-items:stretch;justify-content:stretch}
+  .t2p-shell{max-width:none;height:100dvh;height:100vh;border:0;border-radius:0}
+  .t2p-tabs{display:flex}
+  .t2p-body{grid-template-columns:1fr}
+  .t2p-editor{border-right:0;padding:10px 12px}
+  .t2p-source{min-height:260px;font-size:16px}
+  .t2p-hint{font-size:8.5px}
+  .t2p-preview{display:none;padding:8px 10px 10px}
+  .t2p-body[data-tab="preview"] .t2p-editor{display:none}
+  .t2p-body[data-tab="preview"] .t2p-preview{display:flex}
+  .t2p-body[data-tab="edit"] .t2p-preview{display:none}
+  .t2p-body[data-tab="edit"] .t2p-editor{display:flex}
+  .t2p-foot{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  .t2p-status{flex:1 0 100%;min-width:0;order:-1}
+  .t2p-actions{width:100%;justify-content:stretch}
+  .t2p-actions .btn{flex:1;min-width:0}
+  .t2p-head{padding:8px 10px}
+  .t2p-title{font-size:13px}
+}
+@media(max-width:380px){
+  .t2p-actions .btn{padding:8px 8px;font-size:10.5px}
+  .t2p-file-row{flex-wrap:wrap}
+  .t2p-file-row input{flex:1 0 100%}
+}
