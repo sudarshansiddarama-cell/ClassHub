@@ -10708,5 +10708,10 @@ document.addEventListener("keydown", event=>{
 
 </script>
 <script src="text-to-pdf.js"></script>
+<!-- Floating Text-to-PDF entry (visible corner shortcut; generate + download always, save from upload panels) -->
+<button id="t2pFab" class="t2p-fab" type="button" aria-label="Create a PDF from text" onclick="if(typeof openTextToPdf==='function'){openTextToPdf(null);}else{showToast('Text to PDF is still loading');}">
+  <svg class="ic t2p-fab-ic"><use href="#i-spark"/></svg>
+  <span class="t2p-fab-label">Text to PDF</span>
+</button>
 </body>
 </html>

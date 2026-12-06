@@ -2292,10 +2292,6 @@
   }
 
   function openTextToPdf(context){
-    if(!context || (context.mode !== "notes" && context.mode !== "test")){
-      showToast("Open Text to PDF from an upload panel");
-      return;
-    }
     if(state.generating || state.saving){
       showToast("Please wait for the current job to finish");
       return;

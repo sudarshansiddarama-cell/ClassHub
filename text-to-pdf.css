@@ -176,3 +176,42 @@ body.t2p-open{overflow:hidden}
   .t2p-file-row{flex-wrap:wrap}
   .t2p-file-row input{flex:1 0 100%}
 }
+
+/* ---- Floating Text-to-PDF shortcut (visible corner entry) ---- */
+.t2p-fab{
+  position:fixed;
+  right:20px;bottom:96px;
+  z-index:99;
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:7px;width:44px;height:44px;
+  padding:0 10px;
+  background:var(--accent);
+  color:#fff;
+  border:1px solid var(--border-strong);
+  border-radius:22px;
+  font-family:var(--font-mono);
+  font-size:10px;font-weight:600;
+  white-space:nowrap;
+  box-shadow:0 4px 12px rgba(0,0,0,.28);
+  cursor:pointer;
+  transition:transform .15s,box-shadow .15s,background-color .15s,border-color .15s;
+}
+.t2p-fab:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.34)}
+.t2p-fab:active{transform:translateY(0)}
+.t2p-fab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.t2p-fab-ic{width:16px;height:16px;fill:#fff;flex:0 0 16px}
+.t2p-fab-label{color:#fff;opacity:.95;letter-spacing:.02em}
+
+/* Hide label on very small screens, keep icon-only */
+@media(max-width:420px){
+  .t2p-fab{width:44px;padding:0;right:16px;bottom:86px}
+  .t2p-fab-label{display:none}
+}
+
+/* On mobile bottom-nav pages, lift the FAB above the nav */
+@media(max-width:900px){
+  .t2p-fab{bottom:110px}
+}
+@media(max-width:420px){
+  .t2p-fab{bottom:100px}
+}
