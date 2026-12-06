@@ -4096,7 +4096,7 @@ async function rescanPdf(file, button){
     finishPdfJob();
   }
 }
-function pdfItem(file){
+function pdfItem(file,{readMode = true} = {}){
   const item = makeElement("div","item");
   const icon = makeElement("div","item-icon");
   icon.innerHTML = `<svg class="ic"><use href="#i-file"/></svg>`;
@@ -4113,7 +4113,7 @@ function pdfItem(file){
     read.title = saved ? "Continue reading from page " + saved.page : "Read this book as text";
     read.addEventListener("click", ()=>openPdfViewer({
       url:file.file_url, page:saved ? saved.page : 1, title:file.file_name || "PDF",
-      startReading:true, resumeReading:true, pdfId:file.id || null
+      startReading: readMode, resumeReading:true, pdfId:file.id || null
     }));
     actions.appendChild(read);
     const link = makeElement("a","link-btn","Open");
@@ -4451,7 +4451,7 @@ function renderFolderPDFList(filter=""){
     list.appendChild(makeEmptyState(filter?"No PDFs match your search.":"This folder is empty. Upload a PDF above."));
     return;
   }
-  data.forEach(file=>list.appendChild(pdfItem(file)));
+  data.forEach(file=>list.appendChild(pdfItem(file,{readMode: false})));
 }
 async function loadTestFolders(){
   const list = document.getElementById("testFolderList");
@@ -10708,10 +10708,5 @@ document.addEventListener("keydown", event=>{
 
 </script>
 <script src="text-to-pdf.js"></script>
-<!-- Floating Text-to-PDF entry (visible corner shortcut; generate + download always, save from upload panels) -->
-<button id="t2pFab" class="t2p-fab" type="button" aria-label="Create a PDF from text" onclick="if(typeof openTextToPdf==='function'){openTextToPdf(null);}else{showToast('Text to PDF is still loading');}">
-  <svg class="ic t2p-fab-ic"><use href="#i-spark"/></svg>
-  <span class="t2p-fab-label">Text to PDF</span>
-</button>
 </body>
 </html>
