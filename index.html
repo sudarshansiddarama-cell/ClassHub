@@ -3388,6 +3388,7 @@ let selectedNoteSubject = null;
 let selectedNoteSubcategory = null;
 let selectedTestCategory = null;
 let selectedTestFolder = null;
+let selectedTestPath = [];
 let lastNoticeId = null;
 let noticeSoundContext = null;
 let realtimeChannels = [];
@@ -4250,8 +4251,9 @@ async function renameFolder(folder){
   if(!n || n.trim() === (folder.folder_name||"")) return;
   const name = n.trim();
   try{
-    const {error} = await db.from("test_paper_folders").update({folder_name:name}).eq("id",folder.id).eq("category",selectedTestCategory);
+    const {data,error} = await db.from("test_paper_folders").update({folder_name:name}).eq("id",folder.id).eq("category",selectedTestCategory).select("id");
     if(error) throw error;
+    if(!data || !data.length) throw new Error("you do not have permission to rename this folder");
     showToast("Folder renamed");
     await loadTestFolders();
   }catch(error){ showToast(friendlyError(error,"Could not rename folder.")); }
@@ -4493,7 +4495,7 @@ function renderTestPapersView(){
       btn.type = "button";
       btn.appendChild(makeElement("strong","",option.name));
       btn.appendChild(makeElement("small","",option.desc));
-      btn.addEventListener("click",()=>{ selectedTestCategory=option.id; selectedTestFolder=null; renderTestPapersView(); });
+      btn.addEventListener("click",()=>{ selectedTestCategory=option.id; selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); });
       grid.appendChild(btn);
     });
     root.appendChild(grid);
@@ -4507,9 +4509,9 @@ function renderTestPapersView(){
     const tpSection = root.parentElement;
     tpSection.querySelectorAll(".page-crumbs").forEach(e=>e.remove());
     tpSection.insertBefore(makeBreadcrumb([
-      {label:"Home", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; openSection("home"); }},
-      {label:"Test Papers", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; renderTestPapersView(); }},
-      {label:"All collections", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; renderTestPapersView(); }},
+      {label:"Home", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; openSection("home"); }},
+      {label:"Test Papers", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); }},
+      {label:"All collections", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); }},
       {label:categoryName}
     ]), root.parentElement.firstChild);
     root.appendChild(makeElement("h2","panel-title","Folders"));
@@ -4531,16 +4533,41 @@ function renderTestPapersView(){
     return;
   }
 
+  const folderPath = selectedTestPath.length ? selectedTestPath : [selectedTestFolder];
   const tpSection = root.parentElement;
   tpSection.querySelectorAll(".page-crumbs").forEach(e=>e.remove());
   tpSection.insertBefore(makeBreadcrumb([
-    {label:"Home", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; openSection("home"); }},
-    {label:"Test Papers", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; renderTestPapersView(); }},
-    {label:"All collections", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; renderTestPapersView(); }},
-    {label:categoryName, onClick:()=>{ selectedTestFolder=null; renderTestPapersView(); }},
-    {label:selectedTestFolder.folder_name}
+    {label:"Home", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; openSection("home"); }},
+    {label:"Test Papers", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); }},
+    {label:"All collections", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); }},
+    {label:categoryName, onClick:()=>{ selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); }},
+    ...folderPath.map((folder,index)=>({
+      label:folder.folder_name,
+      onClick: index === folderPath.length-1 ? null : ()=>{
+        selectedTestPath = folderPath.slice(0,index+1);
+        selectedTestFolder = folder;
+        renderTestPapersView();
+      }
+    }))
   ]), root.parentElement.firstChild);
-  root.appendChild(makeElement("p","muted","Upload PDFs into this folder."));
+  root.appendChild(makeElement("p","muted","Upload PDFs into this folder or add folders inside it."));
+
+  root.appendChild(makeElement("h2","panel-title","Folders inside"));
+  if(currentUser && currentUser.id === CR_USER_ID){
+    const folderPanel = makeElement("div","panel");
+    const folderInput = document.createElement("input");
+    folderInput.className = "field"; folderInput.maxLength = 100;
+    folderInput.placeholder = "New folder name"; folderInput.autocomplete = "off";
+    folderInput.setAttribute("aria-label","New folder inside "+selectedTestFolder.folder_name);
+    const folderButton = makeButton("Create Folder",()=>createTestFolder(folderInput,folderButton,selectedTestFolder.id),"btn full");
+    folderPanel.append(folderInput,folderButton);
+    root.appendChild(folderPanel);
+  }
+  const subfolders = makeElement("div","option-grid");
+  subfolders.id = "testFolderList";
+  skeletonList(subfolders,2);
+  root.appendChild(subfolders);
+  loadTestFolders();
 
   const panel = makeElement("div","panel");
   const label = makeElement("label","file-label","Select one PDF (maximum 50 MB)");
@@ -4584,14 +4611,20 @@ function renderFolderPDFList(filter=""){
 }
 async function loadTestFolders(){
   const list = document.getElementById("testFolderList");
-  if(!list || !selectedTestCategory || selectedTestFolder) return;
+  if(!list || !selectedTestCategory) return;
+  const parentId = selectedTestFolder ? selectedTestFolder.id : null;
+  const parentPath = selectedTestPath.slice();
   skeletonList(list,2);
   try{
-    const {data,error} = await db.from("test_paper_folders").select("*")
-      .eq("category",selectedTestCategory).order("created_at",{ascending:false});
+    let query = db.from("test_paper_folders").select("*").eq("category",selectedTestCategory);
+    query = parentId == null ? query.is("parent_id",null) : query.eq("parent_id",parentId);
+    const {data,error} = await query.order("created_at",{ascending:false});
     if(error) throw error;
     list.replaceChildren();
-    if(!data || !data.length){ list.appendChild(makeEmptyState("No folders yet. Create one above.","i-folder")); return; }
+    if(!data || !data.length){
+      list.appendChild(makeEmptyState(selectedTestFolder ? "No folders inside yet. Create one above." : "No folders yet. Create one above.","i-folder"));
+      return;
+    }
     data.forEach(folder=>{
       const btn = makeElement("button","option-card");
       btn.type = "button";
@@ -4600,7 +4633,11 @@ async function loadTestFolders(){
       strong.appendChild(document.createTextNode(folder.folder_name));
       btn.appendChild(strong);
       btn.appendChild(makeElement("small","","Open folder"));
-      btn.addEventListener("click",()=>{ selectedTestFolder=folder; renderTestPapersView(); });
+      btn.addEventListener("click",()=>{
+        selectedTestPath = (parentId == null ? [] : parentPath).concat(folder);
+        selectedTestFolder = folder;
+        renderTestPapersView();
+      });
       if(currentUser && currentUser.id === CR_USER_ID){
         const rn = makeElement("button","link-btn","Rename");
         rn.type = "button"; rn.style.cursor = "pointer";
@@ -4615,13 +4652,15 @@ async function loadTestFolders(){
     list.replaceChildren(makeEmptyState(friendlyError(error,"Could not load folders. Please try again.")));
   }
 }
-async function createTestFolder(input,button){
+async function createTestFolder(input,button,parentId=null){
   const folderName = input.value.trim();
   if(!folderName){ setStatus("pdfStatus","Enter a folder name first.","error"); return; }
   button.disabled = true;
   setStatus("pdfStatus","Creating folder…");
   try{
-    const {error} = await db.from("test_paper_folders").insert({category:selectedTestCategory, folder_name:folderName});
+    const record = {category:selectedTestCategory, folder_name:folderName};
+    if(parentId != null) record.parent_id = parentId;
+    const {error} = await db.from("test_paper_folders").insert(record);
     if(error) throw error;
     input.value = "";
     setStatus("pdfStatus","Folder created.","success");
