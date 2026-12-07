@@ -4553,16 +4553,14 @@ function renderTestPapersView(){
   root.appendChild(makeElement("p","muted","Upload PDFs into this folder or add folders inside it."));
 
   root.appendChild(makeElement("h2","panel-title","Folders inside"));
-  if(currentUser && currentUser.id === CR_USER_ID){
-    const folderPanel = makeElement("div","panel");
-    const folderInput = document.createElement("input");
-    folderInput.className = "field"; folderInput.maxLength = 100;
-    folderInput.placeholder = "New folder name"; folderInput.autocomplete = "off";
-    folderInput.setAttribute("aria-label","New folder inside "+selectedTestFolder.folder_name);
-    const folderButton = makeButton("Create Folder",()=>createTestFolder(folderInput,folderButton,selectedTestFolder.id),"btn full");
-    folderPanel.append(folderInput,folderButton);
-    root.appendChild(folderPanel);
-  }
+  const folderPanel = makeElement("div","panel");
+  const folderInput = document.createElement("input");
+  folderInput.className = "field"; folderInput.maxLength = 100;
+  folderInput.placeholder = "New folder name"; folderInput.autocomplete = "off";
+  folderInput.setAttribute("aria-label","New folder inside "+selectedTestFolder.folder_name);
+  const folderButton = makeButton("Create Folder",()=>createTestFolder(folderInput,folderButton,selectedTestFolder.id),"btn full");
+  folderPanel.append(folderInput,folderButton);
+  root.appendChild(folderPanel);
   const subfolders = makeElement("div","option-grid");
   subfolders.id = "testFolderList";
   skeletonList(subfolders,2);
