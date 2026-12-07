@@ -2061,6 +2061,7 @@
         console.error("Text PDF storage upload error:", uploadError);
         throw new Error("Storage upload failed: " + (uploadError.message || uploadError.error || String(uploadError)));
       }
+      const overwriteId = state.overwriteFileId || null;
       const { data:urlData } = db.storage.from("pdfs").getPublicUrl(path);
       const contentText = String(result.contentText || "").replace(/\u0000/g, "");
       const row = context.mode === "notes"
@@ -2076,16 +2077,29 @@
             collection_type:context.category, folder_id:context.folder.id,
             content_text:contentText || null
           };
-      const { data:inserted, error:insertError } = await db.from("pdfs").insert(row).select("id").single();
-      if(insertError){
-        console.error("Text PDF database insert error:", insertError);
-        throw new Error("Database save failed: " + (insertError.message || insertError.details || String(insertError)));
-      }
-      saved = true;
-      state.saved = true;
-      state.finalResult = Object.assign({}, result, { savedId:inserted && inserted.id });
-      if(inserted && inserted.id && typeof formatPdfBook === "function" && typeof hasSearchableText === "function" && hasSearchableText(contentText)){
-        formatPdfBook(inserted.id, { contentText }).catch(error=>console.warn("Background book formatting failed:", error && error.message));
+      let inserted = null;
+      if(overwriteId){
+        const {error:updError} = await db.from("pdfs").update(row).eq("id",overwriteId);
+        if(updError) throw updError;
+        saved = true;
+        state.saved = true;
+        state.finalResult = Object.assign({}, result, { savedId:overwriteId });
+        if(typeof formatPdfBook === "function" && typeof hasSearchableText === "function" && hasSearchableText(contentText)){
+          formatPdfBook(overwriteId, { contentText }).catch(error=>console.warn("Background book formatting failed:", error && error.message));
+        }
+      }else{
+        const { data:ins, error:insertError } = await db.from("pdfs").insert(row).select("id").single();
+        if(insertError){
+          console.error("Text PDF database insert error:", insertError);
+          throw new Error("Database save failed: " + (insertError.message || insertError.details || String(insertError)));
+        }
+        inserted = ins;
+        saved = true;
+        state.saved = true;
+        state.finalResult = Object.assign({}, result, { savedId:inserted && inserted.id });
+        if(inserted && inserted.id && typeof formatPdfBook === "function" && typeof hasSearchableText === "function" && hasSearchableText(contentText)){
+          formatPdfBook(inserted.id, { contentText }).catch(error=>console.warn("Background book formatting failed:", error && error.message));
+        }
       }
       setT2pStatus("Saved " + fileName + " to " + contextLabel(context).replace(/^Save to /, "") + ".", "success");
       showToast("PDF saved to ClassHub");
@@ -2127,6 +2141,7 @@
     state.lastResult = null;
     state.finalResult = null;
     state.saved = false;
+    state.overwriteFileId = null;
     state.generating = false;
     state.saving = false;
     if(state.lastFocus && typeof state.lastFocus.focus === "function"){
@@ -2298,7 +2313,7 @@
     modalBuilt = true;
   }
 
-  function openTextToPdf(context){
+  function openTextToPdf(context, initialText, overwriteFileId){
     if(state.generating || state.saving){
       showToast("Please wait for the current job to finish");
       return;
@@ -2310,8 +2325,9 @@
     state.lastResult = null;
     state.finalResult = null;
     state.saved = false;
+    state.overwriteFileId = overwriteFileId || null;
     state.lastFocus = document.activeElement;
-    els.source.value = "";
+    els.source.value = initialText || "";
     els.fileName.value = "exam-paper";
     els.fileName.dataset.auto = "true";
     els.destination.textContent = contextLabel(context);

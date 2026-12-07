@@ -4129,10 +4129,27 @@ function pdfItem(file,{readMode = true} = {}){
     actions.appendChild(rescan);
   }
   if(file.id && currentUser && currentUser.id === CR_USER_ID){
+    const ren = makeElement("button","link-btn","Rename");
+    ren.type = "button"; ren.style.cursor = "pointer";
+    ren.title = "Rename this PDF (CR only)";
+    ren.addEventListener("click",()=>renamePaper(file));
+    actions.appendChild(ren);
+    if(file.collection_type){
+      const mv = makeElement("button","link-btn","Move");
+      mv.type = "button"; mv.style.cursor = "pointer";
+      mv.title = "Move this PDF to another folder (CR only)";
+      mv.addEventListener("click",()=>movePaper(file));
+      actions.appendChild(mv);
+    }
+    const ed = makeElement("button","link-btn","Edit text");
+    ed.type = "button"; ed.style.cursor = "pointer";
+    ed.title = "Edit extracted text / re-format this PDF (CR only)";
+    ed.addEventListener("click",()=>openPaperEditor(file));
+    actions.appendChild(ed);
     const del = makeElement("button","link-btn danger","Delete");
     del.type = "button";
     del.title = "Delete this PDF (CR only)";
-    del.addEventListener("click", ()=>deletePdf(file, del));
+    del.addEventListener("click",()=>deletePdf(file, del));
     actions.appendChild(del);
   }
   item.append(info,actions);
@@ -4170,6 +4187,118 @@ async function deletePdf(file, button){
     console.error("Delete PDF:", error);
     showToast(friendlyError(error,"Could not delete PDF."));
   }finally{ button.disabled = false; }
+}
+
+/* ---------------- CR-only: rename / move / edit test papers ---------------- */
+async function renamePaper(file){
+  if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can rename PDFs"); return; }
+  const n = prompt("Rename this PDF to:", file.file_name || "");
+  if(!n || n.trim() === (file.file_name||"")) return;
+  const name = n.trim();
+  try{
+    const {error} = await db.from("pdfs").update({file_name:name}).eq("id",file.id);
+    if(error) throw error;
+    showToast("Renamed");
+    if(document.getElementById("testFolderPDFList")) renderFolderPDFList();
+    if(document.getElementById("notePDFList")) renderNotePDFList(currentSearchFilter("notesView"));
+  }catch(error){ showToast(friendlyError(error,"Could not rename PDF.")); }
+}
+async function movePaper(file){
+  if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can move PDFs"); return; }
+  if(!selectedTestCategory){ showToast("No collection context."); return; }
+  const {data,error} = await db.from("test_paper_folders").select("*").eq("category",selectedTestCategory).order("folder_name",{ascending:true});
+  if(error) throw error;
+  const folders = data || [];
+  const overlay = document.createElement("div");
+  overlay.style.position="fixed"; overlay.style.inset=0; overlay.style.background="rgba(0,0,0,.5)";
+  overlay.style.zIndex="200"; overlay.style.display="flex"; overlay.style.alignItems="center"; overlay.style.justifyContent="center";
+  const panel = document.createElement("div");
+  panel.style.background="var(--surface)"; panel.style.border="1px solid var(--border)"; panel.style.borderRadius="var(--r-md)";
+  panel.style.padding="16px"; panel.style.minWidth="320px"; panel.style.maxWidth="90vw"; panel.style.maxHeight="80vh"; panel.style.overflow="auto";
+  panel.style.display="flex"; panel.style.flexDirection="column"; panel.style.gap="10px";
+  const title = document.createElement("div"); title.style.fontWeight="600"; title.textContent="Move \""+(file.file_name||"PDF")+"\" to folder";
+  panel.appendChild(title);
+  const unfiled = document.createElement("button"); unfiled.type="button"; unfiled.className="btn full"; unfiled.textContent="Move to unfiled (root)";
+  unfiled.addEventListener("click",()=>{ doMove(null); });
+  panel.appendChild(unfiled);
+  const list = document.createElement("div"); list.style.display="flex"; list.style.flexDirection="column"; list.style.gap="6px";
+  (folders||[]).forEach(f=>{
+    const b=document.createElement("button"); b.type="button"; b.className="btn full"; b.textContent=f.folder_name;
+    b.addEventListener("click",()=>{ doMove(f.id); });
+    list.appendChild(b);
+  });
+  panel.appendChild(list);
+  const close=document.createElement("button"); close.type="button"; close.className="btn secondary"; close.textContent="Cancel";
+  close.addEventListener("click",()=>overlay.remove());
+  panel.appendChild(close);
+  overlay.appendChild(panel);
+  overlay.addEventListener("click",(e)=>{ if(e.target===overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+  async function doMove(folderId){
+    try{
+      const {error} = await db.from("pdfs").update({folder_id:folderId}).eq("id",file.id);
+      if(error) throw error;
+      showToast("Moved");
+      overlay.remove();
+      if(document.getElementById("testFolderPDFList")) renderFolderPDFList();
+    }catch(err){ showToast(friendlyError(err,"Could not move PDF.")); }
+  }
+}
+async function renameFolder(folder){
+  if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can rename folders"); return; }
+  const n = prompt("Rename folder to:", folder.folder_name||"");
+  if(!n || n.trim() === (folder.folder_name||"")) return;
+  const name = n.trim();
+  try{
+    const {error} = await db.from("test_paper_folders").update({folder_name:name}).eq("id",folder.id).eq("category",selectedTestCategory);
+    if(error) throw error;
+    showToast("Folder renamed");
+    await loadTestFolders();
+  }catch(error){ showToast(friendlyError(error,"Could not rename folder.")); }
+}
+async function openPaperEditor(file){
+  if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can edit PDF text"); return; }
+  const overlay = document.createElement("div");
+  overlay.style.position="fixed"; overlay.style.inset=0; overlay.style.background="rgba(0,0,0,.5)";
+  overlay.style.zIndex="210"; overlay.style.display="flex"; overlay.style.alignItems="center"; overlay.style.justifyContent="center";
+  const panel = document.createElement("div");
+  panel.style.background="var(--surface)"; panel.style.border="1px solid var(--border)"; panel.style.borderRadius="var(--r-md)";
+  panel.style.padding="16px"; panel.style.minWidth="360px"; panel.style.maxWidth="92vw"; panel.style.maxHeight="90vh"; panel.style.overflow="auto";
+  panel.style.display="flex"; panel.style.flexDirection="column"; panel.style.gap="12px";
+  const title=document.createElement("div"); title.style.fontWeight="600"; title.textContent="Edit PDF — "+(file.file_name||"");
+  panel.appendChild(title);
+  const fnLabel=document.createElement("div"); fnLabel.style.fontSize="11px"; fnLabel.textContent="File name";
+  panel.appendChild(fnLabel);
+  const fnInput=document.createElement("input"); fnInput.type="text"; fnInput.value=file.file_name||""; fnInput.className="field";
+  panel.appendChild(fnInput);
+  const ctLabel=document.createElement("div"); ctLabel.style.fontSize="11px"; ctLabel.textContent="Extracted text (edit to fix OCR / re-format)";
+  panel.appendChild(ctLabel);
+  const ta=document.createElement("textarea"); ta.value=file.content_text||""; ta.style.width="100%"; ta.style.minHeight="260px"; ta.style.fontFamily="var(--font-mono)"; ta.style.fontSize="12px";
+  panel.appendChild(ta);
+  const btns=document.createElement("div"); btns.style.display="flex"; btns.style.gap="8px"; btns.style.justifyContent="flex-end";
+  const cancel=document.createElement("button"); cancel.type="button"; cancel.className="btn secondary"; cancel.textContent="Cancel"; cancel.onclick=()=>overlay.remove();
+  const saveText=document.createElement("button"); saveText.type="button"; saveText.className="btn"; saveText.textContent="Save text changes";
+  saveText.onclick=async()=>{
+    try{
+      const {error}=await db.from("pdfs").update({file_name:fnInput.value.trim()||"PDF document", content_text:ta.value||null}).eq("id",file.id);
+      if(error) throw error;
+      showToast("Saved");
+      overlay.remove();
+      if(document.getElementById("testFolderPDFList")) renderFolderPDFList();
+      if(document.getElementById("notePDFList")) renderNotePDFList(currentSearchFilter("notesView"));
+    }catch(e){ showToast(friendlyError(e,"Could not save.")); }
+  };
+  const reformat=document.createElement("button"); reformat.type="button"; reformat.className="btn"; reformat.textContent="Re-format via Text-to-PDF";
+  reformat.onclick=()=>{
+    overlay.remove();
+    const ctx = {mode:"test", category:selectedTestCategory, folder: selectedTestFolder?{id:selectedTestFolder.id,folder_name:selectedTestFolder.folder_name}:null};
+    openTextToPdf(ctx, ta.value||"", file.id);
+  };
+  btns.append(cancel, saveText, reformat);
+  panel.appendChild(btns);
+  overlay.appendChild(panel);
+  overlay.addEventListener("click",(e)=>{ if(e.target===overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
 }
 async function loadCategorizedNotePDFs(){
   const list = document.getElementById("notePDFList");
@@ -4472,6 +4601,13 @@ async function loadTestFolders(){
       btn.appendChild(strong);
       btn.appendChild(makeElement("small","","Open folder"));
       btn.addEventListener("click",()=>{ selectedTestFolder=folder; renderTestPapersView(); });
+      if(currentUser && currentUser.id === CR_USER_ID){
+        const rn = makeElement("button","link-btn","Rename");
+        rn.type = "button"; rn.style.cursor = "pointer";
+        rn.title = "Rename this folder (CR only)";
+        rn.addEventListener("click",(ev)=>{ ev.stopPropagation(); renameFolder(folder); });
+        btn.appendChild(rn);
+      }
       list.appendChild(btn);
     });
   }catch(error){
