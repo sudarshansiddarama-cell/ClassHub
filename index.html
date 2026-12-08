@@ -945,6 +945,60 @@ body.poll-modal-open{overflow:hidden}
 .mcq-gen-stage{font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:8px 0 0}
 .mcq-gen-cancel{width:100%;margin-top:16px}
 
+/* ---------- PROGRESS TRACKER ---------- */
+.progress-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.progress-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;min-width:0}
+.progress-stat-label{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2);margin-bottom:4px}
+.progress-stat-value{display:block;font-size:22px;line-height:1.15;font-weight:600;letter-spacing:-.03em}
+.progress-stat-sub{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.progress-week{display:flex;gap:8px;align-items:flex-end;margin:12px 0}
+.progress-day{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:0}
+.progress-day-label{font-family:var(--font-mono);font-size:9px;color:var(--muted2)}
+.progress-day-dot{width:100%;max-width:34px;height:26px;border-radius:6px;border:1px solid var(--border);background:var(--bg-soft)}
+.progress-day.on .progress-day-dot{background:var(--green-soft);border-color:var(--green)}
+.progress-day.on .progress-day-label{color:var(--text)}
+.progress-day.today .progress-day-dot{box-shadow:inset 0 0 0 1px var(--accent)}
+.progress-log-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.progress-log-row .field{flex:1;min-width:140px;margin:0}
+.progress-log-row .btn{width:auto}
+.progress-goal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}
+.progress-goal-row select{width:auto;min-width:72px;margin:0}
+.progress-subject{margin-top:16px}
+.progress-subject:first-of-type{margin-top:0}
+.progress-subject-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
+.progress-subject-head strong{font-size:13px;font-weight:500}
+.progress-subject-head small{font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
+.progress-bar{height:5px;background:var(--border);border-radius:2px;overflow:hidden}
+.progress-bar-fill{height:100%;background:var(--green);width:0;transition:width .2s ease}
+.progress-topics{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.progress-topic{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-soft)}
+.progress-topic-name{flex:1;min-width:0;font-size:12px;line-height:1.4}
+.progress-topic-status{flex:0 0 auto;font-family:var(--font-mono);font-size:9.5px;padding:5px 8px;border-radius:4px;border:1px solid var(--border);color:var(--muted);background:var(--surface)}
+.progress-topic-status.done{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+.progress-topic-status.revised{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.progress-topic-delete{color:var(--muted2);width:24px;height:24px;display:grid;place-items:center;border-radius:4px;flex:0 0 auto}
+.progress-topic-delete:hover{color:var(--red);background:var(--red-soft)}
+.progress-add-topic{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.progress-add-topic select{width:auto;min-width:150px;margin:0}
+.progress-add-topic input{flex:1;min-width:160px;margin:0}
+.progress-add-topic .btn{width:auto}
+.progress-mcq-stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.progress-mcq-stat{flex:1;min-width:90px;padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg-soft)}
+.progress-mcq-stat strong{display:block;font-size:17px;font-weight:600}
+.progress-mcq-stat span{font-size:10px;color:var(--muted2);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.03em}
+.progress-weak-list{display:flex;flex-direction:column;gap:0}
+.progress-weak-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--border);font-size:12px}
+.progress-weak-row:first-child{border-top:0}
+.progress-weak-row small{font-family:var(--font-mono);font-size:10px;color:var(--muted2);white-space:nowrap}
+@media(max-width:600px){
+  .progress-summary{grid-template-columns:1fr 1fr}
+  .progress-summary .progress-stat:first-child{grid-column:1/-1}
+  .progress-stat-value{font-size:20px}
+  .progress-week{gap:5px}
+  .progress-day-dot{height:22px}
+  .progress-log-row .btn{flex:1}
+}
+
 /* Notification enable popup — one-time prompt */
 .notify-overlay{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:16px}
 .notify-modal{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;text-align:center;position:relative}
@@ -2126,6 +2180,7 @@ html[data-theme="dark"] #home .tone-chat{--dash-ic-bg:#0D2521;--dash-ic-ink:#7AD
 html[data-theme="dark"] #home .tone-community{--dash-ic-bg:#0E2231;--dash-ic-ink:#8FD2F7;--dash-ic-border:#1E3E55}
 html[data-theme="dark"] #home .tone-polls{--dash-ic-bg:#241631;--dash-ic-ink:#D4ACF8;--dash-ic-border:#412C57}
 html[data-theme="dark"] #home .tone-cases{--dash-ic-bg:#11251A;--dash-ic-ink:#8EDCA9;--dash-ic-border:#254530}
+html[data-theme="dark"] #home .tone-progress{--dash-ic-bg:#1B2410;--dash-ic-ink:#C8E08A;--dash-ic-border:#36441F}
 html[data-theme="dark"] #home .tone-smart{--dash-ic-bg:#11251A;--dash-ic-ink:#8EDCA9;--dash-ic-border:#254530}
 
 /* Colourful-but-quiet icon tiles for light mode only. */
@@ -2140,6 +2195,7 @@ html[data-theme="light"] #home .tone-chat{--dash-ic-bg:#E5F3F0;--dash-ic-ink:#0E
 html[data-theme="light"] #home .tone-community{--dash-ic-bg:#E7F3FA;--dash-ic-ink:#0C6A9B;--dash-ic-border:#D7E9F5}
 html[data-theme="light"] #home .tone-polls{--dash-ic-bg:#F4ECFC;--dash-ic-ink:#7A2CB5;--dash-ic-border:#EADFF6}
 html[data-theme="light"] #home .tone-cases{--dash-ic-bg:#E8F5EE;--dash-ic-ink:#15734B;--dash-ic-border:#D8EDE2}
+html[data-theme="light"] #home .tone-progress{--dash-ic-bg:#F0F6DF;--dash-ic-ink:#526B10;--dash-ic-border:#E0EAC4}
 html[data-theme="light"] #home .tone-smart{--dash-ic-bg:#E8F5EE;--dash-ic-ink:#15734B;--dash-ic-border:#D8EDE2}
 
 /* ---------- HOME HEADER ---------- */
@@ -2650,6 +2706,7 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
   <aside class="sidebar" aria-label="Main navigation">
     <div class="side-label">Menu</div>
     <button class="side-link active" data-page="home" onclick="openSection('home')"><svg class="ic"><use href="#i-home"/></svg>Home</button>
+    <button class="side-link" data-page="progress" onclick="openSection('progress')"><svg class="ic"><use href="#i-target"/></svg>Progress</button>
     <button class="side-link" data-page="notes" onclick="openSection('notes')"><svg class="ic"><use href="#i-book"/></svg>Notes</button>
     <button class="side-link" data-page="search" onclick="openSection('search')"><svg class="ic"><use href="#i-search"/></svg>Topic Search</button>
     <button class="side-link" data-page="pdfs" onclick="openSection('pdfs')"><svg class="ic"><use href="#i-folder"/></svg>Test Papers</button>
@@ -2755,6 +2812,13 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
         <button class="dash-card dash-card-wide tone-mcq" type="button" onclick="openSection('mcq-practice')">
           <span class="dash-card-icon" aria-hidden="true"><svg class="ic"><use href="#i-target"/></svg></span>
           <span class="dash-card-copy"><strong>MCQ Practice</strong><small>Generate quizzes from your PDFs</small></span>
+          <span class="dash-card-chev" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
+        </button>
+
+        <!-- Progress tracker -->
+        <button class="dash-card dash-card-wide tone-progress" type="button" onclick="openSection('progress')">
+          <span class="dash-card-icon" aria-hidden="true"><svg class="ic"><use href="#i-grad"/></svg></span>
+          <span class="dash-card-copy"><strong>Progress Tracker</strong><small id="homeProgressSummary">Syllabus, study streak &amp; MCQ accuracy</small></span>
           <span class="dash-card-chev" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
         </button>
 
@@ -3105,6 +3169,15 @@ Q: Next question... Ans: A
       </div>
     </section>
 
+    <!-- PROGRESS TRACKER -->
+    <section id="progress" class="page">
+      <div class="section-head">
+        <p class="page-sub">Your syllabus, study streak and MCQ performance — private to your account.</p>
+      </div>
+      <div id="progressView"></div>
+      <div id="progressStatus" class="status" aria-live="polite"></div>
+    </section>
+
     <!-- ADD MCQs FROM TOPIC -->
     <!-- PROFILE -->
     <section id="profile" class="page">
@@ -3232,6 +3305,7 @@ Q: Next question... Ans: A
       <button class="icon-btn" type="button" onclick="closeMoreSheet()" aria-label="Close menu"><svg class="ic"><use href="#i-close"/></svg></button>
     </div>
     <div class="more-grid">
+      <button class="more-item" type="button" onclick="goFromMore('progress')"><svg class="ic"><use href="#i-target"/></svg>Progress</button>
       <button class="more-item" type="button" onclick="goFromMore('pdfs')"><svg class="ic"><use href="#i-folder"/></svg>Test Papers</button>
       <button class="more-item" type="button" onclick="goFromMore('photos')"><svg class="ic"><use href="#i-image"/></svg>Case Studies</button>
       <button class="more-item" type="button" onclick="goFromMore('notices')"><svg class="ic"><use href="#i-bell"/></svg>Notices</button>
@@ -3596,13 +3670,13 @@ function setAvatar(imgId, fbId, url, name){
 }
 
 /* ================= NAVIGATION ================= */
-const MORE_PAGES = new Set(["pdfs","photos","notices","assignments","ai","community","polls","accounts","profile","mcq-practice"]);
+const MORE_PAGES = new Set(["progress","pdfs","photos","notices","assignments","ai","community","polls","accounts","profile","mcq-practice"]);
 const PAGE_LABELS = {
-  home:"ClassHub", search:"Topic Search", notes:"Notes", pdfs:"Test Papers", photos:"Case Studies",
+  home:"ClassHub", progress:"Progress Tracker", search:"Topic Search", notes:"Notes", pdfs:"Test Papers", photos:"Case Studies",
   notices:"Notices", assignments:"Assignments", community:"Class Community", polls:"Class Polls",
   "mcq-practice":"MCQ Practice", profile:"Student Profile", accounts:"Accounts", chat:"Class Chat", ai:"AI Assistant"
 };
-const TOP_LEVEL_CRUMB_PAGES = new Set(["search","notices","assignments","community","polls","mcq-practice","profile","accounts","chat"]);
+const TOP_LEVEL_CRUMB_PAGES = new Set(["progress","search","notices","assignments","community","polls","mcq-practice","profile","accounts","chat"]);
 let moreLastFocus = null;
 
 function openMoreSheet(){
@@ -3669,6 +3743,7 @@ function openSection(pageId){
   document.body.classList.toggle("chat-open", pageId==="chat" || pageId==="ai");
   if(pageId!=="ai") closeAiHistory();
   if(pageId==="notices"){ unreadNotices=0; updateBellBadge(); localStorage.setItem("classhub_last_seen_notice", Date.now()); if(!localStorage.getItem("classhub_notify_enable_dismissed")) showNotifyEnablePopup(); }
+  if(pageId==="progress") renderProgressView();
   if(pageId==="notes") renderNotesView();
   if(pageId==="pdfs") renderTestPapersView();
   if(pageId==="photos") renderCaseStudiesView();
@@ -3743,6 +3818,7 @@ async function updateAuthUI(user){
   currentUser = user || null;
   updateComposerIdentity();
   updateComposerState();
+  if(currentPage === "progress") renderProgressView();
   const name = document.getElementById("authName");
   const message = document.getElementById("authMessage");
   const loginButton = document.getElementById("googleSignInBtn");
@@ -9437,6 +9513,461 @@ document.addEventListener("keydown", event=>{
   if(event.key === "Escape"){ event.preventDefault(); closePollVotes(); }
   else if(event.key === "Tab"){ trapFocus(event, overlay); }
 });
+
+/* ================= PROGRESS TRACKER ================= */
+let progressState = null;
+let progressLoadVersion = 0;
+const PROGRESS_GOAL_KEY = "classhub_progress_weekly_goal";
+
+function progressDateKey(date=new Date()){
+  const d = date instanceof Date ? date : new Date(date);
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function progressPercent(part,total){
+  return total ? Math.round((part/total)*100) : 0;
+}
+function progressWeeklyGoal(){
+  const value = Number(localStorage.getItem(PROGRESS_GOAL_KEY));
+  return [3,4,5,6,7].includes(value) ? value : 5;
+}
+function progressGate(){
+  const panel = makeElement("div","panel gate");
+  panel.innerHTML = `<svg class="ic ic-lg" style="color:var(--accent);margin-bottom:10px"><use href="#i-target"/></svg>`;
+  panel.appendChild(makeElement("h2","panel-title","Sign in to track your progress"));
+  panel.appendChild(makeElement("p","muted","Your syllabus ticks, study streak and MCQ accuracy stay private to your account."));
+  panel.appendChild(makeButton("Continue with Google",()=>signInWithGoogle(),"btn full"));
+  return panel;
+}
+function renderProgressView(){
+  const root = document.getElementById("progressView");
+  if(!root) return;
+  if(!currentUser){
+    progressState = null;
+    root.replaceChildren(progressGate());
+    setStatus("progressStatus","");
+    return;
+  }
+  if(progressState && progressState.userId === currentUser.id){
+    renderProgressBody();
+    loadProgressData({silent:true});
+  }else{
+    root.replaceChildren(makeElement("div","panel empty","Loading your progress…"));
+    loadProgressData();
+  }
+}
+async function loadProgressData({silent=false}={}){
+  if(!currentUser) return;
+  const userId = currentUser.id;
+  const version = ++progressLoadVersion;
+  if(!silent){
+    const root = document.getElementById("progressView");
+    if(root && !(progressState && progressState.userId === userId)){
+      root.replaceChildren(makeElement("div","panel empty","Loading your progress…"));
+    }
+    setStatus("progressStatus","");
+  }
+  try{
+    const [topics,statuses,logs,attempts,responses] = await Promise.all([
+      db.from("syllabus_topics").select("id,subject,topic,position").order("position",{ascending:true}).order("created_at",{ascending:true}),
+      db.from("progress_topic_status").select("topic_id,status").eq("user_id",userId),
+      db.from("study_logs").select("log_date,minutes").eq("user_id",userId).order("log_date",{ascending:false}).limit(120),
+      db.from("mcq_attempts").select("id,score,total,completed_at").eq("user_id",userId).not("completed_at","is",null).order("completed_at",{ascending:false}).limit(50),
+      db.from("mcq_responses").select("is_correct,answered_at,mcq_questions(subject_topic)").order("answered_at",{ascending:false}).limit(500)
+    ]);
+    [topics,statuses,logs,attempts,responses].forEach(result=>{ if(result.error) throw result.error; });
+    if(version !== progressLoadVersion || !currentUser || currentUser.id !== userId) return;
+    progressState = {
+      userId,
+      topics:topics.data || [],
+      statuses:new Map((statuses.data || []).map(row=>[row.topic_id,row.status])),
+      logs:logs.data || [],
+      attempts:attempts.data || [],
+      responses:responses.data || [],
+      loadedAt:Date.now()
+    };
+    renderProgressBody();
+  }catch(error){
+    if(version !== progressLoadVersion) return;
+    console.error("Progress tracker:",error);
+    const message = friendlyError(error,"Could not load your progress. Please try again.");
+    const root = document.getElementById("progressView");
+    if(root){
+      const panel = makeElement("div","panel");
+      panel.appendChild(makeElement("p","muted",message));
+      panel.appendChild(makeButton("Try again",()=>loadProgressData(),"btn secondary"));
+      root.replaceChildren(panel);
+    }
+    setStatus("progressStatus",message,"error");
+  }
+}
+function progressMetrics(){
+  const topics = progressState.topics;
+  let done = 0, revised = 0;
+  topics.forEach(topic=>{
+    const status = progressState.statuses.get(topic.id);
+    if(status === "done") done++;
+    else if(status === "revised") revised++;
+  });
+  const completed = done + revised;
+  const overall = progressPercent(completed,topics.length);
+  const logsByDate = new Map(progressState.logs.map(log=>[log.log_date,log]));
+  const days = [];
+  for(let i=6;i>=0;i--){
+    const d = new Date();
+    d.setHours(12,0,0,0);
+    d.setDate(d.getDate()-i);
+    const key = progressDateKey(d);
+    days.push({key,date:d,logged:logsByDate.has(key)});
+  }
+  const weekCount = days.filter(day=>day.logged).length;
+  let streak = 0;
+  const cursor = new Date();
+  cursor.setHours(12,0,0,0);
+  if(!logsByDate.has(progressDateKey(cursor))) cursor.setDate(cursor.getDate()-1);
+  while(logsByDate.has(progressDateKey(cursor))){
+    streak++;
+    cursor.setDate(cursor.getDate()-1);
+  }
+  const weekMinutes = days.reduce((sum,day)=>{
+    const log = logsByDate.get(day.key);
+    return sum + (log && Number(log.minutes) ? Number(log.minutes) : 0);
+  },0);
+  const attempts = progressState.attempts || [];
+  const totalQuestions = attempts.reduce((sum,a)=>sum+(Number(a.total)||0),0);
+  const totalScore = attempts.reduce((sum,a)=>sum+(Number(a.score)||0),0);
+  let accuracy = totalQuestions ? Math.round((totalScore/totalQuestions)*100) : null;
+  const topicStats = new Map();
+  (progressState.responses || []).forEach(response=>{
+    const question = response.mcq_questions;
+    const name = (Array.isArray(question) ? question[0]?.subject_topic : question?.subject_topic) || "Uncategorised";
+    const row = topicStats.get(name) || {correct:0,total:0};
+    row.total++;
+    if(response.is_correct) row.correct++;
+    topicStats.set(name,row);
+  });
+  if(accuracy === null){
+    const all = [...topicStats.values()].reduce((sum,row)=>({correct:sum.correct+row.correct,total:sum.total+row.total}),{correct:0,total:0});
+    if(all.total) accuracy = Math.round((all.correct/all.total)*100);
+  }
+  return {
+    topics, done, revised, completed, overall,
+    days, weekCount, streak, weekMinutes,
+    attempts, totalQuestions, accuracy, topicStats,
+    todayLog: logsByDate.get(progressDateKey()) || null
+  };
+}
+function progressStat(label,value,sub){
+  const card = makeElement("div","progress-stat");
+  card.appendChild(makeElement("span","progress-stat-label",label));
+  card.appendChild(makeElement("strong","progress-stat-value",value));
+  card.appendChild(makeElement("small","progress-stat-sub",sub));
+  return card;
+}
+function progressMcqStat(label,value){
+  const card = makeElement("div","progress-mcq-stat");
+  card.appendChild(makeElement("strong","",value));
+  card.appendChild(makeElement("span","",label));
+  return card;
+}
+function renderProgressBody(){
+  const root = document.getElementById("progressView");
+  if(!root || !progressState) return;
+  const metrics = progressMetrics();
+  root.replaceChildren();
+
+  const summary = makeElement("div","progress-summary");
+  summary.append(
+    progressStat("Syllabus", metrics.overall+"%", `${metrics.completed} of ${metrics.topics.length} topics`),
+    progressStat("Study streak", metrics.streak+(metrics.streak===1?" day":" days"), metrics.streak ? "Consecutive study days" : "Log today to start"),
+    progressStat("MCQ accuracy", metrics.accuracy===null ? "—" : metrics.accuracy+"%", metrics.attempts.length ? `${metrics.attempts.length} completed attempt${metrics.attempts.length===1?"":"s"}` : "No attempts yet")
+  );
+  root.appendChild(summary);
+  root.appendChild(renderProgressStudy(metrics));
+  root.appendChild(renderProgressSyllabus(metrics));
+  root.appendChild(renderProgressMcq(metrics));
+}
+function renderProgressStudy(metrics){
+  const panel = makeElement("div","panel");
+  panel.appendChild(makeElement("h2","panel-title","Study streak"));
+  panel.appendChild(makeElement("p","muted", metrics.todayLog ? "Today is logged. Keep the streak alive." : (metrics.streak ? "Log today to keep your streak going." : "Log a study day to start your streak.")));
+  const week = makeElement("div","progress-week");
+  const todayKey = progressDateKey();
+  metrics.days.forEach(day=>{
+    const cell = makeElement("div","progress-day"+(day.logged?" on":"")+(day.key===todayKey?" today":""));
+    cell.title = day.date.toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"}) + (day.logged ? " — studied" : " — not logged");
+    cell.appendChild(makeElement("span","progress-day-label",day.date.toLocaleDateString([], {weekday:"narrow"})));
+    cell.appendChild(makeElement("span","progress-day-dot"));
+    week.appendChild(cell);
+  });
+  panel.appendChild(week);
+
+  const goal = progressWeeklyGoal();
+  const goalRow = makeElement("div","progress-goal-row");
+  const goalText = makeElement("span","",`${metrics.weekCount} of ${goal} days this week${metrics.weekMinutes?` · ${metrics.weekMinutes} min`:""}`);
+  const goalSelect = document.createElement("select");
+  goalSelect.className = "field";
+  goalSelect.setAttribute("aria-label","Weekly study goal");
+  [3,4,5,6,7].forEach(n=>{
+    const option = document.createElement("option");
+    option.value = String(n);
+    option.textContent = n+" days";
+    if(n === goal) option.selected = true;
+    goalSelect.appendChild(option);
+  });
+  goalSelect.addEventListener("change",()=>{
+    localStorage.setItem(PROGRESS_GOAL_KEY, goalSelect.value);
+    renderProgressBody();
+  });
+  goalRow.append(goalText,goalSelect);
+  panel.appendChild(goalRow);
+
+  const row = makeElement("div","progress-log-row");
+  const minutes = document.createElement("input");
+  minutes.type = "number"; minutes.className = "field";
+  minutes.min = "1"; minutes.max = "1440";
+  minutes.placeholder = "Minutes (optional)";
+  minutes.setAttribute("aria-label","Minutes studied today");
+  if(metrics.todayLog && metrics.todayLog.minutes != null) minutes.value = String(metrics.todayLog.minutes);
+  const save = makeButton(metrics.todayLog ? "Update today" : "Mark today studied",()=>saveStudyLog(minutes,save),"btn");
+  row.append(minutes,save);
+  if(metrics.todayLog) row.appendChild(makeButton("Remove",()=>removeStudyLog(),"btn ghost"));
+  panel.appendChild(row);
+  return panel;
+}
+function renderProgressSyllabus(metrics){
+  const panel = makeElement("div","panel");
+  panel.appendChild(makeElement("h2","panel-title","Syllabus progress"));
+  panel.appendChild(makeElement("p","muted","Tap a topic to move it through Not started → Done → Revised."));
+  const isCR = !!currentUser && currentUser.id === CR_USER_ID;
+  if(isCR){
+    const form = makeElement("div","progress-add-topic");
+    const subject = document.createElement("select");
+    subject.className = "field";
+    subject.setAttribute("aria-label","Subject for the new topic");
+    noteSubjects.forEach(item=>{
+      const option = document.createElement("option");
+      option.value = item.name;
+      option.textContent = item.name;
+      subject.appendChild(option);
+    });
+    const input = document.createElement("input");
+    input.className = "field"; input.maxLength = 160;
+    input.placeholder = "New topic or chapter";
+    input.setAttribute("aria-label","New syllabus topic");
+    const add = makeButton("Add topic",()=>addSyllabusTopic(subject,input,add),"btn secondary");
+    form.append(subject,input,add);
+    panel.appendChild(form);
+  }
+  if(!progressState.topics.length){
+    panel.appendChild(makeEmptyState(isCR ? "No topics yet. Add the first one above." : "No syllabus topics yet. The CR can add them.","i-grad"));
+    return panel;
+  }
+  const groups = new Map();
+  progressState.topics.forEach(topic=>{
+    const key = topic.subject || "Other";
+    if(!groups.has(key)) groups.set(key,[]);
+    groups.get(key).push(topic);
+  });
+  const subjects = [...new Set([...noteSubjects.map(item=>item.name),...groups.keys()])];
+  subjects.forEach(subjectName=>{
+    const topics = groups.get(subjectName);
+    if(!topics || !topics.length) return;
+    const completed = topics.filter(topic=>progressState.statuses.has(topic.id)).length;
+    const revised = topics.filter(topic=>progressState.statuses.get(topic.id) === "revised").length;
+    const block = makeElement("div","progress-subject");
+    const head = makeElement("div","progress-subject-head");
+    head.appendChild(makeElement("strong","",subjectName));
+    head.appendChild(makeElement("small","",`${completed}/${topics.length}${revised?` · ${revised} revised`:""}`));
+    block.appendChild(head);
+    const bar = makeElement("div","progress-bar");
+    const fill = makeElement("div","progress-bar-fill");
+    fill.style.width = progressPercent(completed,topics.length)+"%";
+    bar.appendChild(fill);
+    block.appendChild(bar);
+    const list = makeElement("div","progress-topics");
+    topics.slice().sort((a,b)=>(Number(a.position)||0)-(Number(b.position)||0) || String(a.topic).localeCompare(String(b.topic))).forEach(topic=>{
+      const status = progressState.statuses.get(topic.id) || "";
+      const row = makeElement("div","progress-topic");
+      row.appendChild(makeElement("span","progress-topic-name",topic.topic));
+      const statusButton = makeElement("button","progress-topic-status "+(status||"todo"));
+      statusButton.type = "button";
+      statusButton.textContent = status === "revised" ? "Revised" : status === "done" ? "Done" : "Not started";
+      statusButton.title = "Tap to cycle: Not started → Done → Revised";
+      statusButton.addEventListener("click",()=>cycleTopicStatus(topic,statusButton));
+      row.appendChild(statusButton);
+      if(isCR){
+        const remove = makeElement("button","progress-topic-delete","×");
+        remove.type = "button";
+        remove.title = "Remove topic (CR only)";
+        remove.setAttribute("aria-label","Remove topic");
+        remove.addEventListener("click",()=>deleteSyllabusTopic(topic));
+        row.appendChild(remove);
+      }
+      list.appendChild(row);
+    });
+    block.appendChild(list);
+    panel.appendChild(block);
+  });
+  return panel;
+}
+function renderProgressMcq(metrics){
+  const panel = makeElement("div","panel");
+  panel.appendChild(makeElement("h2","panel-title","MCQ performance"));
+  if(!metrics.attempts.length){
+    panel.appendChild(makeElement("p","muted","No completed MCQ attempts yet. Practice a topic to see your accuracy and weak areas here."));
+    panel.appendChild(makeButton("Open MCQ Practice",()=>openSection("mcq-practice"),"btn secondary"));
+    return panel;
+  }
+  const stats = makeElement("div","progress-mcq-stats");
+  stats.append(
+    progressMcqStat("Accuracy",metrics.accuracy===null?"—":metrics.accuracy+"%"),
+    progressMcqStat("Attempts",String(metrics.attempts.length)),
+    progressMcqStat("Questions",String(metrics.totalQuestions))
+  );
+  panel.appendChild(stats);
+  const last = metrics.attempts[0];
+  if(last && last.completed_at){
+    panel.appendChild(makeElement("p","muted",`Last attempt: ${last.score}/${last.total} on ${formatDate(last.completed_at)}.`));
+  }
+  const weak = [...metrics.topicStats.entries()]
+    .map(([topic,row])=>({topic,...row,accuracy:progressPercent(row.correct,row.total)}))
+    .filter(row=>row.total >= 2)
+    .sort((a,b)=>a.accuracy-b.accuracy)
+    .slice(0,4);
+  if(weak.length){
+    panel.appendChild(makeElement("h3","panel-title","Weak topics"));
+    const list = makeElement("div","progress-weak-list");
+    weak.forEach(item=>{
+      const row = makeElement("div","progress-weak-row");
+      row.appendChild(makeElement("span","",item.topic));
+      row.appendChild(makeElement("small","",`${item.accuracy}% · ${item.total} questions`));
+      list.appendChild(row);
+    });
+    panel.appendChild(list);
+  }else{
+    panel.appendChild(makeElement("p","muted","Answer at least two questions per topic to see weak areas."));
+  }
+  panel.appendChild(makeButton("Practice more MCQs",()=>openSection("mcq-practice"),"btn secondary"));
+  return panel;
+}
+async function saveStudyLog(input,button){
+  if(!currentUser) return;
+  const raw = String(input.value || "").trim();
+  let minutes = null;
+  if(raw){
+    minutes = Number(raw);
+    if(!Number.isInteger(minutes) || minutes < 1 || minutes > 1440){
+      showToast("Enter minutes between 1 and 1440");
+      input.focus();
+      return;
+    }
+  }
+  button.disabled = true;
+  const logDate = progressDateKey();
+  try{
+    const {error} = await db.from("study_logs").upsert({
+      user_id:currentUser.id, log_date:logDate, minutes
+    },{onConflict:"user_id,log_date"});
+    if(error) throw error;
+    const index = progressState.logs.findIndex(log=>log.log_date === logDate);
+    if(index >= 0) progressState.logs[index] = {log_date:logDate,minutes};
+    else progressState.logs.push({log_date:logDate,minutes});
+    renderProgressBody();
+    showToast("Study day logged");
+  }catch(error){
+    console.error("Study log:",error);
+    showToast(friendlyError(error,"Could not save your study day."));
+    button.disabled = false;
+  }
+}
+async function removeStudyLog(){
+  if(!currentUser) return;
+  if(!confirm("Remove today's study log?")) return;
+  const logDate = progressDateKey();
+  try{
+    const {error} = await db.from("study_logs").delete().eq("user_id",currentUser.id).eq("log_date",logDate);
+    if(error) throw error;
+    progressState.logs = progressState.logs.filter(log=>log.log_date !== logDate);
+    renderProgressBody();
+    showToast("Study log removed");
+  }catch(error){
+    console.error("Study log:",error);
+    showToast(friendlyError(error,"Could not remove your study day."));
+  }
+}
+async function cycleTopicStatus(topic,button){
+  if(!currentUser) return;
+  const current = progressState.statuses.get(topic.id) || "";
+  const next = current === "" ? "done" : current === "done" ? "revised" : "";
+  button.disabled = true;
+  try{
+    if(next === ""){
+      const {error} = await db.from("progress_topic_status").delete().eq("user_id",currentUser.id).eq("topic_id",topic.id);
+      if(error) throw error;
+      progressState.statuses.delete(topic.id);
+      showToast("Marked not started");
+    }else if(current === ""){
+      const {error} = await db.from("progress_topic_status").insert({user_id:currentUser.id,topic_id:topic.id,status:next});
+      if(error) throw error;
+      progressState.statuses.set(topic.id,next);
+      showToast("Marked done");
+    }else{
+      const {error} = await db.from("progress_topic_status").update({status:next,updated_at:new Date().toISOString()}).eq("user_id",currentUser.id).eq("topic_id",topic.id);
+      if(error) throw error;
+      progressState.statuses.set(topic.id,next);
+      showToast("Marked revised");
+    }
+    renderProgressBody();
+  }catch(error){
+    console.error("Topic progress:",error);
+    showToast(friendlyError(error,"Could not save this topic."));
+    button.disabled = false;
+  }
+}
+async function addSyllabusTopic(select,input,button){
+  if(!currentUser || currentUser.id !== CR_USER_ID){
+    showToast("Only the CR can add syllabus topics");
+    return;
+  }
+  const subject = select.value;
+  const topic = input.value.trim();
+  if(!topic){ showToast("Enter a topic name"); input.focus(); return; }
+  button.disabled = true;
+  try{
+    const position = Math.max(0,...progressState.topics.filter(item=>item.subject === subject).map(item=>Number(item.position)||0))+1;
+    const {data,error} = await db.from("syllabus_topics").insert({subject,topic,position,created_by:currentUser.id}).select("id,subject,topic,position").single();
+    if(error) throw error;
+    progressState.topics.push(data);
+    input.value = "";
+    renderProgressBody();
+    showToast("Topic added");
+  }catch(error){
+    console.error("Add syllabus topic:",error);
+    showToast(friendlyError(error,"Could not add this topic."));
+    button.disabled = false;
+  }
+}
+async function deleteSyllabusTopic(topic){
+  if(!currentUser || currentUser.id !== CR_USER_ID){
+    showToast("Only the CR can remove syllabus topics");
+    return;
+  }
+  if(!confirm(`Remove "${topic.topic}" from the syllabus checklist? This also removes everyone's tick for it.`)) return;
+  try{
+    const {error} = await db.from("syllabus_topics").delete().eq("id",topic.id);
+    if(error) throw error;
+    progressState.topics = progressState.topics.filter(item=>item.id !== topic.id);
+    progressState.statuses.delete(topic.id);
+    renderProgressBody();
+    showToast("Topic removed");
+  }catch(error){
+    console.error("Delete syllabus topic:",error);
+    showToast(friendlyError(error,"Could not remove this topic."));
+  }
+}
 
 /* ================= MCQ PRACTICE ================= */
 const MCQ_ENDPOINT = `${SUPABASE_URL}/functions/v1/mcq`;
