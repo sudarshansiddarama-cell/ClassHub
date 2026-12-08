@@ -46,6 +46,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261208000000_add_progress_tracker.sql",
   "supabase/migrations/20261208010000_add_syllabus_chapters.sql",
   "supabase/migrations/20261208020000_add_rachana_chapters.sql",
+  "supabase/migrations/20261208030000_add_padarth_chapters.sql",
 ];
 
 function log(step, message) {
