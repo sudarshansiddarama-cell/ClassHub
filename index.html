@@ -9857,7 +9857,18 @@ function renderProgressSyllabus(metrics){
       }
       block.appendChild(renderProgressChapter(subjectName,chapter,isCR));
     });
-    if(loose.length) block.appendChild(renderProgressTopicList(loose,isCR));
+    if(loose.length){
+      const looseSections = new Map();
+      loose.forEach(topic=>{
+        const section = String(topic.chapter_section || "").trim();
+        if(!looseSections.has(section)) looseSections.set(section,[]);
+        looseSections.get(section).push(topic);
+      });
+      looseSections.forEach((items,section)=>{
+        if(section) block.appendChild(makeElement("div","progress-section-label",section));
+        block.appendChild(renderProgressTopicList(items,isCR));
+      });
+    }
     panel.appendChild(block);
   });
   return panel;
