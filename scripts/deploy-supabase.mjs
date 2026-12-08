@@ -49,6 +49,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261208030000_add_padarth_chapters.sql",
   "supabase/migrations/20261208040000_add_samhita_chapters.sql",
   "supabase/migrations/20261208050000_add_sanskrit_chapters.sql",
+  "supabase/migrations/20261209000000_add_topic_pdf_links.sql",
 ];
 
 function log(step, message) {
@@ -179,6 +180,7 @@ async function stepFunction() {
   log("4/5", "Deploying Edge Functions");
   await deployFunction("send-push");
   await deployFunction("format-pdf");
+  await deployFunction("map-pdf-topics");
 }
 
 async function stepWebhook() {

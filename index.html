@@ -983,6 +983,10 @@ body.poll-modal-open{overflow:hidden}
 .progress-topics{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .progress-topic{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-soft)}
 .progress-topic-name{flex:1;min-width:0;font-size:12px;line-height:1.4}
+.progress-topic-name-wrap{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.progress-topic-name-wrap:hover{background:var(--bg-soft);}
+.progress-topic-book{flex:0 0 auto;font-size:11px;color:var(--muted2);opacity:0.7}
+.progress-topic-name-wrap:hover .progress-topic-book{opacity:1;color:var(--accent)}
 .progress-topic-status{flex:0 0 auto;font-family:var(--font-mono);font-size:9.5px;padding:5px 8px;border-radius:4px;border:1px solid var(--border);color:var(--muted);background:var(--surface)}
 .progress-topic-status.done{color:var(--green);border-color:var(--green);background:var(--green-soft)}
 .progress-topic-status.revised{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
@@ -4233,6 +4237,28 @@ function pdfItem(file,{readMode = true} = {}){
     ed.title = "Edit extracted text / re-format this PDF (CR only)";
     ed.addEventListener("click",()=>openPaperEditor(file));
     actions.appendChild(ed);
+    if(selectedNoteSubject){
+      const mapBtn = makeElement("button","link-btn","Map topics");
+      mapBtn.type = "button"; mapBtn.style.cursor = "pointer";
+      mapBtn.title = "Use AI to map this PDF's pages to NCISM topics (CR only)";
+      mapBtn.addEventListener("click",async()=>{
+        mapBtn.disabled = true;
+        mapBtn.textContent = "Mapping…";
+        try{
+          const result = await mapPdfTopics(file.id, selectedNoteSubject);
+          /* Refresh progress tracker so links show */
+          if(document.getElementById("progressView")) await loadProgressData();
+          showToast(`Mapped ${result.topicsMapped || 0} topics to pages`);
+        }catch(error){
+          console.error("Map topics:", error);
+          showToast(friendlyError(error,"Topic mapping failed"));
+        }finally{
+          mapBtn.disabled = false;
+          mapBtn.textContent = "Map topics";
+        }
+      });
+      actions.appendChild(mapBtn);
+    }
     const del = makeElement("button","link-btn danger","Delete");
     del.type = "button";
     del.title = "Delete this PDF (CR only)";
@@ -5180,6 +5206,7 @@ const viewer = {
 /* AI-formatted page text. Each page is cleaned once by the format-pdf Edge
    Function and cached in pdfs.formatted_pages, so the reader never waits. */
 const PDF_FORMAT_ENDPOINT = `${SUPABASE_URL}/functions/v1/format-pdf`;
+const PDF_MAP_ENDPOINT = `${SUPABASE_URL}/functions/v1/map-pdf-topics`;
 const PDF_FORMAT_CONCURRENCY = 2;
 const pdfFormatInFlight = new Map();
 const pdfFormatJobs = new Map();
@@ -5267,6 +5294,21 @@ async function formatPdfBook(pdfId, options){
   job.finally(()=>{ if(pdfFormatJobs.get(pdfId) === job) pdfFormatJobs.delete(pdfId); });
   return job;
 }
+
+/* ---- AI topic mapper: links syllabus topics to pages of a notes PDF ---- */
+async function mapPdfTopics(pdfId, subject){
+  const token = (await db.auth.getSession()).data.session?.access_token;
+  if(!token) throw new Error("Please sign in again.");
+  const response = await fetch(PDF_MAP_ENDPOINT,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+    body:JSON.stringify({pdfId,subject})
+  });
+  const data = await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error || ("Topic mapping failed ("+response.status+")"));
+  return data;
+}
+
 function readerParseFormattedPage(text){
   const blocks = [];
   const lines = String(text||"").replace(/\r\n/g,"\n").split("\n");
@@ -9527,6 +9569,7 @@ document.addEventListener("keydown", event=>{
 /* ================= PROGRESS TRACKER ================= */
 let progressState = null;
 let progressLoadVersion = 0;
+const progressPdfUrls = new Map(); /* pdfId -> {fileUrl, fileName} */
 const PROGRESS_GOAL_KEY = "classhub_progress_weekly_goal";
 
 function progressDateKey(date=new Date()){
@@ -9581,7 +9624,7 @@ async function loadProgressData({silent=false}={}){
   }
   try{
     const [topics,statuses,logs,attempts,responses] = await Promise.all([
-      db.from("syllabus_topics").select("id,subject,chapter,chapter_section,chapter_position,topic,position").order("chapter_position",{ascending:true}).order("position",{ascending:true}).order("created_at",{ascending:true}),
+      db.from("syllabus_topics").select("id,subject,chapter,chapter_section,chapter_position,topic,position,linked_pdf_id,linked_page").order("chapter_position",{ascending:true}).order("position",{ascending:true}).order("created_at",{ascending:true}),
       db.from("progress_topic_status").select("topic_id,status").eq("user_id",userId),
       db.from("study_logs").select("log_date,minutes").eq("user_id",userId).order("log_date",{ascending:false}).limit(120),
       db.from("mcq_attempts").select("id,score,total,completed_at").eq("user_id",userId).not("completed_at","is",null).order("completed_at",{ascending:false}).limit(50),
@@ -9598,6 +9641,16 @@ async function loadProgressData({silent=false}={}){
       responses:responses.data || [],
       loadedAt:Date.now()
     };
+    /* ---- Build pdfId -> {fileUrl, fileName} map for linked topics ---- */
+    const linkedIds = [...new Set((topics.data||[]).map(t=>t.linked_pdf_id).filter(Boolean))];
+    if(linkedIds.length){
+      try{
+        const {data:pdfs,error:pdfErr} = await db.from("pdfs").select("id,file_url,file_name").in("id",linkedIds);
+        if(!pdfErr && pdfs){
+          pdfs.forEach(p=>progressPdfUrls.set(p.id,{fileUrl:p.file_url,fileName:p.file_name}));
+        }
+      }catch(e){ console.warn("Linked PDF load failed:", e.message); }
+    }
     renderProgressBody();
   }catch(error){
     if(version !== progressLoadVersion) return;
@@ -9753,7 +9806,30 @@ function renderProgressTopicList(topics,isCR){
   topics.slice().sort((a,b)=>(Number(a.position)||0)-(Number(b.position)||0) || String(a.topic).localeCompare(String(b.topic))).forEach(topic=>{
     const status = progressState.statuses.get(topic.id) || "";
     const row = makeElement("div","progress-topic");
-    row.appendChild(makeElement("span","progress-topic-name",topic.topic));
+    /* ---- Topic name: tap to open linked PDF content (or just read) ---- */
+    const nameWrap = makeElement("div","progress-topic-name-wrap");
+    const name = makeElement("span","progress-topic-name",topic.topic);
+    if(topic.linked_pdf_id){
+      const book = makeElement("span","progress-topic-book","📖");
+      book.title = "Open this topic in the notes PDF";
+      nameWrap.appendChild(book);
+    }
+    nameWrap.appendChild(name);
+    nameWrap.style.cursor = topic.linked_pdf_id ? "pointer" : "default";
+    nameWrap.title = topic.linked_pdf_id ? "Open PDF at this topic's page" : "No PDF linked yet";
+    nameWrap.addEventListener("click",(e)=>{
+      e.stopPropagation();
+      if(!topic.linked_pdf_id) return;
+      const pdf = progressPdfUrls.get(topic.linked_pdf_id);
+      if(!pdf){ showToast("PDF link not yet loaded"); return; }
+      openPdfViewer({
+        url: pdf.fileUrl,
+        page: topic.linked_page || 1,
+        title: `${topic.topic} · ${pdf.fileName}`,
+        pdfId: topic.linked_pdf_id,
+      });
+    });
+    row.appendChild(nameWrap);
     const statusButton = makeElement("button","progress-topic-status "+(status||"todo"));
     statusButton.type = "button";
     statusButton.textContent = status === "revised" ? "Completed" : status === "done" ? "Read" : "Unread";
