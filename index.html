@@ -968,6 +968,16 @@ body.poll-modal-open{overflow:hidden}
 .progress-subject-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
 .progress-subject-head strong{font-size:13px;font-weight:500}
 .progress-subject-head small{font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
+.progress-section-label{margin:14px 0 2px;font-family:var(--font-mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)}
+.progress-chapter{border-top:1px solid var(--border)}
+.progress-chapter:first-of-type{border-top:0}
+.progress-chapter-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;cursor:pointer;list-style:none}
+.progress-chapter-head::-webkit-details-marker{display:none}
+.progress-chapter-head::before{content:"+";width:12px;flex:0 0 12px;font-family:var(--font-mono);font-size:11px;color:var(--muted2)}
+.progress-chapter[open] .progress-chapter-head::before{content:"−"}
+.progress-chapter-name{flex:1;min-width:0;font-size:12.5px;font-weight:500;line-height:1.4}
+.progress-chapter-count{flex:0 0 auto;font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
+.progress-chapter .progress-topics{margin:0 0 10px 12px}
 .progress-bar{height:5px;background:var(--border);border-radius:2px;overflow:hidden}
 .progress-bar-fill{height:100%;background:var(--green);width:0;transition:width .2s ease}
 .progress-topics{display:flex;flex-direction:column;gap:6px;margin-top:8px}
@@ -9571,7 +9581,7 @@ async function loadProgressData({silent=false}={}){
   }
   try{
     const [topics,statuses,logs,attempts,responses] = await Promise.all([
-      db.from("syllabus_topics").select("id,subject,topic,position").order("position",{ascending:true}).order("created_at",{ascending:true}),
+      db.from("syllabus_topics").select("id,subject,chapter,chapter_section,chapter_position,topic,position").order("chapter_position",{ascending:true}).order("position",{ascending:true}).order("created_at",{ascending:true}),
       db.from("progress_topic_status").select("topic_id,status").eq("user_id",userId),
       db.from("study_logs").select("log_date,minutes").eq("user_id",userId).order("log_date",{ascending:false}).limit(120),
       db.from("mcq_attempts").select("id,score,total,completed_at").eq("user_id",userId).not("completed_at","is",null).order("completed_at",{ascending:false}).limit(50),
@@ -9737,10 +9747,51 @@ function renderProgressStudy(metrics){
   panel.appendChild(row);
   return panel;
 }
+let progressOpenChapters = new Set();
+function renderProgressTopicList(topics,isCR){
+  const list = makeElement("div","progress-topics");
+  topics.slice().sort((a,b)=>(Number(a.position)||0)-(Number(b.position)||0) || String(a.topic).localeCompare(String(b.topic))).forEach(topic=>{
+    const status = progressState.statuses.get(topic.id) || "";
+    const row = makeElement("div","progress-topic");
+    row.appendChild(makeElement("span","progress-topic-name",topic.topic));
+    const statusButton = makeElement("button","progress-topic-status "+(status||"todo"));
+    statusButton.type = "button";
+    statusButton.textContent = status === "revised" ? "Completed" : status === "done" ? "Read" : "Unread";
+    statusButton.title = "Tap to cycle: Unread → Read → Completed";
+    statusButton.addEventListener("click",()=>cycleTopicStatus(topic,statusButton));
+    row.appendChild(statusButton);
+    if(isCR){
+      const remove = makeElement("button","progress-topic-delete","×");
+      remove.type = "button";
+      remove.title = "Remove topic (CR only)";
+      remove.setAttribute("aria-label","Remove topic");
+      remove.addEventListener("click",()=>deleteSyllabusTopic(topic));
+      row.appendChild(remove);
+    }
+    list.appendChild(row);
+  });
+  return list;
+}
+function renderProgressChapter(subjectName,chapter,isCR){
+  const key = subjectName+"\u0000"+chapter.name;
+  const details = makeElement("details","progress-chapter");
+  if(progressOpenChapters.has(key)) details.open = true;
+  details.addEventListener("toggle",()=>{
+    if(details.open) progressOpenChapters.add(key);
+    else progressOpenChapters.delete(key);
+  });
+  const head = makeElement("summary","progress-chapter-head");
+  head.appendChild(makeElement("span","progress-chapter-name",chapter.name));
+  const done = chapter.topics.filter(topic=>progressState.statuses.has(topic.id)).length;
+  head.appendChild(makeElement("small","progress-chapter-count",`${done}/${chapter.topics.length}`));
+  details.appendChild(head);
+  details.appendChild(renderProgressTopicList(chapter.topics,isCR));
+  return details;
+}
 function renderProgressSyllabus(metrics){
   const panel = makeElement("div","panel");
   panel.appendChild(makeElement("h2","panel-title","Syllabus progress"));
-  panel.appendChild(makeElement("p","muted","Tap a topic to move it through Not started → Done → Revised."));
+  panel.appendChild(makeElement("p","muted","Tap a topic to cycle Unread → Read → Completed. Chapters open to show their topics."));
   const isCR = !!currentUser && currentUser.id === CR_USER_ID;
   if(isCR){
     const form = makeElement("div","progress-add-topic");
@@ -9780,35 +9831,33 @@ function renderProgressSyllabus(metrics){
     const block = makeElement("div","progress-subject");
     const head = makeElement("div","progress-subject-head");
     head.appendChild(makeElement("strong","",subjectName));
-    head.appendChild(makeElement("small","",`${completed}/${topics.length}${revised?` · ${revised} revised`:""}`));
+    head.appendChild(makeElement("small","",`${completed}/${topics.length}${revised?` · ${revised} completed`:""}`));
     block.appendChild(head);
     const bar = makeElement("div","progress-bar");
     const fill = makeElement("div","progress-bar-fill");
     fill.style.width = progressPercent(completed,topics.length)+"%";
     bar.appendChild(fill);
     block.appendChild(bar);
-    const list = makeElement("div","progress-topics");
-    topics.slice().sort((a,b)=>(Number(a.position)||0)-(Number(b.position)||0) || String(a.topic).localeCompare(String(b.topic))).forEach(topic=>{
-      const status = progressState.statuses.get(topic.id) || "";
-      const row = makeElement("div","progress-topic");
-      row.appendChild(makeElement("span","progress-topic-name",topic.topic));
-      const statusButton = makeElement("button","progress-topic-status "+(status||"todo"));
-      statusButton.type = "button";
-      statusButton.textContent = status === "revised" ? "Revised" : status === "done" ? "Done" : "Not started";
-      statusButton.title = "Tap to cycle: Not started → Done → Revised";
-      statusButton.addEventListener("click",()=>cycleTopicStatus(topic,statusButton));
-      row.appendChild(statusButton);
-      if(isCR){
-        const remove = makeElement("button","progress-topic-delete","×");
-        remove.type = "button";
-        remove.title = "Remove topic (CR only)";
-        remove.setAttribute("aria-label","Remove topic");
-        remove.addEventListener("click",()=>deleteSyllabusTopic(topic));
-        row.appendChild(remove);
+    const chapterMap = new Map();
+    const loose = [];
+    topics.forEach(topic=>{
+      const name = String(topic.chapter || "").trim();
+      if(!name){ loose.push(topic); return; }
+      if(!chapterMap.has(name)){
+        chapterMap.set(name,{name,section:topic.chapter_section || "",position:Number(topic.chapter_position)||0,topics:[]});
       }
-      list.appendChild(row);
+      chapterMap.get(name).topics.push(topic);
     });
-    block.appendChild(list);
+    const chapters = [...chapterMap.values()].sort((a,b)=>a.position-b.position || a.name.localeCompare(b.name));
+    let lastSection = "";
+    chapters.forEach(chapter=>{
+      if(chapter.section && chapter.section !== lastSection){
+        lastSection = chapter.section;
+        block.appendChild(makeElement("div","progress-section-label",chapter.section));
+      }
+      block.appendChild(renderProgressChapter(subjectName,chapter,isCR));
+    });
+    if(loose.length) block.appendChild(renderProgressTopicList(loose,isCR));
     panel.appendChild(block);
   });
   return panel;
@@ -9908,17 +9957,17 @@ async function cycleTopicStatus(topic,button){
       const {error} = await db.from("progress_topic_status").delete().eq("user_id",currentUser.id).eq("topic_id",topic.id);
       if(error) throw error;
       progressState.statuses.delete(topic.id);
-      showToast("Marked not started");
+      showToast("Marked unread");
     }else if(current === ""){
       const {error} = await db.from("progress_topic_status").insert({user_id:currentUser.id,topic_id:topic.id,status:next});
       if(error) throw error;
       progressState.statuses.set(topic.id,next);
-      showToast("Marked done");
+      showToast("Marked read");
     }else{
       const {error} = await db.from("progress_topic_status").update({status:next,updated_at:new Date().toISOString()}).eq("user_id",currentUser.id).eq("topic_id",topic.id);
       if(error) throw error;
       progressState.statuses.set(topic.id,next);
-      showToast("Marked revised");
+      showToast("Marked completed");
     }
     renderProgressBody();
   }catch(error){
