@@ -4235,6 +4235,11 @@ function pdfItem(file,{readMode = true} = {}){
     ren.title = "Rename this PDF (CR only)";
     ren.addEventListener("click",()=>renamePaper(file));
     actions.appendChild(ren);
+    const subj = makeElement("button","link-btn","Change subject");
+    subj.type = "button"; subj.style.cursor = "pointer";
+    subj.title = "Move this PDF to the correct subject (CR only)";
+    subj.addEventListener("click",()=>changePdfSubject(file));
+    actions.appendChild(subj);
     if(file.collection_type){
       const mv = makeElement("button","link-btn","Move");
       mv.type = "button"; mv.style.cursor = "pointer";
@@ -4255,10 +4260,19 @@ function pdfItem(file,{readMode = true} = {}){
         mapBtn.disabled = true;
         mapBtn.textContent = "Mapping…";
         try{
-          const result = await mapPdfTopics(file.id, selectedNoteSubject);
+          const result = await mapPdfTopics(file.id, selectedNoteSubject,{
+            onProgress:(progress)=>{
+              if(progress.totalPages){
+                const donePages = Math.min(progress.nextPage ? progress.nextPage-1 : progress.totalPages, progress.totalPages);
+                mapBtn.textContent = `Mapping ${donePages}/${progress.totalPages}…`;
+              }
+            }
+          });
           /* Refresh progress tracker so links show */
           if(document.getElementById("progressView")) await loadProgressData();
-          showToast(`Mapped ${result.topicsMapped || 0} topics to pages`);
+          showToast(result.mode==="quick"
+            ? `AI unavailable — matched ${result.topicsMapped || 0} topics by text`
+            : `Mapped ${result.topicsMapped || 0} topics to pages`);
         }catch(error){
           console.error("Map topics:", error);
           showToast(friendlyError(error,"Topic mapping failed"));
@@ -4366,6 +4380,80 @@ async function movePaper(file){
       if(document.getElementById("testFolderPDFList")) renderFolderPDFList();
     }catch(err){ showToast(friendlyError(err,"Could not move PDF.")); }
   }
+}
+async function changePdfSubject(file){
+  if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can move PDFs"); return; }
+  const overlay = document.createElement("div");
+  overlay.style.position="fixed"; overlay.style.inset=0; overlay.style.background="rgba(0,0,0,.5)";
+  overlay.style.zIndex="210"; overlay.style.display="flex"; overlay.style.alignItems="center"; overlay.style.justifyContent="center";
+  const panel = document.createElement("div");
+  panel.style.background="var(--surface)"; panel.style.border="1px solid var(--border)"; panel.style.borderRadius="var(--r-md)";
+  panel.style.padding="16px"; panel.style.minWidth="300px"; panel.style.maxWidth="92vw";
+  panel.style.display="flex"; panel.style.flexDirection="column"; panel.style.gap="12px";
+  const title=document.createElement("div"); title.style.fontWeight="600"; title.textContent="Change subject — "+(file.file_name||"");
+  panel.appendChild(title);
+  const subjectLabel=document.createElement("div"); subjectLabel.style.fontSize="11px"; subjectLabel.style.color="var(--muted2)"; subjectLabel.textContent="Subject";
+  panel.appendChild(subjectLabel);
+  const subjectSel=document.createElement("select"); subjectSel.className="field";
+  noteSubjects.forEach(s=>{
+    const opt=document.createElement("option"); opt.value=s.name; opt.textContent=s.name;
+    if(s.name===file.subject) opt.selected=true;
+    subjectSel.appendChild(opt);
+  });
+  panel.appendChild(subjectSel);
+  const subLabel=document.createElement("div"); subLabel.style.fontSize="11px"; subLabel.style.color="var(--muted2)"; subLabel.textContent="Subcategory (optional)";
+  panel.appendChild(subLabel);
+  const subSel=document.createElement("select"); subSel.className="field";
+  const fillSubs=()=>{
+    subSel.replaceChildren();
+    const empty=document.createElement("option"); empty.value=""; empty.textContent="None"; subSel.appendChild(empty);
+    const info=noteSubjects.find(s=>s.name===subjectSel.value);
+    (info?.subs||[]).forEach(sub=>{
+      const opt=document.createElement("option"); opt.value=sub; opt.textContent=sub;
+      if(sub===file.subcategory) opt.selected=true;
+      subSel.appendChild(opt);
+    });
+    subSel.disabled = !(info?.subs||[]).length;
+  };
+  fillSubs();
+  subjectSel.addEventListener("change",()=>{ subSel.value=""; fillSubs(); });
+  panel.appendChild(subSel);
+  const hint=document.createElement("div"); hint.style.fontSize="11px"; hint.style.color="var(--muted2)";
+  hint.textContent="If this PDF was mapped to topics, its old links are removed so you can re-map it under the correct subject.";
+  panel.appendChild(hint);
+  const btns=document.createElement("div"); btns.style.display="flex"; btns.style.gap="8px"; btns.style.justifyContent="flex-end";
+  const cancel=document.createElement("button"); cancel.type="button"; cancel.className="btn secondary"; cancel.textContent="Cancel"; cancel.onclick=()=>overlay.remove();
+  const save=document.createElement("button"); save.type="button"; save.className="btn"; save.textContent="Save";
+  save.onclick=async()=>{
+    const subject=subjectSel.value;
+    const subcategory=subSel.disabled ? null : (subSel.value||null);
+    if(subject===file.subject && subcategory===(file.subcategory||null)){ overlay.remove(); return; }
+    save.disabled=true; save.textContent="Saving…";
+    try{
+      const {data,error}=await db.from("pdfs").update({subject,subcategory}).eq("id",file.id).select("id");
+      if(error) throw error;
+      if(!data || !data.length) throw new Error("you do not have permission to move this PDF");
+      /* Old links would point at content from the wrong subject. */
+      try{
+        const {error:unlinkError}=await db.from("syllabus_topics")
+          .update({linked_pdf_id:null,linked_page:null})
+          .eq("linked_pdf_id",file.id).select("id");
+        if(unlinkError) console.warn("Unlink after subject change:",unlinkError.message);
+      }catch(e){ console.warn("Unlink after subject change:",e.message); }
+      showToast("Moved to "+subject);
+      overlay.remove();
+      if(document.getElementById("notePDFList")) renderNotePDFList(currentSearchFilter("notesView"));
+      if(document.getElementById("progressView")) await loadProgressData();
+    }catch(error){
+      save.disabled=false; save.textContent="Save";
+      showToast(friendlyError(error,"Could not change subject."));
+    }
+  };
+  btns.append(cancel,save);
+  panel.appendChild(btns);
+  overlay.appendChild(panel);
+  overlay.addEventListener("click",(e)=>{ if(e.target===overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
 }
 async function renameFolder(folder){
   if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can rename folders"); return; }
@@ -5306,17 +5394,169 @@ async function formatPdfBook(pdfId, options){
 }
 
 /* ---- AI topic mapper: links syllabus topics to pages of a notes PDF ---- */
-async function mapPdfTopics(pdfId, subject){
+/* The edge function processes a few pages per request (to stay under the
+   150s idle timeout) and reports `nextPage`; keep calling until `done`. */
+async function mapPdfTopics(pdfId, subject, options){
+  options = options || {};
   const token = (await db.auth.getSession()).data.session?.access_token;
   if(!token) throw new Error("Please sign in again.");
-  const response = await fetch(PDF_MAP_ENDPOINT,{
-    method:"POST",
-    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-    body:JSON.stringify({pdfId,subject})
+  const skipMapped = options.skipMapped === true;
+  let startPage = 1;
+  let topicsMapped = 0;
+  let totalPages = 0;
+  let batches = 0;
+  try{
+    for(;;){
+      const response = await fetch(PDF_MAP_ENDPOINT,{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+        body:JSON.stringify({pdfId,subject,skipMapped,startPage})
+      });
+      const data = await response.json().catch(()=>({}));
+      if(!response.ok){
+        const error = new Error(data.error || ("Topic mapping failed ("+response.status+")"));
+        error.status = response.status;
+        throw error;
+      }
+      topicsMapped += Number(data.topicsMapped) || 0;
+      totalPages = Number(data.totalPages) || totalPages;
+      batches++;
+      if(typeof options.onProgress === "function"){
+        try{ options.onProgress(Object.assign({},data,{topicsMapped,batches})); }catch(_e){}
+      }
+      if(data.done || !data.nextPage) break;
+      const next = Number(data.nextPage);
+      if(!Number.isFinite(next) || next <= startPage) break;
+      startPage = next;
+    }
+    return {ok:true,mode:"ai",pdfId,subject,totalPages,topicsMapped,batches};
+  }catch(error){
+    /* Edge Functions can be unavailable. Fall back to matching headings in
+       the extracted text so the CR still gets working links. */
+    if(options.allowQuick === false) throw error;
+    if(error.status && error.status < 500) throw error;
+    console.warn("AI mapping unavailable; using text matching:", error.message || error);
+    const quick = await quickMapPdfTopics(pdfId, subject, {skipMapped:true});
+    return Object.assign({}, quick, {
+      mode:"quick",
+      aiError: String(error.message || error),
+      aiTopicsMapped: topicsMapped,
+      totalPages: totalPages || quick.totalPages || 0
+    });
+  }
+}
+
+/* ---- Text-matching fallback: no AI, no Edge Function ---- */
+function quickMapNorm(value){
+  return String(value||"")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g,"")
+    /* PDF extraction often splits fi/fl ligatures: "classi fi cation". */
+    .replace(/\b([a-z]{2,})\s+(fi|fl)\s+([a-z]{2,})\b/g,"$1$2$3")
+    .replace(/[^a-z0-9\u0900-\u097f]+/g," ")
+    .replace(/\s+/g," ")
+    .trim();
+}
+function quickTopicVariants(topic){
+  const strippedRaw = String(topic||"").replace(/^\s*\d+(?:\.\d+)*\s*[).:-]?\s*/,"");
+  const fullRaw = strippedRaw.trim();
+  const leadRaw = fullRaw.split(/\.\s+/)[0].trim();
+  const variants = new Set();
+  [fullRaw,leadRaw].forEach(raw=>{
+    const value = quickMapNorm(raw);
+    if(value.length >= 3) variants.add(value);
   });
-  const data = await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(data.error || ("Topic mapping failed ("+response.status+")"));
-  return data;
+  return [...variants];
+}
+function parsePdfPageText(contentText){
+  const pages = [];
+  const re = /\[\[PAGE (\d+)\]\]/g;
+  let match, prev = null;
+  while((match = re.exec(contentText))){
+    if(prev) pages.push({page:prev.page, text:contentText.slice(prev.end, match.index)});
+    prev = {page:Number(match[1]), end:match.index+match[0].length};
+  }
+  if(prev) pages.push({page:prev.page, text:contentText.slice(prev.end)});
+  return pages;
+}
+async function quickMapPdfTopics(pdfId, subject, options){
+  options = options || {};
+  if(!currentUser || currentUser.id !== CR_USER_ID) throw new Error("Only the CR can map topics.");
+  const {data:pdf,error:pdfError} = await db.from("pdfs").select("id,content_text").eq("id",pdfId).maybeSingle();
+  if(pdfError) throw pdfError;
+  if(!pdf || !pdf.content_text) throw new Error("This PDF has no extracted text to match.");
+  let topicQuery = db.from("syllabus_topics")
+    .select("id,topic,linked_pdf_id")
+    .eq("subject",subject)
+    .order("position",{ascending:true});
+  if(options.skipMapped) topicQuery = topicQuery.is("linked_pdf_id",null);
+  const {data:topics,error:topicsError} = await topicQuery;
+  if(topicsError) throw topicsError;
+  if(!topics || !topics.length){
+    return {ok:true,mode:"quick",pdfId,subject,totalPages:0,topicsTotal:0,topicsMapped:0};
+  }
+
+  const rawPages = parsePdfPageText(String(pdf.content_text));
+  const totalPages = rawPages.reduce((max,p)=>Math.max(max,p.page),0);
+  const pages = rawPages.map(p=>{
+    const raw = String(p.text||"");
+    const norm = quickMapNorm(raw);
+    const lines = raw.split("\n").map(line=>quickMapNorm(line)).filter(line=>line.length>2);
+    const dotLeaders = (raw.match(/\.{3,}\s*\d+\s*$/gm)||[]).length;
+    const looksToc = dotLeaders >= 4 || /(^|\n)\s*(contents|table of contents|index)\s*(\n|$)/i.test(raw.slice(0,400));
+    return {page:p.page, norm:" "+norm+" ", words:new Set(norm.split(" ")), lines, looksToc, empty:norm.length<40};
+  }).filter(p=>!p.empty);
+
+  const links = [];
+  for(const topic of topics){
+    const variants = quickTopicVariants(topic.topic);
+    if(!variants.length) continue;
+    const words = [...new Set(variants[0].split(" ").filter(word=>word.length>=4))];
+    let bestPage = null, bestScore = 0;
+    for(const page of pages){
+      if(page.looksToc) continue;
+      let score = 0, heading = false;
+      for(const core of variants){
+        const isHeading = page.lines.some(line=>
+          line === core ||
+          line.startsWith(core+" ") ||
+          (line.length >= 6 && core.startsWith(line+" ") && line.length >= core.length*0.6)
+        );
+        const bodyHit = page.norm.includes(" "+core+" ");
+        if(isHeading){ heading = true; score = Math.max(score,5); }
+        else if(bodyHit) score = Math.max(score,1);
+      }
+      if(!score) continue;
+      if(!heading){
+        if(words.length < 2) continue;
+        const covered = words.filter(word=>page.words.has(word)).length;
+        if(covered < Math.min(2,words.length)) continue;
+      }
+      score += Math.min(page.norm.length/8000,1);
+      if(score > bestScore){ bestScore = score; bestPage = page.page; }
+    }
+    if(bestPage !== null) links.push({id:topic.id, page:bestPage});
+  }
+
+  let topicsMapped = 0;
+  const byPage = new Map();
+  links.forEach(link=>{
+    if(!byPage.has(link.page)) byPage.set(link.page,[]);
+    byPage.get(link.page).push(link.id);
+  });
+  for(const [page,ids] of byPage){
+    const {error} = await db.from("syllabus_topics")
+      .update({linked_pdf_id:pdfId,linked_page:page})
+      .in("id",ids)
+      .select("id");
+    if(!error) topicsMapped += ids.length;
+    else console.warn("Quick map page "+page+" failed:",error.message);
+  }
+  if(typeof options.onProgress === "function"){
+    try{ options.onProgress({totalPages,nextPage:null,topicsMapped}); }catch(_e){}
+  }
+  return {ok:true,mode:"quick",pdfId,subject,totalPages,topicsTotal:topics.length,topicsMapped};
 }
 
 function readerParseFormattedPage(text){
@@ -9987,7 +10227,7 @@ function renderProgressSyllabus(metrics){
   if(isCR){
     const mapSection = makeElement("div","progress-subject");
     mapSection.appendChild(makeElement("h2","panel-title","Map PDFs to Topics"));
-    mapSection.appendChild(makeElement("p","muted","Use AI to read each notes PDF and link its pages to NCISM topics. Tap a linked topic (📖) in the tracker to open that page."));
+    mapSection.appendChild(makeElement("p","muted","Map each notes PDF's pages to NCISM topics. AI reads the PDF first; if the AI service is unavailable, ClassHub matches headings in the extracted text instead. Tap a linked topic (📖) in the tracker to open that page."));
 
     const pdfsBySubject = progressState.pdfsBySubject || new Map();
     const topicStatsBySubject = progressState.topicStatsBySubject || new Map();
@@ -10007,13 +10247,27 @@ function renderProgressSyllabus(metrics){
         const pdfList = makeElement("div","progress-map-pdf-list");
         pdfs.forEach(pdf=>{
           const row = makeElement("div","progress-map-pdf-row");
-          row.appendChild(makeElement("span","",pdf.file_name));
+          const nameEl = makeElement("span","",pdf.file_name);
+          nameEl.title = pdf.file_name;
+          row.appendChild(nameEl);
+          const subjBtn = makeButton("Subject",()=>changePdfSubject(pdf),"btn ghost");
+          subjBtn.title = "Change this PDF's subject (CR only)";
+          row.appendChild(subjBtn);
           const btn = makeButton("Map",async()=>{
             btn.disabled = true; btn.textContent = "Mapping…";
             try{
-              const result = await mapPdfTopics(pdf.id, subjectName);
+              const result = await mapPdfTopics(pdf.id, subjectName,{
+                onProgress:(progress)=>{
+                  if(progress.totalPages){
+                    const donePages = Math.min(progress.nextPage ? progress.nextPage-1 : progress.totalPages, progress.totalPages);
+                    btn.textContent = `Mapping ${donePages}/${progress.totalPages}…`;
+                  }
+                }
+              });
               await loadProgressData();
-              showToast(`Mapped ${result.topicsMapped || 0} topics`);
+              showToast(result.mode==="quick"
+                ? `AI unavailable — matched ${result.topicsMapped || 0} topics by text`
+                : `Mapped ${result.topicsMapped || 0} topics`);
             }catch(error){
               console.error("Map topics:", error);
               showToast(friendlyError(error,"Topic mapping failed"));
@@ -10028,13 +10282,26 @@ function renderProgressSyllabus(metrics){
         const mapAll = makeButton("Map all topics for "+subjectName,async()=>{
           mapAll.disabled = true; mapAll.textContent = "Mapping all…";
           let totalMapped = 0;
+          let quickCount = 0;
           try{
             for(const pdf of pdfs){
-              const result = await mapPdfTopics(pdf.id, subjectName, {skipMapped:true});
+              mapAll.textContent = "Mapping "+pdf.file_name.slice(0,28)+"…";
+              const result = await mapPdfTopics(pdf.id, subjectName, {
+                skipMapped:true,
+                onProgress:(progress)=>{
+                  if(progress.totalPages){
+                    const donePages = Math.min(progress.nextPage ? progress.nextPage-1 : progress.totalPages, progress.totalPages);
+                    mapAll.textContent = `Mapping ${pdf.file_name.slice(0,18)} ${donePages}/${progress.totalPages}…`;
+                  }
+                }
+              });
               totalMapped += result.topicsMapped || 0;
+              if(result.mode==="quick") quickCount++;
             }
             await loadProgressData();
-            showToast(`Mapped ${totalMapped} topics across ${pdfs.length} PDFs`);
+            showToast(quickCount
+              ? `AI unavailable — matched ${totalMapped} topics by text`
+              : `Mapped ${totalMapped} topics across ${pdfs.length} PDFs`);
           }catch(error){
             console.error("Map all topics:", error);
             showToast(friendlyError(error,"Bulk mapping failed"));

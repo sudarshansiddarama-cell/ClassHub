@@ -25,8 +25,10 @@ const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY") ?? "";
 const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b";
 const GROQ_TIMEOUT_MS = 60_000;
 
-const MAX_PAGE_CHARS = 6_000;   /* chars per page sent to AI */
-const PAGES_PER_CALL = 4;       /* pages grouped into one AI call */
+const MAX_PAGE_CHARS = 2_500;   /* chars per page sent to AI */
+const PAGES_PER_CALL = 5;       /* pages grouped into one AI call */
+const MAX_PAGES_PER_REQUEST = 20; /* pages processed before returning progress */
+const TIME_BUDGET_MS = 85_000;  /* stop before the 150s idle timeout */
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -82,7 +84,9 @@ async function callGroq(raw: string): Promise<string> {
     body: JSON.stringify({
       model: GROQ_MODEL,
       temperature: 0,
-      max_completion_tokens: 4096,
+      max_completion_tokens: 1_200,
+      reasoning_effort: "low",
+      include_reasoning: false,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: raw },
@@ -175,7 +179,7 @@ export default async function handler(req: Request): Promise<Response> {
     return json(500, { error: "AI topic mapping is not configured." });
   }
 
-  let body: { pdfId?: unknown; subject?: unknown };
+  let body: { pdfId?: unknown; subject?: unknown; startPage?: unknown; skipMapped?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -184,6 +188,7 @@ export default async function handler(req: Request): Promise<Response> {
   const pdfId = Number(body.pdfId);
   const subject = String(body.subject || "").trim();
   const skipMapped = body.skipMapped === true;
+  const startPage = Math.max(1, Number(body.startPage) || 1);
   if (!Number.isInteger(pdfId) || pdfId <= 0) {
     return json(400, { error: "A valid PDF is required." });
   }
@@ -229,14 +234,21 @@ export default async function handler(req: Request): Promise<Response> {
 
   const topicList = topics.map((t) => t.topic).join("\n");
 
-  /* ---- Map pages to topics in batches ---- */
+  /* ---- Map pages to topics in small batches, within a time budget ---- */
   const mapping: Record<string, string> = {};
   const errors: Array<{ page: number; error: string }> = [];
+  const deadline = Date.now() + TIME_BUDGET_MS;
+  let page = startPage;
+  let pagesProcessed = 0;
 
-  for (let start = 1; start <= totalPages; start += PAGES_PER_CALL) {
-    const end = Math.min(start + PAGES_PER_CALL - 1, totalPages);
+  while (
+    page <= totalPages &&
+    pagesProcessed < MAX_PAGES_PER_REQUEST &&
+    Date.now() < deadline
+  ) {
+    const end = Math.min(page + PAGES_PER_CALL - 1, totalPages);
     const parts: string[] = [];
-    for (let p = start; p <= end; p++) {
+    for (let p = page; p <= end; p++) {
       const pageText = extractPage(contentText, p).slice(0, MAX_PAGE_CHARS);
       if (pageText) parts.push(`[PAGE ${p}]\n${pageText}`);
     }
@@ -248,40 +260,55 @@ export default async function handler(req: Request): Promise<Response> {
       const result = await callGroqWithRetry(prompt);
       const pageMap = parseMapOutput(result);
       for (const [pageStr, topicName] of Object.entries(pageMap)) {
-        if (topicName && topicName !== "none") {
-          mapping[pageStr] = topicName;
-        }
+        const p = parseInt(pageStr, 10);
+        if (!Number.isInteger(p) || p < page || p > end) continue;
+        if (!topicName || topicName.toLowerCase() === "none") continue;
+        if (!mapping[String(p)]) mapping[String(p)] = topicName;
       }
     } catch (error) {
-      for (let p = start; p <= end; p++) {
+      for (let p = page; p <= end; p++) {
         errors.push({ page: p, error: String((error as Error).message) });
       }
     }
+    pagesProcessed += end - page + 1;
+    page = end + 1;
   }
+
+  const nextPage = page <= totalPages ? page : null;
+  const done = nextPage === null;
 
   /* ---- Resolve topic names to topic ids ---- */
-  const topicByName = new Map<string, { id: string; chapter?: string; section?: string }>();
+  const normalize = (value: string) =>
+    String(value || "")
+      .toLowerCase()
+      .replace(/^[\s\d.)(]+/, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  const topicByName = new Map<string, { id: string; topic: string }>();
   for (const t of topics) {
     topicByName.set(t.topic, t);
+    const key = normalize(t.topic);
+    if (!topicByName.has(key)) topicByName.set(key, t);
   }
+  const findTopic = (name: string) =>
+    topicByName.get(name) || topicByName.get(normalize(name));
 
-  /* ---- Write links to syllabus_topics ---- */
+  /* ---- Write links to syllabus_topics (earliest page wins) ---- */
+  const assigned = new Set<string>();
   let linked = 0;
   for (const [pageStr, topicName] of Object.entries(mapping)) {
-    const t = topicByName.get(topicName);
-    if (!t) continue;
+    const t = findTopic(topicName);
+    if (!t || assigned.has(t.id)) continue;
     const page = parseInt(pageStr, 10);
     const { error } = await supabase
       .from("syllabus_topics")
       .update({ linked_pdf_id: pdfId, linked_page: page })
       .eq("id", t.id);
-    if (!error) linked++;
+    if (!error) {
+      assigned.add(t.id);
+      linked++;
+    }
   }
-
-  /* ---- Unlink topics not found on any page (only for this pdf) ---- */
-  /* Keep previously set links for this pdf; only clear topics that were
-     explicitly mapped to "none"? No - leave existing links intact so
-     re-running doesn't wipe manual corrections. */
 
   return json(200, {
     ok: true,
@@ -289,6 +316,10 @@ export default async function handler(req: Request): Promise<Response> {
     subject,
     skipMapped,
     totalPages,
+    startPage,
+    nextPage,
+    done,
+    pagesProcessed,
     topicsTotal: topics.length,
     topicsMapped: linked,
     mapping,
