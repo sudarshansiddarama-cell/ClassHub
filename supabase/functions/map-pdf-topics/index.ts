@@ -183,6 +183,7 @@ export default async function handler(req: Request): Promise<Response> {
   }
   const pdfId = Number(body.pdfId);
   const subject = String(body.subject || "").trim();
+  const skipMapped = body.skipMapped === true;
   if (!Number.isInteger(pdfId) || pdfId <= 0) {
     return json(400, { error: "A valid PDF is required." });
   }
@@ -210,11 +211,15 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   /* ---- Read the NCISM topic list for the subject ---- */
-  const { data: topics, error: topicsError } = await supabase
+  let topicQuery = supabase
     .from("syllabus_topics")
-    .select("id,topic,chapter,chapter_section,position")
+    .select("id,topic,chapter,chapter_section,position,linked_pdf_id")
     .eq("subject", subject)
     .order("position", { ascending: true });
+  if (skipMapped) {
+    topicQuery = topicQuery.is("linked_pdf_id", null);
+  }
+  const { data: topics, error: topicsError } = await topicQuery;
   if (topicsError) {
     return json(500, { error: "Could not load syllabus topics." });
   }
@@ -282,6 +287,7 @@ export default async function handler(req: Request): Promise<Response> {
     ok: true,
     pdfId,
     subject,
+    skipMapped,
     totalPages,
     topicsTotal: topics.length,
     topicsMapped: linked,

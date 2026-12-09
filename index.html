@@ -1004,6 +1004,16 @@ body.poll-modal-open{overflow:hidden}
 .progress-weak-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--border);font-size:12px}
 .progress-weak-row:first-child{border-top:0}
 .progress-weak-row small{font-family:var(--font-mono);font-size:10px;color:var(--muted2);white-space:nowrap}
+
+/* ---------- PROGRESS PDF MAPPING DASHBOARD ---------- */
+.progress-map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
+.progress-map-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px}
+.progress-map-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.progress-map-head strong{font-size:13px;font-weight:500}
+.progress-map-head small{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
+.progress-map-pdf-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.progress-map-pdf-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+.progress-map-pdf-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted2)}
 @media(max-width:600px){
   .progress-summary{grid-template-columns:1fr 1fr}
   .progress-summary .progress-stat:first-child{grid-column:1/-1}
@@ -9651,6 +9661,31 @@ async function loadProgressData({silent=false}={}){
         }
       }catch(e){ console.warn("Linked PDF load failed:", e.message); }
     }
+    /* ---- Fetch mapping dashboard data (PDFs per subject + topic stats) ---- */
+    try{
+      const [pdfsRes, statsRes] = await Promise.all([
+        db.from("pdfs").select("id,file_name,subject,created_at").order("subject",{ascending:true}).order("created_at",{ascending:true}),
+        db.from("syllabus_topics").select("subject,linked_pdf_id")
+      ]);
+      const pdfsBySubject = new Map();
+      if(!pdfsRes.error && pdfsRes.data){
+        pdfsRes.data.forEach(p=>{
+          if(!pdfsBySubject.has(p.subject)) pdfsBySubject.set(p.subject,[]);
+          pdfsBySubject.get(p.subject).push(p);
+        });
+      }
+      const topicStatsBySubject = new Map();
+      if(!statsRes.error && statsRes.data){
+        statsRes.data.forEach(row=>{
+          if(!topicStatsBySubject.has(row.subject)) topicStatsBySubject.set(row.subject,{total:0,mapped:0});
+          const s = topicStatsBySubject.get(row.subject);
+          s.total += 1;
+          if(row.linked_pdf_id) s.mapped += 1;
+        });
+      }
+      progressState.pdfsBySubject = pdfsBySubject;
+      progressState.topicStatsBySubject = topicStatsBySubject;
+    }catch(e){ console.warn("Mapping dashboard load failed:", e.message); }
     renderProgressBody();
   }catch(error){
     if(version !== progressLoadVersion) return;
@@ -9947,6 +9982,77 @@ function renderProgressSyllabus(metrics){
     }
     panel.appendChild(block);
   });
+
+  /* ---- CR-only: map notes PDFs to syllabus topics (central dashboard) ---- */
+  if(isCR){
+    const mapSection = makeElement("div","progress-subject");
+    mapSection.appendChild(makeElement("h2","panel-title","Map PDFs to Topics"));
+    mapSection.appendChild(makeElement("p","muted","Use AI to read each notes PDF and link its pages to NCISM topics. Tap a linked topic (📖) in the tracker to open that page."));
+
+    const pdfsBySubject = progressState.pdfsBySubject || new Map();
+    const topicStatsBySubject = progressState.topicStatsBySubject || new Map();
+
+    const subjectsWithPdfs = [...pdfsBySubject.keys()].sort();
+    if(subjectsWithPdfs.length){
+      const grid = makeElement("div","progress-map-grid");
+      subjectsWithPdfs.forEach(subjectName=>{
+        const pdfs = pdfsBySubject.get(subjectName) || [];
+        const stats = topicStatsBySubject.get(subjectName) || {total:0,mapped:0};
+        const card = makeElement("div","progress-map-card");
+        const head = makeElement("div","progress-map-head");
+        head.appendChild(makeElement("strong","",subjectName));
+        const pct = stats.total ? Math.round(stats.mapped/stats.total*100) : 0;
+        head.appendChild(makeElement("small","",`${stats.mapped}/${stats.total} topics mapped (${pct}%)`));
+        card.appendChild(head);
+        const pdfList = makeElement("div","progress-map-pdf-list");
+        pdfs.forEach(pdf=>{
+          const row = makeElement("div","progress-map-pdf-row");
+          row.appendChild(makeElement("span","",pdf.file_name));
+          const btn = makeButton("Map",async()=>{
+            btn.disabled = true; btn.textContent = "Mapping…";
+            try{
+              const result = await mapPdfTopics(pdf.id, subjectName);
+              await loadProgressData();
+              showToast(`Mapped ${result.topicsMapped || 0} topics`);
+            }catch(error){
+              console.error("Map topics:", error);
+              showToast(friendlyError(error,"Topic mapping failed"));
+            }finally{
+              btn.disabled = false; btn.textContent = "Map";
+            }
+          },"btn secondary");
+          row.appendChild(btn);
+          pdfList.appendChild(row);
+        });
+        card.appendChild(pdfList);
+        const mapAll = makeButton("Map all topics for "+subjectName,async()=>{
+          mapAll.disabled = true; mapAll.textContent = "Mapping all…";
+          let totalMapped = 0;
+          try{
+            for(const pdf of pdfs){
+              const result = await mapPdfTopics(pdf.id, subjectName, {skipMapped:true});
+              totalMapped += result.topicsMapped || 0;
+            }
+            await loadProgressData();
+            showToast(`Mapped ${totalMapped} topics across ${pdfs.length} PDFs`);
+          }catch(error){
+            console.error("Map all topics:", error);
+            showToast(friendlyError(error,"Bulk mapping failed"));
+          }finally{
+            mapAll.disabled = false; mapAll.textContent = "Map all topics for "+subjectName;
+          }
+        },"btn");
+        mapAll.style.marginTop = "8px";
+        card.appendChild(mapAll);
+        grid.appendChild(card);
+      });
+      mapSection.appendChild(grid);
+    } else {
+      mapSection.appendChild(makeElement("p","muted","No notes PDFs found. Upload PDFs in Notes first, then map them here."));
+    }
+    panel.appendChild(mapSection);
+  }
+
   return panel;
 }
 function renderProgressMcq(metrics){
