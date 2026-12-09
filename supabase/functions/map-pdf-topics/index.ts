@@ -23,12 +23,12 @@ const SUPABASE_SERVICE_ROLE_KEY =
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY") ?? "";
 const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b";
-const GROQ_TIMEOUT_MS = 60_000;
+const GROQ_TIMEOUT_MS = 35_000;
 
 const MAX_PAGE_CHARS = 2_500;   /* chars per page sent to AI */
 const PAGES_PER_CALL = 5;       /* pages grouped into one AI call */
-const MAX_PAGES_PER_REQUEST = 20; /* pages processed before returning progress */
-const TIME_BUDGET_MS = 85_000;  /* stop before the 150s idle timeout */
+const MAX_PAGES_PER_REQUEST = 15; /* pages processed before returning progress */
+const TIME_BUDGET_MS = 70_000;  /* stop before the 150s idle timeout */
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -84,19 +84,21 @@ async function callGroq(raw: string): Promise<string> {
     body: JSON.stringify({
       model: GROQ_MODEL,
       temperature: 0,
-      max_completion_tokens: 1_200,
+      max_completion_tokens: 1_800,
       reasoning_effort: "low",
       include_reasoning: false,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: raw },
+        /* gpt-oss follows instructions best in the user message. */
+        { role: "user", content: `${SYSTEM_PROMPT}\n\n${raw}` },
       ],
     }),
     signal: AbortSignal.timeout(GROQ_TIMEOUT_MS),
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => "");
-    throw new Error(`Groq ${response.status}: ${detail.slice(0, 300)}`);
+    const error = new Error(`Groq ${response.status}: ${detail.slice(0, 300)}`);
+    (error as Error & { status?: number }).status = response.status;
+    throw error;
   }
   const data = await response.json();
   return String(data?.choices?.[0]?.message?.content ?? "").trim();
@@ -218,7 +220,7 @@ export default async function handler(req: Request): Promise<Response> {
   /* ---- Read the NCISM topic list for the subject ---- */
   let topicQuery = supabase
     .from("syllabus_topics")
-    .select("id,topic,chapter,chapter_section,position,linked_pdf_id")
+    .select("id,topic,chapter,chapter_section,position,linked_pdf_id,linked_page")
     .eq("subject", subject)
     .order("position", { ascending: true });
   if (skipMapped) {
@@ -240,6 +242,8 @@ export default async function handler(req: Request): Promise<Response> {
   const deadline = Date.now() + TIME_BUDGET_MS;
   let page = startPage;
   let pagesProcessed = 0;
+  let successfulBatches = 0;
+  let consecutiveErrors = 0;
 
   while (
     page <= totalPages &&
@@ -265,13 +269,30 @@ export default async function handler(req: Request): Promise<Response> {
         if (!topicName || topicName.toLowerCase() === "none") continue;
         if (!mapping[String(p)]) mapping[String(p)] = topicName;
       }
+      successfulBatches++;
+      consecutiveErrors = 0;
     } catch (error) {
       for (let p = page; p <= end; p++) {
         errors.push({ page: p, error: String((error as Error).message) });
       }
+      consecutiveErrors++;
+      if (consecutiveErrors >= 2) {
+        pagesProcessed += end - page + 1;
+        page = end + 1;
+        break;
+      }
     }
     pagesProcessed += end - page + 1;
     page = end + 1;
+  }
+
+  /* If the AI failed for every batch, let the client fall back instead of
+     reporting a successful mapping with zero links. */
+  if (successfulBatches === 0 && errors.length > 0) {
+    return json(502, {
+      error: "The AI service could not map this book right now.",
+      details: errors.slice(0, 3),
+    });
   }
 
   const nextPage = page <= totalPages ? page : null;
@@ -284,7 +305,7 @@ export default async function handler(req: Request): Promise<Response> {
       .replace(/^[\s\d.)(]+/, "")
       .replace(/\s+/g, " ")
       .trim();
-  const topicByName = new Map<string, { id: string; topic: string }>();
+  const topicByName = new Map<string, { id: string; topic: string; linked_pdf_id?: number; linked_page?: number }>();
   for (const t of topics) {
     topicByName.set(t.topic, t);
     const key = normalize(t.topic);
@@ -300,6 +321,9 @@ export default async function handler(req: Request): Promise<Response> {
     const t = findTopic(topicName);
     if (!t || assigned.has(t.id)) continue;
     const page = parseInt(pageStr, 10);
+    if (t.linked_pdf_id === pdfId && t.linked_page != null && t.linked_page <= page) {
+      continue;
+    }
     const { error } = await supabase
       .from("syllabus_topics")
       .update({ linked_pdf_id: pdfId, linked_page: page })
