@@ -977,6 +977,8 @@ body.poll-modal-open{overflow:hidden}
 .progress-chapter[open] .progress-chapter-head::before{content:"−"}
 .progress-chapter-name{flex:1;min-width:0;font-size:12.5px;font-weight:500;line-height:1.4}
 .progress-chapter-count{flex:0 0 auto;font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
+.progress-chapter-book{flex:0 0 auto;font-size:11px;line-height:1;padding:5px 6px;border-radius:4px;color:var(--muted2);opacity:0.75}
+.progress-chapter-book:hover{opacity:1;color:var(--accent);background:var(--bg-soft)}
 .progress-chapter .progress-topics{margin:0 0 10px 12px}
 .progress-bar{height:5px;background:var(--border);border-radius:2px;overflow:hidden}
 .progress-bar-fill{height:100%;background:var(--green);width:0;transition:width .2s ease}
@@ -5930,7 +5932,7 @@ function readerTheme(){
 const reader = {
   on:false, opening:false, gen:0, page:1, total:0, settings:readerLoadSettings(),
   built:new Set(), failed:new Set(), sections:[], session:null,
-  scroll:null, col:null, observer:null, posObserver:null, jumpAt:0,
+  scroll:null, col:null, observer:null, posObserver:null, jumpAt:0, settleToken:0,
   scrollRaf:0, saveTimer:0, reflowTimer:0,
   originalPages:new Set(),  // pages where user toggled "show original"
   themeObserver:null,       // watches global theme changes
@@ -6248,6 +6250,7 @@ async function openReadingMode(startPage, options){
     readerScrollTo(targetPage, offset, {build:false});
     reader.opening = false;
     reader.jumpAt = Date.now();
+    readerSettleJump(targetPage, offset, reader.gen);
     setTimeout(()=>document.querySelector("#pvRead .rd-head .pv-btn")?.focus(), 0);
     return true;
   }catch(error){
@@ -6350,6 +6353,38 @@ function readerScrollTo(n, offset, options){
     else readerScrollAt(sec, offset || 0);
     updateReaderChrome();
   });
+}
+function readerSettleJump(page, offset, gen){
+  const token = ++reader.settleToken;
+  const scroll = reader.scroll;
+  if(!scroll) return;
+  const started = Date.now();
+  let lastTop = null;
+  let lastChange = Date.now();
+  const cleanup = ()=>{
+    scroll.removeEventListener("wheel", cancel);
+    scroll.removeEventListener("touchstart", cancel);
+    scroll.removeEventListener("pointerdown", cancel);
+  };
+  const cancel = ()=>{ reader.settleToken++; cleanup(); };
+  /* Any real user scroll wins over the opening correction. */
+  scroll.addEventListener("wheel", cancel, {passive:true});
+  scroll.addEventListener("touchstart", cancel, {passive:true});
+  scroll.addEventListener("pointerdown", cancel);
+  const tick = ()=>{
+    if(!reader.on || reader.gen !== gen || reader.settleToken !== token){ cleanup(); return; }
+    const sec = reader.sections[page - 1];
+    if(!sec){ cleanup(); return; }
+    /* Pages above start as short placeholders. Keep re-anchoring while their
+       real heights land, and stop after a quiet spell rather than a fixed
+       number of frames (a slow page build can look stable for a moment). */
+    const top = sec.offsetTop;
+    if(top !== lastTop){ lastTop = top; lastChange = Date.now(); }
+    readerScrollTo(page, offset, {build:false});
+    if(Date.now() - lastChange > 900 || Date.now() - started > 5000){ cleanup(); return; }
+    setTimeout(tick, 160);
+  };
+  setTimeout(tick, 160);
 }
 function readerGo(delta){
   if(!reader.on) return;
@@ -10132,6 +10167,8 @@ function renderProgressTopicList(topics,isCR){
         url: pdf.fileUrl,
         page: topic.linked_page || 1,
         title: `${topic.topic} · ${pdf.fileName}`,
+        startReading: true,
+        resumeReading: true,
         pdfId: topic.linked_pdf_id,
       });
     });
@@ -10164,6 +10201,30 @@ function renderProgressChapter(subjectName,chapter,isCR){
   });
   const head = makeElement("summary","progress-chapter-head");
   head.appendChild(makeElement("span","progress-chapter-name",chapter.name));
+  /* ---- Chapter open button: earliest linked page in this chapter ---- */
+  const linked = chapter.topics
+    .filter(topic=>topic.linked_pdf_id && progressPdfUrls.has(topic.linked_pdf_id))
+    .sort((a,b)=>(Number(a.linked_page)||1)-(Number(b.linked_page)||1))[0];
+  if(linked){
+    const pdf = progressPdfUrls.get(linked.linked_pdf_id);
+    const book = makeElement("button","progress-chapter-book","📖");
+    book.type = "button";
+    book.title = `Open this chapter in the notes PDF at page ${linked.linked_page || 1}`;
+    book.setAttribute("aria-label","Open this chapter in the notes PDF");
+    book.addEventListener("click",(e)=>{
+      e.preventDefault();
+      e.stopPropagation();
+      openPdfViewer({
+        url: pdf.fileUrl,
+        page: linked.linked_page || 1,
+        title: `${chapter.name} · ${pdf.fileName}`,
+        startReading: true,
+        resumeReading: true,
+        pdfId: linked.linked_pdf_id,
+      });
+    });
+    head.appendChild(book);
+  }
   const done = chapter.topics.filter(topic=>progressState.statuses.has(topic.id)).length;
   head.appendChild(makeElement("small","progress-chapter-count",`${done}/${chapter.topics.length}`));
   details.appendChild(head);
