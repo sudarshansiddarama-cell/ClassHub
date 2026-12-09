@@ -5396,6 +5396,17 @@ async function formatPdfBook(pdfId, options){
 /* ---- AI topic mapper: links syllabus topics to pages of a notes PDF ---- */
 /* The edge function processes a few pages per request (to stay under the
    150s idle timeout) and reports `nextPage`; keep calling until `done`. */
+async function mapServiceReachable(){
+  try{
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(), 6000);
+    const response = await fetch(PDF_MAP_ENDPOINT,{method:"GET",signal:controller.signal});
+    clearTimeout(timer);
+    return response.status === 405 || response.status === 401 || response.status === 403 || response.ok;
+  }catch(_error){
+    return false;
+  }
+}
 async function mapPdfTopics(pdfId, subject, options){
   options = options || {};
   const token = (await db.auth.getSession()).data.session?.access_token;
@@ -5405,6 +5416,12 @@ async function mapPdfTopics(pdfId, subject, options){
   let topicsMapped = 0;
   let totalPages = 0;
   let batches = 0;
+  /* If the mapping service is down, don't make the CR wait 150s first. */
+  if(options.allowQuick !== false && !(await mapServiceReachable())){
+    console.warn("AI mapping service unreachable; using text matching.");
+    const quick = await quickMapPdfTopics(pdfId, subject, {skipMapped:true});
+    return Object.assign({}, quick, {mode:"quick", aiError:"AI service unreachable"});
+  }
   try{
     for(;;){
       const response = await fetch(PDF_MAP_ENDPOINT,{
