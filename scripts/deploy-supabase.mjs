@@ -50,6 +50,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261208040000_add_samhita_chapters.sql",
   "supabase/migrations/20261208050000_add_sanskrit_chapters.sql",
   "supabase/migrations/20261209000000_add_topic_pdf_links.sql",
+  "supabase/migrations/20261209010000_add_linked_heading.sql",
 ];
 
 function log(step, message) {

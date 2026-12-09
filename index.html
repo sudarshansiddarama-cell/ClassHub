@@ -1494,6 +1494,8 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .rd-h1{font-family:var(--font-sans);font-size:1.5em;font-weight:600;letter-spacing:-.025em;line-height:1.25;margin:0 0 .75em;text-wrap:balance;color:var(--text)}
 .rd-h2{font-family:var(--font-sans);font-size:1.2em;font-weight:600;letter-spacing:-.02em;line-height:1.3;margin:1.8em 0 .6em;text-wrap:balance;color:var(--text)}
 .rd-h3{font-family:var(--font-sans);font-size:1.06em;font-weight:600;letter-spacing:-.015em;line-height:1.35;margin:1.6em 0 .5em;text-wrap:balance;color:var(--text)}
+.rd-focus-heading{background:var(--accent-soft);box-shadow:-3px 0 0 var(--accent);border-radius:3px;scroll-margin-top:90px;animation:rd-focus-in 1s ease-out}
+@keyframes rd-focus-in{0%{background:var(--accent);color:var(--accent-ink)}100%{background:var(--accent-soft);color:var(--text)}}
 .rd-p{margin:0 0 1.1em}
 .rd-p:last-child{margin-bottom:0}
 .rd-li{padding-left:1.5em;text-indent:-1.5em;margin-bottom:.6em}
@@ -5696,7 +5698,7 @@ function viewerApplyFormatRow(row){
 function lockBodyScroll(on){ document.body.style.overflow = on ? "hidden" : ""; }
 
 let viewerLastFocus = null;
-async function openPdfViewer({url, page, matcher, title, hitPages, startReading, resumeReading, pdfId}){
+async function openPdfViewer({url, page, matcher, title, hitPages, startReading, resumeReading, pdfId, focusHeading}){
   if(!url){ showToast("This book has no file link"); return; }
   const fileUrl = safeUrl(url);
   if(fileUrl === "#"){ showToast("This book has an invalid file link"); return; }
@@ -5716,6 +5718,7 @@ async function openPdfViewer({url, page, matcher, title, hitPages, startReading,
   [document.querySelector(".app-shell"), document.querySelector(".topbar"), document.querySelector(".bottom-nav")]
     .forEach(node=>{ if(node) node.inert = true; });
   viewer.matcher = matcher || null;
+  viewer.focusHeading = focusHeading || null;
   viewer.hitPages = hitPages || [];
   viewer.title = title || "PDF";
   document.getElementById("pvTitle").textContent = viewer.title;
@@ -6247,10 +6250,12 @@ async function openReadingMode(startPage, options){
     reader.jumpAt = Date.now();
     await buildReaderPage(targetPage, true, true);
     if(!reader.on) return false;
+    const focusOffset = readerFocusOffset(targetPage);
+    if(focusOffset !== null) offset = focusOffset;
     readerScrollTo(targetPage, offset, {build:false});
     reader.opening = false;
     reader.jumpAt = Date.now();
-    readerSettleJump(targetPage, offset, reader.gen);
+    readerSettleJump(targetPage, offset, reader.gen, !!viewer.focusHeading);
     setTimeout(()=>document.querySelector("#pvRead .rd-head .pv-btn")?.focus(), 0);
     return true;
   }catch(error){
@@ -6327,6 +6332,15 @@ function readerReadFraction(){
   const r = sec.getBoundingClientRect();
   return Math.min(.95, Math.max(0, (sr.top - r.top) / Math.max(1, r.height)));
 }
+function readerFocusOffset(page){
+  const sec = reader.sections[page - 1];
+  if(!sec) return null;
+  const target = sec.querySelector(".rd-focus-heading, mark.hl-text");
+  if(!target) return null;
+  const sr = sec.getBoundingClientRect();
+  const tr = target.getBoundingClientRect();
+  return Math.min(.92, Math.max(0, (tr.top - sr.top) / Math.max(1, sr.height) - .01));
+}
 function readerScrollAt(sec, offset){
   if(!reader.scroll || !sec) return;
   const sr = reader.scroll.getBoundingClientRect();
@@ -6354,7 +6368,7 @@ function readerScrollTo(n, offset, options){
     updateReaderChrome();
   });
 }
-function readerSettleJump(page, offset, gen){
+function readerSettleJump(page, offset, gen, keepFocus){
   const token = ++reader.settleToken;
   const scroll = reader.scroll;
   if(!scroll) return;
@@ -6380,7 +6394,8 @@ function readerSettleJump(page, offset, gen){
        number of frames (a slow page build can look stable for a moment). */
     const top = sec.offsetTop;
     if(top !== lastTop){ lastTop = top; lastChange = Date.now(); }
-    readerScrollTo(page, offset, {build:false});
+    const focusOffset = keepFocus ? readerFocusOffset(page) : null;
+    readerScrollTo(page, focusOffset == null ? offset : focusOffset, {build:false});
     if(Date.now() - lastChange > 900 || Date.now() - started > 5000){ cleanup(); return; }
     setTimeout(tick, 160);
   };
@@ -7103,18 +7118,42 @@ function readerBlockNode(b, n){
     const h = document.createElement(b.level === 1 ? "h1" : (b.level === 2 ? "h2" : "h3"));
     h.className = "rd-h" + b.level;
     h.textContent = b.text;
+    if(readerFocusIndex(b.text) >= 0) h.classList.add("rd-focus-heading");
     return h;
   }
   if(b.type === "verse"){
     const p = document.createElement("p");
     p.className = "rd-p";
-    readerAppendText(p, b.text.replace(/[\u0000\uFFFD]/g, "\uFFFD"));
+    readerAppendBodyText(p, b.text.replace(/[\u0000\uFFFD]/g, "\uFFFD"));
     return p;
   }
   const p = document.createElement("p");
   p.className = b.type === "list" ? "rd-p rd-li" : "rd-p";
-  readerAppendText(p, b.text);
+  readerAppendBodyText(p, b.text);
   return p;
+}
+
+/* Highlight the exact heading the tracker linked to, not just the page. */
+function readerFocusIndex(text){
+  const needle = String(viewer.focusHeading || "").trim().toLowerCase();
+  if(!needle) return -1;
+  return String(text || "").toLowerCase().indexOf(needle);
+}
+function readerAppendBodyText(el, text){
+  const idx = readerFocusIndex(text);
+  if(idx >= 0){
+    const needle = String(viewer.focusHeading).trim();
+    el.replaceChildren();
+    if(idx) el.appendChild(document.createTextNode(text.slice(0, idx)));
+    const mark = document.createElement("mark");
+    mark.className = "hl-text";
+    mark.textContent = text.slice(idx, idx + needle.length);
+    el.appendChild(mark);
+    const rest = text.slice(idx + needle.length);
+    if(rest) el.appendChild(document.createTextNode(rest));
+    return;
+  }
+  readerAppendText(el, text);
 }
 
 /* PDF text is untrusted: build nodes only, never innerHTML. */
@@ -9934,7 +9973,7 @@ async function loadProgressData({silent=false}={}){
   }
   try{
     const [topics,statuses,logs,attempts,responses] = await Promise.all([
-      db.from("syllabus_topics").select("id,subject,chapter,chapter_section,chapter_position,topic,position,linked_pdf_id,linked_page").order("chapter_position",{ascending:true}).order("position",{ascending:true}).order("created_at",{ascending:true}),
+      db.from("syllabus_topics").select("id,subject,chapter,chapter_section,chapter_position,topic,position,linked_pdf_id,linked_page,linked_heading").order("chapter_position",{ascending:true}).order("position",{ascending:true}).order("created_at",{ascending:true}),
       db.from("progress_topic_status").select("topic_id,status").eq("user_id",userId),
       db.from("study_logs").select("log_date,minutes").eq("user_id",userId).order("log_date",{ascending:false}).limit(120),
       db.from("mcq_attempts").select("id,score,total,completed_at").eq("user_id",userId).not("completed_at","is",null).order("completed_at",{ascending:false}).limit(50),
@@ -10167,6 +10206,7 @@ function renderProgressTopicList(topics,isCR){
         url: pdf.fileUrl,
         page: topic.linked_page || 1,
         title: `${topic.topic} · ${pdf.fileName}`,
+        focusHeading: topic.linked_heading || "",
         startReading: true,
         resumeReading: true,
         pdfId: topic.linked_pdf_id,
@@ -10218,6 +10258,7 @@ function renderProgressChapter(subjectName,chapter,isCR){
         url: pdf.fileUrl,
         page: linked.linked_page || 1,
         title: `${chapter.name} · ${pdf.fileName}`,
+        focusHeading: linked.linked_heading || "",
         startReading: true,
         resumeReading: true,
         pdfId: linked.linked_pdf_id,
