@@ -4235,11 +4235,13 @@ function pdfItem(file,{readMode = true} = {}){
     ren.title = "Rename this PDF (CR only)";
     ren.addEventListener("click",()=>renamePaper(file));
     actions.appendChild(ren);
-    const subj = makeElement("button","link-btn","Change subject");
-    subj.type = "button"; subj.style.cursor = "pointer";
-    subj.title = "Move this PDF to the correct subject (CR only)";
-    subj.addEventListener("click",()=>changePdfSubject(file));
-    actions.appendChild(subj);
+    if(file.subject){
+      const subj = makeElement("button","link-btn","Change subject");
+      subj.type = "button"; subj.style.cursor = "pointer";
+      subj.title = "Move this PDF to the correct subject (CR only)";
+      subj.addEventListener("click",()=>changePdfSubject(file));
+      actions.appendChild(subj);
+    }
     if(file.collection_type){
       const mv = makeElement("button","link-btn","Move");
       mv.type = "button"; mv.style.cursor = "pointer";
@@ -5396,14 +5398,20 @@ async function formatPdfBook(pdfId, options){
 /* ---- AI topic mapper: links syllabus topics to pages of a notes PDF ---- */
 /* The edge function processes a few pages per request (to stay under the
    150s idle timeout) and reports `nextPage`; keep calling until `done`. */
+let lastMapServiceFailure = 0;
 async function mapServiceReachable(){
+  /* Don't re-probe on every PDF in a bulk run if the service is down. */
+  if(lastMapServiceFailure && Date.now() - lastMapServiceFailure < 60000) return false;
   try{
     const controller = new AbortController();
     const timer = setTimeout(()=>controller.abort(), 6000);
     const response = await fetch(PDF_MAP_ENDPOINT,{method:"GET",signal:controller.signal});
     clearTimeout(timer);
-    return response.status === 405 || response.status === 401 || response.status === 403 || response.ok;
+    const reachable = response.status === 405 || response.status === 401 || response.status === 403 || response.ok;
+    if(!reachable) lastMapServiceFailure = Date.now();
+    return reachable;
   }catch(_error){
+    lastMapServiceFailure = Date.now();
     return false;
   }
 }
@@ -9909,6 +9917,7 @@ async function loadProgressData({silent=false}={}){
       loadedAt:Date.now()
     };
     /* ---- Build pdfId -> {fileUrl, fileName} map for linked topics ---- */
+    progressPdfUrls.clear();
     const linkedIds = [...new Set((topics.data||[]).map(t=>t.linked_pdf_id).filter(Boolean))];
     if(linkedIds.length){
       try{
@@ -9918,31 +9927,36 @@ async function loadProgressData({silent=false}={}){
         }
       }catch(e){ console.warn("Linked PDF load failed:", e.message); }
     }
-    /* ---- Fetch mapping dashboard data (PDFs per subject + topic stats) ---- */
-    try{
-      const [pdfsRes, statsRes] = await Promise.all([
-        db.from("pdfs").select("id,file_name,subject,created_at").order("subject",{ascending:true}).order("created_at",{ascending:true}),
-        db.from("syllabus_topics").select("subject,linked_pdf_id")
-      ]);
-      const pdfsBySubject = new Map();
-      if(!pdfsRes.error && pdfsRes.data){
-        pdfsRes.data.forEach(p=>{
-          if(!pdfsBySubject.has(p.subject)) pdfsBySubject.set(p.subject,[]);
-          pdfsBySubject.get(p.subject).push(p);
-        });
-      }
-      const topicStatsBySubject = new Map();
-      if(!statsRes.error && statsRes.data){
-        statsRes.data.forEach(row=>{
-          if(!topicStatsBySubject.has(row.subject)) topicStatsBySubject.set(row.subject,{total:0,mapped:0});
-          const s = topicStatsBySubject.get(row.subject);
-          s.total += 1;
-          if(row.linked_pdf_id) s.mapped += 1;
-        });
-      }
-      progressState.pdfsBySubject = pdfsBySubject;
-      progressState.topicStatsBySubject = topicStatsBySubject;
-    }catch(e){ console.warn("Mapping dashboard load failed:", e.message); }
+    /* ---- Fetch mapping dashboard data (CR only) ---- */
+    if(currentUser.id === CR_USER_ID){
+      try{
+        const [pdfsRes, statsRes] = await Promise.all([
+          db.from("pdfs").select("id,file_name,subject,created_at").order("subject",{ascending:true}).order("created_at",{ascending:true}),
+          db.from("syllabus_topics").select("subject,linked_pdf_id")
+        ]);
+        const pdfsBySubject = new Map();
+        if(!pdfsRes.error && pdfsRes.data){
+          pdfsRes.data.forEach(p=>{
+            /* Only real notes subjects belong in this dashboard; test papers
+               and the MCQ placeholder have no subject or a non-syllabus one. */
+            if(!p.subject || !noteSubjects.some(s=>s.name===p.subject)) return;
+            if(!pdfsBySubject.has(p.subject)) pdfsBySubject.set(p.subject,[]);
+            pdfsBySubject.get(p.subject).push(p);
+          });
+        }
+        const topicStatsBySubject = new Map();
+        if(!statsRes.error && statsRes.data){
+          statsRes.data.forEach(row=>{
+            if(!topicStatsBySubject.has(row.subject)) topicStatsBySubject.set(row.subject,{total:0,mapped:0});
+            const s = topicStatsBySubject.get(row.subject);
+            s.total += 1;
+            if(row.linked_pdf_id) s.mapped += 1;
+          });
+        }
+        progressState.pdfsBySubject = pdfsBySubject;
+        progressState.topicStatsBySubject = topicStatsBySubject;
+      }catch(e){ console.warn("Mapping dashboard load failed:", e.message); }
+    }
     renderProgressBody();
   }catch(error){
     if(version !== progressLoadVersion) return;
