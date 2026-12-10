@@ -3588,6 +3588,7 @@ Q: Next question... Ans: A
       <button class="pv-btn" type="button" onclick="readerGo(1)" aria-label="Next page"><svg class="ic ic-sm"><use href="#i-right"/></svg></button>
       <button class="pv-btn rd-orig-btn" type="button" id="rdOrigBtn" onclick="readerToggleOriginalForCurrent()" aria-pressed="false" title="Show the original page (tables, diagrams, damaged text)">Original</button>
       <button class="pv-btn report-btn" type="button" id="rdReportBtn" onclick="readerOpenReport()" aria-label="Report a problem on this page (CR can fix it)">Report page</button>
+      <button class="pv-btn edit-btn cr-only auth-hidden" type="button" id="rdEditBtn" onclick="readerEditPageText()" aria-label="Edit the text of this page (CR only)">Edit page text</button>
     </div>
   </div>
   <div class="pv-foot">
@@ -5585,7 +5586,10 @@ function buildBookResultCard(book, query){
 const viewer = {
   url:null, pdf:null, page:1, total:0, zoom:1,
   matcher:null, hitPages:[], title:"", renderId:0, renderTask:null,
-  pdfId:null, formattedPages:null, loadId:0
+  pdfId:null, formattedPages:null, loadId:0,
+  /* A report the CR opened this page to fix. Set from the reports inbox;
+     cleared when the page text is saved or the viewer closes. */
+  pendingReportId:null, pendingReportPage:null
 };
 
 /* AI-formatted page text. Each page is cleaned once by the format-pdf Edge
@@ -5979,7 +5983,7 @@ function viewerApplyFormatRow(row){
 function lockBodyScroll(on){ document.body.style.overflow = on ? "hidden" : ""; }
 
 let viewerLastFocus = null;
-async function openPdfViewer({url, page, matcher, title, hitPages, startReading, resumeReading, pdfId, focusHeading}){
+async function openPdfViewer({url, page, matcher, title, hitPages, startReading, resumeReading, pdfId, focusHeading, pendingReportId}){
   if(!url){ showToast("This book has no file link"); return; }
   const fileUrl = safeUrl(url);
   if(fileUrl === "#"){ showToast("This book has an invalid file link"); return; }
@@ -5991,6 +5995,8 @@ async function openPdfViewer({url, page, matcher, title, hitPages, startReading,
   }).catch(()=>null);
   viewer.pdfId = pdfId || null;
   viewer.formattedPages = null;
+  viewer.pendingReportId = pendingReportId || null;
+  viewer.pendingReportPage = pendingReportId ? (page || 1) : null;
   const el = document.getElementById("pdfViewer");
   viewerLastFocus = document.activeElement;
   el.classList.add("open");
@@ -6061,6 +6067,7 @@ function closePdfViewer(){
   viewer.loadId++;
   viewer.pdf = null; viewer.url = null; viewer.textCache = new Map();
   viewer.pdfId = null; viewer.formattedPages = null;
+  viewer.pendingReportId = null; viewer.pendingReportPage = null;
   if(viewerLastFocus && document.contains(viewerLastFocus) && viewerLastFocus.focus) viewerLastFocus.focus();
   viewerLastFocus = null;
 }
@@ -6723,6 +6730,17 @@ function updateReaderChrome(){
   if(ext && viewer.url){
     const base = safeUrl(viewer.url);
     if(base && base !== "#") ext.href = `${base}#page=${reader.page}`;
+  }
+  /* Show "Edit page text" only to the CR, only while viewing the page that
+     has an open report they came here to fix. */
+  const editBtn = document.getElementById("rdEditBtn");
+  if(editBtn){
+    const show = isCRUser() && !!viewer.pendingReportId &&
+      viewer.pendingReportPage == reader.page;
+    editBtn.classList.toggle("auth-hidden", !show);
+    editBtn.title = show
+      ? "Edit the text of page "+reader.page+" and mark the report fixed"
+      : "";
   }
   readerUpdateProgress();
 }
@@ -8474,8 +8492,19 @@ async function loadPdfReports(){
       const fix = makeElement("button","link-btn", r.status==="open" ? "Fix now" : (r.status==="fixed" ? "Fixed" : "Dismissed"));
       fix.type="button";
       fix.disabled = r.status!=="open";
-      fix.title = r.status==="open" ? "Open this page and correct the text" : "This report is already "+r.status;
-      fix.addEventListener("click",()=>openPdfReportDetail(r));
+      fix.title = r.status==="open" ? "Open this PDF at page "+r.page_number+" and correct the text" : "This report is already "+r.status;
+      fix.addEventListener("click",()=>{
+        const pdf = pdfs[r.pdf_id]||{};
+        openPdfViewer({
+          url: pdf.file_url,
+          page: r.page_number,
+          title: (pdf.file_name||"PDF document"),
+          startReading: true,
+          resumeReading: true,
+          pdfId: r.pdf_id,
+          pendingReportId: r.id
+        });
+      });
       actions.appendChild(fix);
       if(r.status==="open"){
         const dis = makeElement("button","link-btn danger","Dismiss");
@@ -8529,72 +8558,89 @@ function pdfReplacePageText(contentText, page, newText){
   return contentText.slice(0,start) + "\n[[PAGE "+page+"]]\n"+newText.trim()+"\n" + contentText.slice(end);
 }
 
-async function openPdfReportDetail(report){
-  const {pdfId, page} = report;
-  const btnText = document.createElement("button"); // not used
+/* ---- CR inline page-text editor (opened from the reading page) ---- */
+async function readerEditPageText(){
+  if(!currentUser || !isCRUser()){ showToast("Only the CR can edit PDF text"); return; }
+  if(!viewer.pdfId || !viewer.pendingReportId){
+    showToast("No report to fix on this page"); return;
+  }
+  const reportId = viewer.pendingReportId;
+  const page = viewer.pendingReportPage || reader.page;
+  const pdfId = viewer.pdfId;
+
+  /* Load the report + current page text. */
+  const {data:rep, error:repError} = await db.from("pdf_text_reports")
+    .select("id,pdf_id,page_number,reported_text,suggested_text,status")
+    .eq("id", reportId).maybeSingle();
+  if(repError) throw repError;
+  if(!rep){ showToast("Report not found"); return; }
+  if(rep.status!=="open"){ showToast("This report is already "+rep.status); return; }
+
+  const {data:pdfRow, error:pdfError} = await db.from("pdfs")
+    .select("content_text,file_name").eq("id", pdfId).maybeSingle();
+  if(pdfError) throw pdfError;
+  if(!pdfRow){ showToast("PDF not found"); return; }
+  const pages = parsePdfPageText(pdfRow.content_text||"");
+  const found = pages.find(p=>p.page===page);
+  const currentText = found?found.text:"";
+
   const overlay = document.createElement("div");
   overlay.className = "pr-overlay";
   overlay.innerHTML = `
     <div class="pr-panel" style="max-height:95vh">
       <div class="pr-head">
-        <strong>Fix page <span id="frPage">${report.page_number}</span></strong>
+        <strong>Edit page <span id="frPage">${page}</span></strong>
         <button class="icon-btn" type="button" onclick="this.closest('.pr-overlay').remove()" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
       </div>
-      <div class="pr-field">PDF</div>
-      <div class="pr-chip">${escapeHtml(report.pdf_file_name||"PDF")}</div>
-      <div class="pr-field">Reported by ${escapeHtml(report.reporter_name||"a student")}</div>
-      <div class="pr-field">What's wrong</div>
-      <div class="pr-snippet">${escapeHtml(report.reported_text||"")}</div>
-      ${report.suggested_text ? `<div class="pr-field">Suggested correction</div><div class="pr-snippet suggest">${escapeHtml(report.suggested_text)}</div>` : ""}
+      <div class="pr-field">PDF · ${escapeHtml(pdfRow.file_name||"PDF")}</div>
+      <div class="pr-field">Reported by a student · ${escapeHtml(rep.reported_text||"")}</div>
+      ${rep.suggested_text ? `<div class="pr-field">Suggested correction</div><div class="pr-snippet suggest">${escapeHtml(rep.suggested_text)}</div>` : ""}
       <div class="pr-field">Corrected page text</div>
-      <textarea id="frText" class="pr-ta" rows="8" spellcheck="false"></textarea>
+      <textarea id="frText" class="pr-ta" rows="10" spellcheck="false">${escapeHtml(currentText)}</textarea>
       <div class="pr-actions">
         <button class="btn secondary" type="button" onclick="this.closest('.pr-overlay').remove()">Cancel</button>
         <button class="btn secondary" type="button" id="frUseBtn">Use suggestion</button>
-        <button class="btn danger" type="button" id="frDismissBtn">Dismiss</button>
+        <button class="btn danger" type="button" id="frDismissBtn">Dismiss report</button>
         <button class="btn" type="button" id="frSaveBtn">Save & mark fixed</button>
       </div>
     </div>`;
   document.body.appendChild(overlay);
   const ta = document.getElementById("frText");
-  try{
-    const {fileName, text, raw} = await loadPageText(pdfId, report.page_number);
-    ta.value = text;
-    overlay.querySelector(".pr-chip").textContent = fileName;
-  }catch(error){
-    console.error("Load page text:", error);
-    showToast(friendlyError(error,"Could not load the page text."));
-    ta.value = "";
-  }
+  ta.focus();
+
   document.getElementById("frUseBtn").addEventListener("click",()=>{
-    if(report.suggested_text) ta.value = report.suggested_text;
+    if(rep.suggested_text) ta.value = rep.suggested_text;
   });
   document.getElementById("frDismissBtn").addEventListener("click",async()=>{
     if(!confirm("Dismiss this report without changing the PDF?")) return;
     overlay.remove();
-    await dismissPdfReport(report.id);
+    await dismissPdfReport(reportId);
+    viewer.pendingReportId = null; viewer.pendingReportPage = null;
+    updateReaderChrome();
   });
   document.getElementById("frSaveBtn").addEventListener("click",async()=>{
     const btn = document.getElementById("frSaveBtn");
     btn.disabled = true;
     try{
-      const {fileName, text, raw} = await loadPageText(pdfId, report.page_number);
-      const newRaw = pdfReplacePageText(raw, report.page_number, ta.value||"");
+      const newText = ta.value||"";
+      const newRaw = pdfReplacePageText(pdfRow.content_text, page, newText);
       const {error:updError} = await db.from("pdfs")
         .update({content_text: newRaw, formatted_pages: null})
         .eq("id", pdfId);
       if(updError) throw updError;
-      /* clear any cached formatting so every reader regains the fixed page */
+      /* clear cached formatting so every reader regains the fixed page */
       if(viewer.pdfId === pdfId){
         viewer.formattedPages = viewer.formattedPages || {};
-        delete viewer.formattedPages[String(report.page_number)];
-        if(reader.on && reader.page === report.page_number) readerSwapFormattedPage(report.page_number);
+        delete viewer.formattedPages[String(page)];
+        if(reader.on && reader.page === page) readerSwapFormattedPage(page);
       }
       const {error:repError} = await db.from("pdf_text_reports")
         .update({status:"fixed", resolved_by: currentUser.id, resolved_at: new Date().toISOString()})
-        .eq("id", report.id);
+        .eq("id", reportId);
       if(repError) throw repError;
       overlay.remove();
+      viewer.pendingReportId = null; viewer.pendingReportPage = null;
+      updateReaderChrome();
       showToast("Page fixed and report closed");
       await loadPdfReports();
       if(typeof loadHomeReportsCount === "function") loadHomeReportsCount();
