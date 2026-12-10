@@ -14,3 +14,31 @@ phone.
 
 The AI assistant setup (Groq key, Edge Function deployment, migration, knowledge
 base) is documented in [AI_CHAT_SETUP.md](AI_CHAT_SETUP.md).
+
+## Classes
+
+One Supabase project hosts every class. A profile carries `class_id`, and RLS
+scopes notices, assignments, class chat, community, case studies and class
+polls to that class. Notes, PDFs, test papers, MCQ practice, progress and the
+AI assistant are shared. There is one login for everyone; a new student joins
+once with an invite code.
+
+Useful admin SQL:
+
+```sql
+-- invite codes
+select name, invite_code from public.classes order by name;
+
+-- rename a class
+update public.classes set name = 'BAMS 2026' where name = 'Seniors';
+
+-- rotate a leaked code
+update public.classes set invite_code = 'SR-NEWCODE1' where name = 'Seniors';
+
+-- make a student the CR of their class
+update public.profiles set role = 'cr' where email = 'student@example.com';
+
+-- move a student between classes (admin only; the app blocks this)
+update public.profiles set class_id = (select id from public.classes where name = 'Juniors')
+where email = 'student@example.com';
+```

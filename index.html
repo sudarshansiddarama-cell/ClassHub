@@ -1147,6 +1147,20 @@ body.poll-modal-open{overflow:hidden}
   text-align:center;padding:40px 16px;background:transparent;
   border:1px dashed var(--border-strong);border-radius:10px;
 }
+/* One-time class join gate */
+#classGate{
+  position:fixed;inset:0;z-index:130;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(0,0,0,.62);
+}
+#classGate.open{display:flex}
+body.class-gate-open{overflow:hidden}
+.class-gate-card{
+  width:min(420px,100%);background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:22px;box-shadow:0 24px 80px rgba(0,0,0,.4);
+}
+.class-gate-card h2{margin:0 0 6px;font-size:18px;letter-spacing:-.02em}
+.class-gate-card p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.5}
+.class-gate-code{text-transform:uppercase;letter-spacing:.08em;font-family:var(--font-mono)}
 .auth-bar.compact{padding:6px 8px;margin-bottom:12px}
 .auth-bar.compact .auth-avatar{width:24px;height:24px}
 .auth-bar.compact .auth-info small{display:none}
@@ -3219,6 +3233,7 @@ Q: Next question... Ans: A
           <div>
             <h2 class="panel-title" style="margin:0" id="profileHeading">Your profile</h2>
             <p id="profileEmail" class="muted" style="margin:4px 0 0">Sign in with Google to edit your profile.</p>
+            <p id="profileClass" class="muted" style="margin:4px 0 0"></p>
           </div>
         </div>
         <label class="f-label" for="profileDisplayName">Display name</label>
@@ -3452,6 +3467,17 @@ Q: Next question... Ans: A
   <div class="up-track"><div class="up-fill" id="uploadProgressFill"></div></div>
   <div class="up-meta"><span id="uploadProgressDetail">Starting…</span><span id="uploadProgressPct">0%</span></div>
 </div>
+<div id="classGate" aria-modal="true" role="dialog" aria-labelledby="classGateTitle" aria-hidden="true">
+  <div class="class-gate-card">
+    <p class="poll-votes-kicker">One-time setup</p>
+    <h2 id="classGateTitle">Join your class</h2>
+    <p>Enter the class code your CR shared. It decides which notices, assignments, chat, community, case studies and polls you see.</p>
+    <input id="classGateCode" class="field class-gate-code" maxlength="32" placeholder="e.g. SR-1A2B3C4D" autocomplete="off" autocapitalize="characters" aria-label="Class code" onkeydown="if(event.key==='Enter'){event.preventDefault();joinClassWithCode();}">
+    <button class="btn full" id="classGateBtn" type="button" onclick="joinClassWithCode()">Join class</button>
+    <button class="btn ghost full" type="button" onclick="signOutStudent()" style="margin-top:8px">Sign out</button>
+    <div id="classGateStatus" class="status" aria-live="polite"></div>
+  </div>
+</div>
 <div id="toast" role="status"></div>
 <div id="noticeToast" role="status">
   <div class="nt-head"><svg class="ic ic-sm"><use href="#i-bell"/></svg><span id="noticeToastTitle">New notice</span></div>
@@ -3475,7 +3501,9 @@ const SUPABASE_KEY = "sb_publishable_EyHZW0-TGp2-LfsS3KHB5w_0mmjSCsY";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const MAX_PDF_SIZE = 50 * 1024 * 1024;
-const CR_USER_ID = "953bb1d4-b22e-4458-b618-d8d0d8681231";
+/* The signed-in student's profile: class membership + class role. */
+let currentProfile = null;
+function isCRUser(){ return !!(currentUser && currentProfile && currentProfile.role === "cr"); }
 
 /* VAPID public key for Web Push. The matching private key must be kept
    server-side (send-push Edge Function) and is NOT committed here. */
@@ -3826,6 +3854,96 @@ async function signOutStudent(){
   if(error){ setStatus("authStatus","Sign-out failed: "+friendlyError(error),"error"); return; }
   showToast("Signed out");
 }
+
+/* ================= CLASS MEMBERSHIP ================= */
+function updateClassGate(){
+  const gate = document.getElementById("classGate");
+  if(!gate) return;
+  const needsClass = !!currentUser && !!currentProfile && !currentProfile.class_id;
+  gate.classList.toggle("open", needsClass);
+  gate.setAttribute("aria-hidden", needsClass ? "false" : "true");
+  document.body.classList.toggle("class-gate-open", needsClass);
+  if(needsClass) setTimeout(()=>document.getElementById("classGateCode")?.focus(), 60);
+}
+async function loadCurrentProfile(){
+  if(!currentUser){
+    currentProfile = null;
+    updateClassGate();
+    return;
+  }
+  const userId = currentUser.id;
+  try{
+    const {data, error} = await db.from("profiles")
+      .select("id, display_name, class_id, role")
+      .eq("id", userId).maybeSingle();
+    if(error) throw error;
+    if(!currentUser || currentUser.id !== userId) return;
+    let className = "";
+    if(data && data.class_id){
+      const {data:cls, error:classError} = await db.rpc("my_class");
+      if(classError) console.warn("Class lookup:", classError.message);
+      else className = (cls && cls.name) || "";
+    }
+    currentProfile = data ? {
+      id: data.id,
+      display_name: data.display_name,
+      class_id: data.class_id,
+      role: data.role,
+      class_name: className
+    } : null;
+  }catch(error){
+    console.error("Profile load:", error);
+    currentProfile = null;
+  }
+  updateClassGate();
+  applyProfilePermissions();
+}
+function applyProfilePermissions(){
+  const cr = isCRUser();
+  document.getElementById("noticeCompose")?.classList.toggle("auth-hidden", !cr);
+  document.getElementById("assignmentCompose")?.classList.toggle("auth-hidden", !cr);
+  if(typeof updateComposerIdentity === "function") updateComposerIdentity();
+  if(typeof updatePollComposerVisibility === "function") updatePollComposerVisibility();
+  const classLine = document.getElementById("profileClass");
+  if(classLine) classLine.textContent = currentProfile?.class_name ? "Class: " + currentProfile.class_name : "";
+  if(currentProfile) loadNotices();
+  /* Re-render views whose menus depend on the CR role. */
+  if(currentPage === "notes") renderNotesView();
+  else if(currentPage === "pdfs") renderTestPapersView();
+  else if(currentPage === "progress") renderProgressView();
+  if(currentPage === "accounts") renderAccountsDirectory();
+  if(currentPage === "assignments") loadAssignments();
+}
+async function joinClassWithCode(){
+  const input = document.getElementById("classGateCode");
+  const button = document.getElementById("classGateBtn");
+  const code = (input?.value || "").trim();
+  if(!code){ setStatus("classGateStatus","Enter your class code.","error"); return; }
+  button.disabled = true;
+  setStatus("classGateStatus","Joining…");
+  try{
+    const {data, error} = await db.rpc("join_class", { p_code: code });
+    if(error) throw error;
+    /* Hide the gate even if the profile refresh fails; the page reload will
+       fix any stale display next time. */
+    currentProfile = Object.assign({}, currentProfile, {
+      class_id: data?.class_id || null,
+      class_name: data?.class_name || ""
+    });
+    await loadCurrentProfile();
+    if(!currentProfile?.class_id) throw new Error("Could not read your class. Please try again.");
+    if(input) input.value = "";
+    setStatus("classGateStatus","");
+    showToast("Welcome to " + (currentProfile.class_name || "your class"));
+    openSection(currentPage);
+  }catch(error){
+    console.error("Join class:", error);
+    setStatus("classGateStatus", friendlyError(error,"Could not join that class."),"error");
+  }finally{
+    button.disabled = false;
+  }
+}
+
 let authSyncedUserId = undefined;
 let authUiVersion = 0;
 
@@ -3844,6 +3962,10 @@ async function syncAuth(user){
 async function updateAuthUI(user){
   const version = ++authUiVersion;
   currentUser = user || null;
+  if(!user){
+    currentProfile = null;
+    updateClassGate();
+  }
   updateComposerIdentity();
   updateComposerState();
   if(currentPage === "progress") renderProgressView();
@@ -3877,9 +3999,9 @@ async function updateAuthUI(user){
   if(chatSendButton) chatSendButton.disabled = !user;
   document.getElementById("chatForm")?.classList.toggle("auth-hidden", !user);
   const noticeCompose = document.getElementById("noticeCompose");
-  if(noticeCompose) noticeCompose.classList.toggle("auth-hidden", !user || user.id !== CR_USER_ID);
+  if(noticeCompose) noticeCompose.classList.toggle("auth-hidden", !user || !isCRUser());
   const assignmentCompose = document.getElementById("assignmentCompose");
-  if(assignmentCompose) assignmentCompose.classList.toggle("auth-hidden", !user || user.id !== CR_USER_ID);
+  if(assignmentCompose) assignmentCompose.classList.toggle("auth-hidden", !user || !isCRUser());
   document.getElementById("aiContextRow")?.classList.toggle("auth-hidden", !user);
 
   if(!user){
@@ -3932,6 +4054,8 @@ async function updateAuthUI(user){
   }catch(e){ console.error("Profile setup:", e); }
 
   if(version !== authUiVersion) return;   /* another auth change happened meanwhile */
+  await loadCurrentProfile();
+  if(version !== authUiVersion) return;
   try{ resetAiChat(); }catch(e){ console.error(e); }
   if(currentPage==="ai"){ try{ await openAiChat(); }catch(e){ console.error(e); } }
   try{ if(currentPage==="community") await window.loadCommunityPosts(); }catch(e){ console.error(e); }
@@ -3971,6 +4095,8 @@ async function loadStudentProfile(){
   if(!currentUser){
     document.getElementById("profileHeading").textContent = "Your profile";
     document.getElementById("profileEmail").textContent = "Sign in with Google to edit your profile.";
+    const classLine = document.getElementById("profileClass");
+    if(classLine) classLine.textContent = "";
     ["profileDisplayName","profileBio","profileStatus"].forEach(id=>document.getElementById(id).value="");
     setAvatar("profileAvatar","profileAvatarFb","", "");
     saveButton.disabled = true;
@@ -3991,6 +4117,8 @@ async function loadStudentProfile(){
 
     document.getElementById("profileHeading").textContent = data?.display_name || fallbackName;
     document.getElementById("profileEmail").textContent = currentUser.email || "Signed in with Google";
+    const classLine = document.getElementById("profileClass");
+    if(classLine) classLine.textContent = currentProfile?.class_name ? "Class: " + currentProfile.class_name : "";
     document.getElementById("profileDisplayName").value = data?.display_name || fallbackName;
     document.getElementById("profileBio").value = data?.bio || "";
     document.getElementById("profileStatus").value = data?.status || "";
@@ -4233,7 +4361,7 @@ function pdfItem(file,{readMode = true} = {}){
     rescan.addEventListener("click", ()=>rescanPdf(file, rescan));
     actions.appendChild(rescan);
   }
-  if(file.id && currentUser && currentUser.id === CR_USER_ID){
+  if(file.id && currentUser && isCRUser()){
     const ren = makeElement("button","link-btn","Rename");
     ren.type = "button"; ren.style.cursor = "pointer";
     ren.title = "Rename this PDF (CR only)";
@@ -4306,7 +4434,7 @@ function pdfStoragePath(url){
   return decodeURIComponent(raw.slice(index + marker.length).split("?")[0]);
 }
 async function deletePdf(file, button){
-  if(!currentUser || currentUser.id !== CR_USER_ID){
+  if(!currentUser || !isCRUser()){
     showToast("Only the CR can delete PDFs");
     return;
   }
@@ -4334,7 +4462,7 @@ async function deletePdf(file, button){
 
 /* ---------------- CR-only: rename / move / edit test papers ---------------- */
 async function renamePaper(file){
-  if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can rename PDFs"); return; }
+  if(!currentUser || !isCRUser()){ showToast("Only the CR can rename PDFs"); return; }
   const n = prompt("Rename this PDF to:", file.file_name || "");
   if(!n || n.trim() === (file.file_name||"")) return;
   const name = n.trim();
@@ -4347,7 +4475,7 @@ async function renamePaper(file){
   }catch(error){ showToast(friendlyError(error,"Could not rename PDF.")); }
 }
 async function movePaper(file){
-  if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can move PDFs"); return; }
+  if(!currentUser || !isCRUser()){ showToast("Only the CR can move PDFs"); return; }
   if(!selectedTestCategory){ showToast("No collection context."); return; }
   const {data,error} = await db.from("test_paper_folders").select("*").eq("category",selectedTestCategory).order("folder_name",{ascending:true});
   if(error) throw error;
@@ -4388,7 +4516,7 @@ async function movePaper(file){
   }
 }
 async function changePdfSubject(file){
-  if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can move PDFs"); return; }
+  if(!currentUser || !isCRUser()){ showToast("Only the CR can move PDFs"); return; }
   const overlay = document.createElement("div");
   overlay.style.position="fixed"; overlay.style.inset=0; overlay.style.background="rgba(0,0,0,.5)";
   overlay.style.zIndex="210"; overlay.style.display="flex"; overlay.style.alignItems="center"; overlay.style.justifyContent="center";
@@ -4462,7 +4590,7 @@ async function changePdfSubject(file){
   document.body.appendChild(overlay);
 }
 async function renameFolder(folder){
-  if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can rename folders"); return; }
+  if(!currentUser || !isCRUser()){ showToast("Only the CR can rename folders"); return; }
   const n = prompt("Rename folder to:", folder.folder_name||"");
   if(!n || n.trim() === (folder.folder_name||"")) return;
   const name = n.trim();
@@ -4475,7 +4603,7 @@ async function renameFolder(folder){
   }catch(error){ showToast(friendlyError(error,"Could not rename folder.")); }
 }
 async function openPaperEditor(file){
-  if(!currentUser || currentUser.id !== CR_USER_ID){ showToast("Only the CR can edit PDF text"); return; }
+  if(!currentUser || !isCRUser()){ showToast("Only the CR can edit PDF text"); return; }
   const overlay = document.createElement("div");
   overlay.style.position="fixed"; overlay.style.inset=0; overlay.style.background="rgba(0,0,0,.5)";
   overlay.style.zIndex="210"; overlay.style.display="flex"; overlay.style.alignItems="center"; overlay.style.justifyContent="center";
@@ -4852,7 +4980,7 @@ async function loadTestFolders(){
         selectedTestFolder = folder;
         renderTestPapersView();
       });
-      if(currentUser && currentUser.id === CR_USER_ID){
+      if(currentUser && isCRUser()){
         const rn = makeElement("button","link-btn","Rename");
         rn.type = "button"; rn.style.cursor = "pointer";
         rn.title = "Rename this folder (CR only)";
@@ -5511,7 +5639,7 @@ function parsePdfPageText(contentText){
 }
 async function quickMapPdfTopics(pdfId, subject, options){
   options = options || {};
-  if(!currentUser || currentUser.id !== CR_USER_ID) throw new Error("Only the CR can map topics.");
+  if(!currentUser || !isCRUser()) throw new Error("Only the CR can map topics.");
   const {data:pdf,error:pdfError} = await db.from("pdfs").select("id,content_text").eq("id",pdfId).maybeSingle();
   if(pdfError) throw pdfError;
   if(!pdf || !pdf.content_text) throw new Error("This PDF has no extracted text to match.");
@@ -7449,7 +7577,7 @@ async function loadCasePhotos(){
 
 /* ================= NOTICES ================= */
 async function addNotice(){
-  if(!currentUser || currentUser.id !== CR_USER_ID){
+  if(!currentUser || !isCRUser()){
     setStatus("noticeStatus","Only the class representative can publish notices.","error");
     return;
   }
@@ -7475,6 +7603,12 @@ async function addNotice(){
 async function loadNotices(){
   const list = document.getElementById("noticesList");
   if(!list) return;
+  if(!currentUser){
+    unreadNotices = 0;
+    updateBellBadge();
+    list.replaceChildren(makeEmptyState("Sign in to see your class notices.","i-bell"));
+    return;
+  }
   skeletonList(list);
   try{
     const {data,error} = await db.from("notices").select("*").order("created_at",{ascending:false});
@@ -7728,7 +7862,7 @@ function assignmentDueLabel(due){
   return "Due " + date.toLocaleDateString([], {day:"numeric",month:"short",year:"numeric"});
 }
 async function addAssignment(){
-  if(!currentUser || currentUser.id !== CR_USER_ID){
+  if(!currentUser || !isCRUser()){
     setStatus("assignmentStatus","Only the class representative can post assignments.","error");
     return;
   }
@@ -7759,6 +7893,10 @@ async function addAssignment(){
 async function loadAssignments(){
   const list = document.getElementById("assignmentsList");
   if(!list) return;
+  if(!currentUser){
+    list.replaceChildren(makeEmptyState("Sign in to see your class assignments.","i-grad"));
+    return;
+  }
   skeletonList(list);
   try{
     const {data,error} = await db.from("notices").select("*")
@@ -7801,7 +7939,7 @@ async function loadAssignments(){
       }
       card.appendChild(icon);
       card.appendChild(info);
-      if(currentUser && currentUser.id === CR_USER_ID){
+      if(currentUser && isCRUser()){
         const actions = makeElement("div","item-actions");
         const del = makeElement("button","link-btn danger","Delete");
         del.type = "button";
@@ -7818,7 +7956,7 @@ async function loadAssignments(){
   }
 }
 async function deleteAssignment(id, button){
-  if(!currentUser || currentUser.id !== CR_USER_ID){
+  if(!currentUser || !isCRUser()){
     showToast("Only the CR can delete assignments");
     return;
   }
@@ -8783,7 +8921,7 @@ function updateComposerState(){
 function updateComposerIdentity(){
   const chip = document.getElementById("composePrivacy");
   if(!chip) return;
-  const isCR = !!currentUser && currentUser.id === CR_USER_ID;
+  const isCR = !!currentUser && isCRUser();
   chip.classList.toggle("is-cr", isCR);
   chip.innerHTML = isCR
     ? `<svg class="ic"><use href="#i-user"/></svg><span>Posting as CR — name visible</span>`
@@ -8989,8 +9127,8 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
   const card = makeElement("div","post-card");
   card.dataset.postId = post.id;
   /* ===== HEADER ===== */
-  const isCR = !!post.author_id && post.author_id === CR_USER_ID;
-  const crName = authorNames[CR_USER_ID] || "CR";
+  const isCR = !!post.author_id;
+  const crName = authorNames[post.author_id] || "CR";
 
   const header = makeElement("div","post-header");
 
@@ -9056,7 +9194,7 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
   }
   addMenuItem("i-share","Share",()=>sharePost(post));
   /* Only the CR sees Delete. Non-CR posts have no delete control at all. */
-  if(currentUser && currentUser.id === CR_USER_ID && post.can_delete){
+  if(currentUser && isCRUser() && post.can_delete){
     addMenuItem("i-trash","Delete post",()=>deletePost(post.id, card),true);
   }
 
@@ -9216,9 +9354,9 @@ function buildPostCard(post, authorNames, likeCounts, myLikes, commentMap){
     cWrap.appendChild(list);
 
     const compose = makeElement("div","comment-compose");
-    const cAvatar = makeElement("div","comment-avatar" + ((!!currentUser && currentUser.id === CR_USER_ID) ? " cr" : " anon"));
-    if(!!currentUser && currentUser.id === CR_USER_ID){
-      cAvatar.textContent = initials(CR_USER_ID ? (authorNames[CR_USER_ID] || "CR") : "CR");
+    const cAvatar = makeElement("div","comment-avatar" + (isCRUser() ? " cr" : " anon"));
+    if(isCRUser()){
+      cAvatar.textContent = initials(currentProfile?.display_name || "CR");
     } else {
       cAvatar.style.display = "none";
     }
@@ -9333,7 +9471,7 @@ async function sharePost(post){
 
 async function deletePost(postId, cardElement){
   if(!currentUser) return;
-  if(currentUser.id !== CR_USER_ID){ showToast("Only the CR can delete posts"); return; }
+  if(!isCRUser()){ showToast("Only the CR can delete posts"); return; }
   if(!confirm("Delete this post permanently?")) return;
 
   try {
@@ -9403,7 +9541,7 @@ window.publishCommunityPost = async function(){
       }
     }
     
-    const canBeNamed = currentUser.id === CR_USER_ID;
+    const canBeNamed = isCRUser();
     const {error} = await db.from("community_posts").insert({
       author_id: currentUser.id, content, is_anonymous: !canBeNamed,
       media_url: mediaUrl, media_type: mediaType
@@ -9444,7 +9582,7 @@ function pollErrorMessage(error){
 function updatePollComposerVisibility(){
   const button = document.getElementById("newPollBtn");
   const panel = document.getElementById("pollCreatePanel");
-  const isCR = !!currentUser && currentUser.id === CR_USER_ID;
+  const isCR = !!currentUser && isCRUser();
   if(button) button.style.display = isCR ? "inline-flex" : "none";
   if(!isCR && panel) panel.style.display = "none";
 }
@@ -9500,7 +9638,7 @@ function addPollOptionRow(value=""){
 function togglePollCreator(force){
   const panel = document.getElementById("pollCreatePanel");
   if(!panel) return;
-  if(!currentUser || currentUser.id !== CR_USER_ID){
+  if(!currentUser || !isCRUser()){
     showToast("Only the CR can create class polls");
     return;
   }
@@ -9514,7 +9652,7 @@ function togglePollCreator(force){
 }
 
 async function publishPoll(){
-  if(!currentUser || currentUser.id !== CR_USER_ID){
+  if(!currentUser || !isCRUser()){
     showToast("Only the CR can create class polls");
     return;
   }
@@ -9594,7 +9732,7 @@ window.loadPolls = async function(){
 
     container.replaceChildren();
     if(!polls.length){
-      const message = currentUser.id === CR_USER_ID
+      const message = isCRUser()
         ? "No class polls yet. Tap New poll to start one."
         : "No class polls yet. Your CR can start one.";
       container.appendChild(makeEmptyState(message,"i-poll"));
@@ -9739,7 +9877,7 @@ async function togglePollClosed(poll){
 }
 
 async function openPollVotes(poll){
-  if(!currentUser || currentUser.id !== CR_USER_ID){
+  if(!currentUser || !isCRUser()){
     showToast("Only the CR can pull poll votes");
     return;
   }
@@ -10002,7 +10140,7 @@ async function loadProgressData({silent=false}={}){
       }catch(e){ console.warn("Linked PDF load failed:", e.message); }
     }
     /* ---- Fetch mapping dashboard data (CR only) ---- */
-    if(currentUser.id === CR_USER_ID){
+    if(isCRUser()){
       try{
         const [pdfsRes, statsRes] = await Promise.all([
           db.from("pdfs").select("id,file_name,subject,created_at").order("subject",{ascending:true}).order("created_at",{ascending:true}),
@@ -10276,7 +10414,7 @@ function renderProgressSyllabus(metrics){
   const panel = makeElement("div","panel");
   panel.appendChild(makeElement("h2","panel-title","Syllabus progress"));
   panel.appendChild(makeElement("p","muted","Tap a topic to cycle Unread → Read → Completed. Chapters open to show their topics."));
-  const isCR = !!currentUser && currentUser.id === CR_USER_ID;
+  const isCR = !!currentUser && isCRUser();
   if(isCR){
     const form = makeElement("div","progress-add-topic");
     const subject = document.createElement("select");
@@ -10570,7 +10708,7 @@ async function cycleTopicStatus(topic,button){
   }
 }
 async function addSyllabusTopic(select,input,button){
-  if(!currentUser || currentUser.id !== CR_USER_ID){
+  if(!currentUser || !isCRUser()){
     showToast("Only the CR can add syllabus topics");
     return;
   }
@@ -10593,7 +10731,7 @@ async function addSyllabusTopic(select,input,button){
   }
 }
 async function deleteSyllabusTopic(topic){
-  if(!currentUser || currentUser.id !== CR_USER_ID){
+  if(!currentUser || !isCRUser()){
     showToast("Only the CR can remove syllabus topics");
     return;
   }
@@ -11841,7 +11979,7 @@ function renderAccountsDirectory(){
     if(p.status) identity.appendChild(makeElement("div","account-status",p.status));
     head.append(avatarWrap,identity);
     card.appendChild(head);
-    if(currentUser && currentUser.id === CR_USER_ID){
+    if(currentUser && isCRUser()){
       card.appendChild(makeElement("p","account-email",p.email || "Gmail unavailable"));
     }
     if(p.bio) card.appendChild(makeElement("p","account-bio",p.bio));
