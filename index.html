@@ -7329,9 +7329,11 @@ function readerVerseBox(block){
 /* Damaged or Devanagari lines are shown as a crop of the rendered page:
    the PDF's glyphs are correct even where its ToUnicode map is not. */
 async function readerPaintCrops(pg, blocks, gen){
-  /* Only crop actual shlokas: multi-line Devanagari verse blocks. Single
-     Sanskrit words in body text (e.g. "Jnanadikarana") must stay as text. */
-  const targets = blocks.filter(b=>b.crop && !b.canvas && b.lines && b.lines.length >= 2 && readerDevCount(b.text||"") > 0);
+  /* Crop every damaged text block (broken ToUnicode glyphs show as
+     replacement characters or split conjuncts when rendered as text).
+     Regular Sanskrit words in body text stay as text — they only get
+     cropped if the PDF's text layer is actually damaged for them. */
+  const targets = blocks.filter(b=>b.crop && !b.canvas);
   if(!targets.length) return;
   let full = null;
   try{
