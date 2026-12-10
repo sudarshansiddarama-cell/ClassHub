@@ -7329,7 +7329,9 @@ function readerVerseBox(block){
 /* Damaged or Devanagari lines are shown as a crop of the rendered page:
    the PDF's glyphs are correct even where its ToUnicode map is not. */
 async function readerPaintCrops(pg, blocks, gen){
-  const targets = blocks.filter(b=>b.crop && !b.canvas);
+  /* Only crop actual shlokas: multi-line Devanagari verse blocks. Single
+     Sanskrit words in body text (e.g. "Jnanadikarana") must stay as text. */
+  const targets = blocks.filter(b=>b.crop && !b.canvas && b.lines && b.lines.length >= 2 && readerDevCount(b.text||"") > 0);
   if(!targets.length) return;
   let full = null;
   try{
@@ -7349,7 +7351,8 @@ async function readerPaintCrops(pg, blocks, gen){
     if(gen !== reader.gen) return;
     const s = vp.scale;   /* viewport coords from getViewport({scale:1}) are already y-down */
     for(const b of targets){
-      const padX = 4, padY = 4;
+      /* Tighter vertical padding: no above/below text leakage into the shloka image. */
+      const padX = 2, padY = 1;
       const sx = Math.max(0, (b.box.x0 - padX) * s);
       const sy = Math.max(0, (b.box.top - padY) * s);
       const sw = Math.min(W - sx, (b.box.x1 - b.box.x0 + padX * 2) * s);
