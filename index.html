@@ -6364,22 +6364,16 @@ async function readerBuildPageJob(n, s){
     const info = await readerExtractPage(pg, n, gen);
     if(s.closed || gen !== reader.gen) return;
     const rawBlocks = info.blocks;
-    /* Only damaged non-Devanagari lines are painted as page crops. Shloka
-       (Devanagari) lines now render as normal text like everything else. */
-    const nonDevCrops = rawBlocks.filter(b=>b.crop && readerDevCount(b.text||"") === 0);
-    const hasCrop = nonDevCrops.length > 0;
+    const hasCrop = rawBlocks.some(b=>b.crop);
     if(hasCrop){
-      await readerPaintCrops(pg, nonDevCrops, gen);
+      await readerPaintCrops(pg, rawBlocks, gen);
       if(s.closed || gen !== reader.gen) return;
     }
 
     const autoOriginal = info.table || (info.graphics && info.lines <= 18);
-    /* Prefer the AI-cleaned page when it exists. Tables, diagrams and rotated
-       scans keep the layout-aware raw extraction. Sanskrit/shloka pages now
-       render as normal text like everything else (can be undone if a glyph
-       shows badly — the crop path is still used for damaged non-Devanagari
-       text). */
-    const canUseFormatted = !hasCrop && !autoOriginal;
+    /* Prefer the AI-cleaned page when it exists. Tables, diagrams, rotated
+       scans and Sanskrit pages keep the layout-aware raw extraction. */
+    const canUseFormatted = !hasCrop && !autoOriginal && !readerBlocksAreDevanagari(rawBlocks);
     const formatted = readerFormattedTextFor(n);
     const parsedFormatted = canUseFormatted && formatted ? readerParseFormattedPage(formatted) : [];
     const formattedUsed = parsedFormatted.length > 0;
