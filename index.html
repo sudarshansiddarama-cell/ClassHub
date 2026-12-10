@@ -6364,21 +6364,37 @@ async function readerBuildPageJob(n, s){
     const info = await readerExtractPage(pg, n, gen);
     if(s.closed || gen !== reader.gen) return;
     const rawBlocks = info.blocks;
-    const hasCrop = rawBlocks.some(b=>b.crop);
-    if(hasCrop){
-      await readerPaintCrops(pg, rawBlocks, gen);
-      if(s.closed || gen !== reader.gen) return;
-    }
+    const hasDevanagari = rawBlocks.some(b=>readerDevCount(b.text||"")>0);
+    let canUseFormatted=false, formattedUsed=false, formattedEmpty=false, autoOriginal=false;
 
-    const autoOriginal = info.table || (info.graphics && info.lines <= 18);
-    /* Prefer the AI-cleaned page when it exists. Tables, diagrams, rotated
-       scans and Sanskrit pages keep the layout-aware raw extraction. */
-    const canUseFormatted = !hasCrop && !autoOriginal && !readerBlocksAreDevanagari(rawBlocks);
-    const formatted = readerFormattedTextFor(n);
-    const parsedFormatted = canUseFormatted && formatted ? readerParseFormattedPage(formatted) : [];
-    const formattedUsed = parsedFormatted.length > 0;
-    const formattedEmpty = canUseFormatted && !!formatted && !formattedUsed;
-    let blocks = formattedUsed ? parsedFormatted : rawBlocks;
+    /* Devanagari matras extend above and below the text line. Tight verse
+       crops cut off the top/bottom of shlokas, so render the whole page as
+       one image — exactly like opening the PDF outside the app. */
+    if(hasDevanagari){
+      const node = await readerPageImage(pg, gen);
+      if(s.closed || gen !== reader.gen) return;
+      if(node){
+        blocks = [{type:"image", node:node, pageImage:true}];
+      }else{
+        blocks = [{type:"note", text:"This page has no readable text layer. Use the PDF view for the original page."}];
+      }
+    }else{
+      const hasCrop = rawBlocks.some(b=>b.crop);
+      if(hasCrop){
+        await readerPaintCrops(pg, rawBlocks, gen);
+        if(s.closed || gen !== reader.gen) return;
+      }
+
+      autoOriginal = info.table || (info.graphics && info.lines <= 18);
+      /* Prefer the AI-cleaned page when it exists. Tables, diagrams, rotated
+         scans and Sanskrit pages keep the layout-aware raw extraction. */
+      canUseFormatted = !hasCrop && !autoOriginal && !readerBlocksAreDevanagari(rawBlocks);
+      const formatted = readerFormattedTextFor(n);
+      const parsedFormatted = canUseFormatted && formatted ? readerParseFormattedPage(formatted) : [];
+      formattedUsed = parsedFormatted.length > 0;
+      formattedEmpty = canUseFormatted && !!formatted && !formattedUsed;
+      blocks = formattedUsed ? parsedFormatted : rawBlocks;
+    }
 
     const frag = document.createDocumentFragment();
     if(n > 1) frag.appendChild(makeElement("div","rd-divider","Page " + n));
@@ -6397,13 +6413,15 @@ async function readerBuildPageJob(n, s){
     sec.style.minHeight = "";
     const imageOnly = blocks.some(b=>b.type === "image");
     sec.dataset.original = imageOnly ? "page" : "0";
-    sec.dataset.formatted = formattedUsed ? "1"
-      : (formattedEmpty ? "empty" : (canUseFormatted ? "0" : "skip"));
+    sec.dataset.formatted = hasDevanagari ? "image"
+      : (formattedUsed ? "1" : (formattedEmpty ? "empty" : (canUseFormatted ? "0" : "skip")));
     reader.built.add(n);
     reader.failed.delete(n);
     updateReaderChrome();
 
-    if(autoOriginal && !imageOnly){
+    if(hasDevanagari){
+      /* Full page image: nothing more to do. */
+    }else if(autoOriginal && !imageOnly){
       await readerSetOriginal(n, true, {pg:pg, gen:gen, kind:info.table ? "table" : "graphics"});
     }else if(!imageOnly && reader.originalPages.has(n)){
       /* Page was rebuilt (after reflow/prune): restore the user's choice
@@ -6412,7 +6430,7 @@ async function readerBuildPageJob(n, s){
     }
     /* Nothing cached yet: format this page in the background and swap it in
        when the AI answers. The raw text is already readable meanwhile. */
-    if(canUseFormatted && !formattedUsed && !formattedEmpty){
+    if(!hasDevanagari && canUseFormatted && !formattedUsed && !formattedEmpty){
       if(readerFormattedTextFor(n)) setTimeout(()=>readerSwapFormattedPage(n), 0);
       else readerRequestFormat(n);
     }
