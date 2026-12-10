@@ -69,7 +69,7 @@ body{
   transition:background-color .12s,color .12s;
 }
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
 button:disabled{opacity:.45;cursor:not-allowed}
 h1,h2,h3,h4{font-family:var(--font-sans);font-weight:600;letter-spacing:-.03em;margin:0}
 p{margin:0}
@@ -79,7 +79,6 @@ a{color:inherit}
 ::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
 ::-webkit-scrollbar-thumb:hover{background:var(--muted2)}
 ::-webkit-scrollbar-track{background:transparent}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .mono{font-family:var(--font-mono)}
 
 /* ---------- ICONS ---------- */
@@ -149,6 +148,7 @@ a{color:inherit}
 .side-link:hover{background:var(--surface);color:var(--text)}
 .side-link .ic{width:16px;height:16px}
 .side-link.active{background:var(--surface);color:var(--text);border:0}
+.side-link:active:not(.active){background:var(--surface-hover)}
 .side-link.active::before{
   content:"";position:absolute;left:0;top:50%;width:2px;height:14px;
   transform:translateY(-50%);border-radius:0;background:var(--accent);
@@ -287,6 +287,7 @@ label.f-label{
 .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
 .btn.ghost:hover:not(:disabled){background:var(--surface);border-color:var(--border-strong);color:var(--text)}
 .btn.full{width:100%}
+.btn:active:not(:disabled){transform:scale(0.975);transition:transform 0.05s}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 
 /* ---------- SEARCH ---------- */
@@ -1828,7 +1829,6 @@ body::before{display:none}
 body::after{display:none}
 .app-shell{position:relative}
 ::selection{background:var(--accent);color:var(--accent-ink)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:4px}
 ::-webkit-scrollbar-thumb:hover{background:var(--muted2)}
