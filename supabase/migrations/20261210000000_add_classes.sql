@@ -136,6 +136,12 @@ $function$;
 revoke update on public.profiles from anon, authenticated;
 grant update (display_name, avatar_url, bio, status) on public.profiles to authenticated;
 
+-- The old role guard hardcoded the original CR's user id and even blocked
+-- admin SQL from promoting a CR in another class. Column-level grants are the
+-- client boundary now, so drop the hardcoded trigger. The insert guard (new
+-- profiles start as student) and the self-change guard stay in place.
+drop trigger if exists protect_profile_role_trigger on public.profiles;
+
 drop policy if exists "Students create their own profile" on public.profiles;
 create policy "Students create their own profile"
   on public.profiles for insert

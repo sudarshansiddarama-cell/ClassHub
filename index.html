@@ -1094,6 +1094,33 @@ body.poll-modal-open{overflow:hidden}
   background:var(--surface);border:1px solid var(--border);color:var(--muted);
 }
 .assignment-chip.due{color:var(--accent);background:var(--accent-soft);border-color:transparent}
+.assignment-progress{font-size:11px;color:var(--muted);margin-top:7px}
+.assignment-done-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);border-radius:99px;padding:6px 10px;
+  font-size:11px;font-weight:600;white-space:nowrap;
+}
+.assignment-done-btn .ic{width:13px;height:13px}
+.assignment-done-btn.is-done{color:var(--accent);border-color:transparent;background:var(--accent-soft)}
+.assignment-done-btn:disabled{opacity:.6}
+
+/* ---------- CLASS TIMETABLE ---------- */
+.tt-day{margin-top:16px}
+.tt-day:first-child{margin-top:0}
+.tt-day-head{
+  display:flex;align-items:center;gap:8px;margin:0 2px 4px;
+  font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);
+}
+.tt-today-badge{
+  font-size:9px;font-weight:800;letter-spacing:.06em;
+  color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 7px;
+}
+.tt-day .item:last-child{border-bottom:0}
+.tt-time{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tt-time-now{color:var(--accent);font-weight:700}
+.tt-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#ttDay{-webkit-appearance:auto;appearance:auto}
 
 /* ---------- AI CONTEXT TOGGLES ---------- */
 .ai-context-row{display:flex;flex-wrap:wrap;gap:6px;max-width:900px;margin:0 auto 6px}
@@ -2223,6 +2250,7 @@ html[data-theme="dark"] #home .tone-community{--dash-ic-bg:#0E2231;--dash-ic-ink
 html[data-theme="dark"] #home .tone-polls{--dash-ic-bg:#241631;--dash-ic-ink:#D4ACF8;--dash-ic-border:#412C57}
 html[data-theme="dark"] #home .tone-cases{--dash-ic-bg:#11251A;--dash-ic-ink:#8EDCA9;--dash-ic-border:#254530}
 html[data-theme="dark"] #home .tone-progress{--dash-ic-bg:#1B2410;--dash-ic-ink:#C8E08A;--dash-ic-border:#36441F}
+html[data-theme="dark"] #home .tone-timetable{--dash-ic-bg:#0E2430;--dash-ic-ink:#87D9F0;--dash-ic-border:#1D4050}
 html[data-theme="dark"] #home .tone-smart{--dash-ic-bg:#11251A;--dash-ic-ink:#8EDCA9;--dash-ic-border:#254530}
 
 /* Colourful-but-quiet icon tiles for light mode only. */
@@ -2238,6 +2266,7 @@ html[data-theme="light"] #home .tone-community{--dash-ic-bg:#E7F3FA;--dash-ic-in
 html[data-theme="light"] #home .tone-polls{--dash-ic-bg:#F4ECFC;--dash-ic-ink:#7A2CB5;--dash-ic-border:#EADFF6}
 html[data-theme="light"] #home .tone-cases{--dash-ic-bg:#E8F5EE;--dash-ic-ink:#15734B;--dash-ic-border:#D8EDE2}
 html[data-theme="light"] #home .tone-progress{--dash-ic-bg:#F0F6DF;--dash-ic-ink:#526B10;--dash-ic-border:#E0EAC4}
+html[data-theme="light"] #home .tone-timetable{--dash-ic-bg:#E6F4FA;--dash-ic-ink:#0B6E8A;--dash-ic-border:#D6EBF4}
 html[data-theme="light"] #home .tone-smart{--dash-ic-bg:#E8F5EE;--dash-ic-ink:#15734B;--dash-ic-border:#D8EDE2}
 
 /* ---------- HOME HEADER ---------- */
@@ -2717,6 +2746,7 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
   <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 6.5C10 4.8 7.3 4 4 4v15c3.3 0 6 .8 8 2.5 2-1.7 4.7-2.5 8-2.5V4c-3.3 0-6 .8-8 2.5z"/><path d="M12 6.5v15"/><path d="M7 8.5c1.2 0 2.4.2 3.5.7M7 12c1.2 0 2.4.2 3.5.7"/></symbol>
   <symbol id="i-notebook" viewBox="0 0 24 24"><rect x="6" y="3" width="14" height="18" rx="2.5"/><path d="M6 8H4M6 12H4M6 16H4"/><path d="M10 8h6M10 12h6M10 16h4"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="11" cy="13" r="7"/><circle cx="11" cy="13" r="3"/><path d="m14 10 6-6"/><path d="M16 4h4v4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></symbol>
   <symbol id="i-chat-dots" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" stroke-width="2.4"/></symbol>
   <symbol id="i-community" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-.8C3 16.6 5.7 14.5 9 14.5s6 2.1 6 4.7v.8"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 14.7c.5-.1 1-.2 1.5-.2 2.8 0 5 1.7 5 4v.5"/></symbol>
 </svg>
@@ -2755,6 +2785,7 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
     <button class="side-link" data-page="photos" onclick="openSection('photos')"><svg class="ic"><use href="#i-image"/></svg>Case Studies</button>
     <button class="side-link" data-page="notices" onclick="openSection('notices')"><svg class="ic"><use href="#i-bell"/></svg>Notices</button>
     <button class="side-link" data-page="assignments" onclick="openSection('assignments')"><svg class="ic"><use href="#i-grad"/></svg>Assignments</button>
+    <button class="side-link" data-page="timetable" onclick="openSection('timetable')"><svg class="ic"><use href="#i-calendar"/></svg>Timetable</button>
     <button class="side-link" data-page="chat" onclick="openSection('chat')"><svg class="ic"><use href="#i-chat"/></svg>Class Chat</button>
     <button class="side-link" data-page="ai" onclick="openSection('ai')"><svg class="ic"><use href="#i-spark"/></svg>AI Assistant</button>
     <button class="side-link" data-page="community" onclick="openSection('community')"><svg class="ic"><use href="#i-users"/></svg>Community</button>
@@ -2824,6 +2855,13 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
           <span class="dash-search-ic" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
           <span class="dash-search-text">Search notes, papers, topics&hellip;</span>
           <span class="dash-search-filter" aria-hidden="true"><svg class="ic"><use href="#i-sliders"/></svg></span>
+        </button>
+
+        <!-- Today at a glance -->
+        <button class="dash-card dash-card-wide tone-timetable" type="button" onclick="openSection('timetable')" aria-labelledby="homeTodayLabel">
+          <span class="dash-card-icon" aria-hidden="true"><svg class="ic"><use href="#i-calendar"/></svg></span>
+          <span class="dash-card-copy"><strong id="homeTodayLabel">Today</strong><small id="homeTodaySummary">Class timetable</small></span>
+          <span class="dash-card-chev" aria-hidden="true"><svg class="ic"><use href="#i-right"/></svg></span>
         </button>
 
         <!-- Primary feature grid -->
@@ -3003,6 +3041,44 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
         <div id="assignmentStatus" class="status" aria-live="polite"></div>
       </div>
       <div id="assignmentsList" class="panel"><div class="empty">Loading assignments…</div></div>
+    </section>
+
+    <!-- TIMETABLE -->
+    <section id="timetable" class="page">
+      <div class="section-head">
+        <p class="page-sub">Your class schedule. The CR keeps it up to date.</p>
+      </div>
+      <div class="panel">
+        <div id="timetableCompose" class="auth-hidden">
+          <label class="f-label" for="ttDay">Day</label>
+          <select id="ttDay" class="field">
+            <option value="1">Monday</option>
+            <option value="2">Tuesday</option>
+            <option value="3">Wednesday</option>
+            <option value="4">Thursday</option>
+            <option value="5">Friday</option>
+            <option value="6">Saturday</option>
+            <option value="7">Sunday</option>
+          </select>
+          <div class="tt-form-grid">
+            <div>
+              <label class="f-label" for="ttStart">Start</label>
+              <input id="ttStart" class="field" type="time">
+            </div>
+            <div>
+              <label class="f-label" for="ttEnd">End</label>
+              <input id="ttEnd" class="field" type="time">
+            </div>
+          </div>
+          <label class="f-label" for="ttSubject">Subject</label>
+          <input id="ttSubject" class="field" maxlength="80" placeholder="e.g. Rachana Sharir">
+          <label class="f-label" for="ttRoom">Room</label>
+          <input id="ttRoom" class="field" maxlength="40" placeholder="Optional">
+          <button class="btn full" id="addTimetableBtn" type="button" onclick="addTimetableSlot()"><svg class="ic ic-sm"><use href="#i-plus"/></svg>Add slot</button>
+        </div>
+        <div id="timetableStatus" class="status" aria-live="polite"></div>
+      </div>
+      <div id="timetableList" class="panel"><div class="empty">Loading timetable…</div></div>
     </section>
 
     <!-- COMMUNITY -->
@@ -3353,6 +3429,7 @@ Q: Next question... Ans: A
       <button class="more-item" type="button" onclick="goFromMore('photos')"><svg class="ic"><use href="#i-image"/></svg>Case Studies</button>
       <button class="more-item" type="button" onclick="goFromMore('notices')"><svg class="ic"><use href="#i-bell"/></svg>Notices</button>
       <button class="more-item" type="button" onclick="goFromMore('assignments')"><svg class="ic"><use href="#i-grad"/></svg>Assignments</button>
+      <button class="more-item" type="button" onclick="goFromMore('timetable')"><svg class="ic"><use href="#i-calendar"/></svg>Timetable</button>
       <button class="more-item" type="button" onclick="goFromMore('ai')"><svg class="ic"><use href="#i-spark"/></svg>AI Assistant</button>
       <button class="more-item" type="button" onclick="goFromMore('community')"><svg class="ic"><use href="#i-users"/></svg>Community</button>
       <button class="more-item" type="button" onclick="goFromMore('polls')"><svg class="ic"><use href="#i-poll"/></svg>Class Polls</button>
@@ -3726,13 +3803,13 @@ function setAvatar(imgId, fbId, url, name){
 }
 
 /* ================= NAVIGATION ================= */
-const MORE_PAGES = new Set(["progress","pdfs","photos","notices","assignments","ai","community","polls","accounts","profile","mcq-practice"]);
+const MORE_PAGES = new Set(["progress","pdfs","photos","notices","assignments","timetable","ai","community","polls","accounts","profile","mcq-practice"]);
 const PAGE_LABELS = {
   home:"ClassHub", progress:"Progress Tracker", search:"Topic Search", notes:"Notes", pdfs:"Test Papers", photos:"Case Studies",
-  notices:"Notices", assignments:"Assignments", community:"Class Community", polls:"Class Polls",
+  notices:"Notices", assignments:"Assignments", timetable:"Timetable", community:"Class Community", polls:"Class Polls",
   "mcq-practice":"MCQ Practice", profile:"Student Profile", accounts:"Accounts", chat:"Class Chat", ai:"AI Assistant"
 };
-const TOP_LEVEL_CRUMB_PAGES = new Set(["progress","search","notices","assignments","community","polls","mcq-practice","profile","accounts","chat"]);
+const TOP_LEVEL_CRUMB_PAGES = new Set(["progress","search","notices","assignments","timetable","community","polls","mcq-practice","profile","accounts","chat"]);
 let moreLastFocus = null;
 
 function openMoreSheet(){
@@ -3805,6 +3882,7 @@ function openSection(pageId){
   if(pageId==="photos") renderCaseStudiesView();
   if(pageId==="notices") loadNotices();
   if(pageId==="assignments") loadAssignments();
+  if(pageId==="timetable") loadTimetable();
   if(pageId==="chat") { if(currentUser) { loadChatMessages(); setTimeout(scrollChatToBottom, 300); } else waitForAuthThen(()=>{ loadChatMessages(); setTimeout(scrollChatToBottom, 300); }); }
   if(pageId==="ai") { if(currentUser) openAiChat(); else waitForAuthThen(openAiChat); }
   if(pageId==="profile") { if(currentUser) loadStudentProfile(); else waitForAuthThen(loadStudentProfile); }
@@ -3902,17 +3980,20 @@ function applyProfilePermissions(){
   const cr = isCRUser();
   document.getElementById("noticeCompose")?.classList.toggle("auth-hidden", !cr);
   document.getElementById("assignmentCompose")?.classList.toggle("auth-hidden", !cr);
+  document.getElementById("timetableCompose")?.classList.toggle("auth-hidden", !cr);
   if(typeof updateComposerIdentity === "function") updateComposerIdentity();
   if(typeof updatePollComposerVisibility === "function") updatePollComposerVisibility();
   const classLine = document.getElementById("profileClass");
   if(classLine) classLine.textContent = currentProfile?.class_name ? "Class: " + currentProfile.class_name : "";
   if(currentProfile) loadNotices();
+  if(currentProfile) loadHomeToday();
   /* Re-render views whose menus depend on the CR role. */
   if(currentPage === "notes") renderNotesView();
   else if(currentPage === "pdfs") renderTestPapersView();
   else if(currentPage === "progress") renderProgressView();
   if(currentPage === "accounts") renderAccountsDirectory();
   if(currentPage === "assignments") loadAssignments();
+  if(currentPage === "timetable") loadTimetable();
 }
 async function joinClassWithCode(){
   const input = document.getElementById("classGateCode");
@@ -4002,6 +4083,8 @@ async function updateAuthUI(user){
   if(noticeCompose) noticeCompose.classList.toggle("auth-hidden", !user || !isCRUser());
   const assignmentCompose = document.getElementById("assignmentCompose");
   if(assignmentCompose) assignmentCompose.classList.toggle("auth-hidden", !user || !isCRUser());
+  const timetableCompose = document.getElementById("timetableCompose");
+  if(timetableCompose) timetableCompose.classList.toggle("auth-hidden", !user || !isCRUser());
   document.getElementById("aiContextRow")?.classList.toggle("auth-hidden", !user);
 
   if(!user){
@@ -4019,6 +4102,9 @@ async function updateAuthUI(user){
     try{ if(currentPage==="community") await window.loadCommunityPosts(); }catch(e){ console.error(e); }
     try{ if(currentPage==="polls") await window.loadPolls(); }catch(e){ console.error(e); }
     try{ if(currentPage==="chat") await loadChatMessages(); }catch(e){ console.error(e); }
+    try{ if(currentPage==="assignments") await loadAssignments(); }catch(e){ console.error(e); }
+    try{ if(currentPage==="timetable") await loadTimetable(); }catch(e){ console.error(e); }
+    try{ await loadHomeToday(); }catch(e){ console.error(e); }
     try{ resetAiChat(); }catch(e){ console.error(e); }
     return;
   }
@@ -7899,10 +7985,30 @@ async function loadAssignments(){
   }
   skeletonList(list);
   try{
-    const {data,error} = await db.from("notices").select("*")
-      .like("title", ASSIGNMENT_PREFIX + "%").order("created_at",{ascending:false});
-    if(error) throw error;
-    const rows = (data || []).filter(isAssignmentNotice);
+    const [noticesRes, completionsRes] = await Promise.all([
+      db.from("notices").select("*")
+        .like("title", ASSIGNMENT_PREFIX + "%").order("created_at",{ascending:false}),
+      db.from("assignment_completions").select("assignment_id,user_id,done_at")
+    ]);
+    if(noticesRes.error) throw noticesRes.error;
+    /* Older deployments may not have the completion table yet; fail soft. */
+    if(completionsRes.error) console.warn("Assignment completions:", completionsRes.error.message);
+    const rows = (noticesRes.data || []).filter(isAssignmentNotice);
+    const completions = completionsRes.error ? [] : (completionsRes.data || []);
+    const doneByAssignment = new Map();
+    const myDone = new Set();
+    completions.forEach(row=>{
+      doneByAssignment.set(row.assignment_id, (doneByAssignment.get(row.assignment_id) || 0) + 1);
+      if(currentUser && row.user_id === currentUser.id) myDone.add(row.assignment_id);
+    });
+    let classSize = 0;
+    if(isCRUser() && currentProfile?.class_id){
+      const {count, error:sizeError} = await db.from("profiles")
+        .select("id", {count:"exact", head:true})
+        .eq("class_id", currentProfile.class_id);
+      if(sizeError) console.warn("Class size:", sizeError.message);
+      else classSize = count || 0;
+    }
     const lastSeen = Number(localStorage.getItem("classhub_last_seen_assignment") || 0);
     const viewing = currentPage === "assignments";
     const seenCutoff = viewing ? Date.now() : lastSeen;
@@ -7937,6 +8043,11 @@ async function loadAssignments(){
         p.style.whiteSpace = "pre-wrap";
         info.appendChild(p);
       }
+      if(isCRUser()){
+        const doneCount = doneByAssignment.get(notice.id) || 0;
+        info.appendChild(makeElement("div","assignment-progress",
+          classSize ? doneCount + " of " + classSize + " students done" : doneCount + (doneCount === 1 ? " student done" : " students done")));
+      }
       card.appendChild(icon);
       card.appendChild(info);
       if(currentUser && isCRUser()){
@@ -7946,6 +8057,17 @@ async function loadAssignments(){
         del.title = "Delete this assignment";
         del.addEventListener("click",()=>deleteAssignment(notice.id, del));
         actions.appendChild(del);
+        card.appendChild(actions);
+      } else if(currentUser){
+        const actions = makeElement("div","item-actions");
+        const isDone = myDone.has(notice.id);
+        const done = makeElement("button","assignment-done-btn" + (isDone ? " is-done" : ""));
+        done.type = "button";
+        done.setAttribute("aria-pressed", isDone ? "true" : "false");
+        done.title = isDone ? "Mark as not done" : "Mark as done";
+        done.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>' + (isDone ? "Done" : "Mark done") + '</span>';
+        done.addEventListener("click",()=>toggleAssignmentDone(notice.id, done));
+        actions.appendChild(done);
         card.appendChild(actions);
       }
       list.appendChild(card);
@@ -7972,6 +8094,214 @@ async function deleteAssignment(id, button){
     console.error("Delete assignment:", error);
     showToast(friendlyError(error,"Could not delete assignment."));
   }finally{ button.disabled = false; }
+}
+
+/* ================= CLASS TIMETABLE ================= */
+const TIMETABLE_DAYS = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+function isoDayOf(date){
+  const day = date.getDay();
+  return day === 0 ? 7 : day;
+}
+function timeToMinutes(value){
+  const parts = String(value || "").split(":");
+  const hours = Number(parts[0]);
+  const minutes = Number(parts[1]);
+  return Number.isFinite(hours) && Number.isFinite(minutes) ? hours * 60 + minutes : NaN;
+}
+function formatTimeLabel(value){
+  const mins = timeToMinutes(value);
+  if(!Number.isFinite(mins)) return String(value || "").slice(0, 5);
+  const hours = Math.floor(mins / 60);
+  const minutes = mins % 60;
+  const suffix = hours >= 12 ? "PM" : "AM";
+  const hour = hours % 12 || 12;
+  return hour + ":" + String(minutes).padStart(2, "0") + " " + suffix;
+}
+
+async function loadTimetable(){
+  const list = document.getElementById("timetableList");
+  if(!list) return;
+  if(!currentUser){
+    list.replaceChildren(makeEmptyState("Sign in to see your class timetable.", "i-calendar"));
+    return;
+  }
+  skeletonList(list);
+  try{
+    const {data, error} = await db.from("class_timetable")
+      .select("id,day_of_week,start_time,end_time,subject,room,created_at")
+      .order("day_of_week", {ascending:true})
+      .order("start_time", {ascending:true});
+    if(error) throw error;
+    const rows = data || [];
+    list.replaceChildren();
+    if(!rows.length){
+      list.appendChild(makeEmptyState(
+        currentProfile?.class_id ? "No timetable yet. Your CR can add the class schedule." : "Join your class to see its timetable.",
+        "i-calendar"
+      ));
+      return;
+    }
+    const today = isoDayOf(new Date());
+    const now = new Date();
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const grouped = new Map();
+    rows.forEach(row=>{
+      const day = Number(row.day_of_week);
+      if(!grouped.has(day)) grouped.set(day, []);
+      grouped.get(day).push(row);
+    });
+    [...grouped.keys()].sort((a, b)=>a - b).forEach(day=>{
+      const group = makeElement("div", "tt-day");
+      const head = makeElement("div", "tt-day-head");
+      head.appendChild(makeElement("span", "", TIMETABLE_DAYS[day] || "Day " + day));
+      if(day === today) head.appendChild(makeElement("span", "tt-today-badge", "TODAY"));
+      group.appendChild(head);
+      grouped.get(day).forEach(row=>{
+        const item = makeElement("div", "item");
+        const time = makeElement("div", "tt-time");
+        time.textContent = formatTimeLabel(row.start_time) + " – " + formatTimeLabel(row.end_time);
+        if(day === today){
+          const start = timeToMinutes(row.start_time);
+          const end = timeToMinutes(row.end_time);
+          if(nowMins >= start && nowMins < end) time.classList.add("tt-time-now");
+        }
+        const info = makeElement("div", "item-info");
+        info.appendChild(makeElement("strong", "", row.subject));
+        if(row.room) info.appendChild(makeElement("small", "", row.room));
+        item.appendChild(time);
+        item.appendChild(info);
+        if(isCRUser()){
+          const actions = makeElement("div", "item-actions");
+          const del = makeElement("button", "link-btn danger", "Delete");
+          del.type = "button";
+          del.title = "Remove this timetable slot";
+          del.addEventListener("click", ()=>deleteTimetableSlot(row.id, del));
+          actions.appendChild(del);
+          item.appendChild(actions);
+        }
+        group.appendChild(item);
+      });
+      list.appendChild(group);
+    });
+  }catch(error){
+    console.error("Timetable:", error);
+    list.replaceChildren(makeEmptyState(friendlyError(error, "Could not load the timetable. Please try again."), "i-calendar"));
+  }
+  loadHomeToday();
+}
+
+async function addTimetableSlot(){
+  if(!currentUser || !isCRUser()){
+    setStatus("timetableStatus", "Only the CR can edit the timetable.", "error");
+    return;
+  }
+  const day = Number(document.getElementById("ttDay").value);
+  const start = document.getElementById("ttStart").value;
+  const end = document.getElementById("ttEnd").value;
+  const subject = document.getElementById("ttSubject").value.trim();
+  const room = document.getElementById("ttRoom").value.trim();
+  if(!subject){ setStatus("timetableStatus", "Enter the subject.", "error"); return; }
+  if(!start || !end){ setStatus("timetableStatus", "Enter the start and end time.", "error"); return; }
+  if(timeToMinutes(end) <= timeToMinutes(start)){
+    setStatus("timetableStatus", "The end time must be after the start time.", "error");
+    return;
+  }
+  const button = document.getElementById("addTimetableBtn");
+  button.disabled = true;
+  setStatus("timetableStatus", "Adding…");
+  try{
+    const {error} = await db.from("class_timetable").insert({
+      day_of_week: day,
+      start_time: start,
+      end_time: end,
+      subject,
+      room: room || null
+    });
+    if(error) throw error;
+    document.getElementById("ttSubject").value = "";
+    document.getElementById("ttRoom").value = "";
+    setStatus("timetableStatus", "Slot added.", "success");
+    showToast("Timetable updated");
+    await loadTimetable();
+  }catch(error){
+    console.error("Add timetable slot:", error);
+    setStatus("timetableStatus", "Could not add the slot: " + friendlyError(error), "error");
+  }finally{ button.disabled = false; }
+}
+
+async function deleteTimetableSlot(id, button){
+  if(!currentUser || !isCRUser()){ showToast("Only the CR can edit the timetable"); return; }
+  if(!confirm("Remove this timetable slot?")) return;
+  button.disabled = true;
+  try{
+    const {error} = await db.from("class_timetable").delete().eq("id", id);
+    if(error) throw error;
+    showToast("Slot removed");
+    await loadTimetable();
+  }catch(error){
+    console.error("Delete timetable slot:", error);
+    showToast(friendlyError(error, "Could not remove the slot."));
+    button.disabled = false;
+  }
+}
+
+async function loadHomeToday(){
+  const el = document.getElementById("homeTodaySummary");
+  if(!el) return;
+  if(!currentUser){ el.textContent = "Sign in to see your class day"; return; }
+  if(!currentProfile?.class_id){ el.textContent = "Join your class to see it"; return; }
+  try{
+    const today = isoDayOf(new Date());
+    const {data, error} = await db.from("class_timetable")
+      .select("start_time,end_time,subject")
+      .eq("day_of_week", today)
+      .order("start_time", {ascending:true});
+    if(error) throw error;
+    const slots = data || [];
+    if(!slots.length){ el.textContent = "No classes today"; return; }
+    const now = new Date();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const current = slots.find(slot=>mins >= timeToMinutes(slot.start_time) && mins < timeToMinutes(slot.end_time));
+    if(current){
+      el.textContent = "Now · " + current.subject + " until " + formatTimeLabel(current.end_time);
+      return;
+    }
+    const next = slots.find(slot=>timeToMinutes(slot.start_time) > mins);
+    if(next){
+      el.textContent = "Next · " + next.subject + " at " + formatTimeLabel(next.start_time);
+      return;
+    }
+    el.textContent = "Done for today · " + slots.length + (slots.length === 1 ? " class" : " classes");
+  }catch(error){
+    console.warn("Today timetable:", error.message);
+    el.textContent = "Timetable unavailable";
+  }
+}
+
+async function toggleAssignmentDone(assignmentId, button){
+  if(!currentUser){ showToast("Please sign in first"); return; }
+  const done = button.classList.contains("is-done");
+  button.disabled = true;
+  try{
+    if(done){
+      const {error} = await db.from("assignment_completions").delete()
+        .eq("assignment_id", assignmentId)
+        .eq("user_id", currentUser.id);
+      if(error) throw error;
+      showToast("Marked as not done");
+    }else{
+      const {error} = await db.from("assignment_completions")
+        .insert({assignment_id: assignmentId, user_id: currentUser.id});
+      if(error) throw error;
+      showToast("Marked done");
+    }
+    await loadAssignments();
+  }catch(error){
+    console.error("Assignment completion:", error);
+    showToast(friendlyError(error, "Could not save your progress."));
+    button.disabled = false;
+  }
 }
 
 /* ================= CLASS CHAT ================= */

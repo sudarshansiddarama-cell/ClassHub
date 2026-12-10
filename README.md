@@ -18,10 +18,12 @@ base) is documented in [AI_CHAT_SETUP.md](AI_CHAT_SETUP.md).
 ## Classes
 
 One Supabase project hosts every class. A profile carries `class_id`, and RLS
-scopes notices, assignments, class chat, community, case studies and class
-polls to that class. Notes, PDFs, test papers, MCQ practice, progress and the
-AI assistant are shared. There is one login for everyone; a new student joins
-once with an invite code.
+scopes notices, assignments, class chat, community, case studies, class polls
+and the class timetable to that class. Assignment completion checkmarks are
+class-scoped too: each student sees their own, the CR sees the whole class.
+Notes, PDFs, test papers, MCQ practice, progress and the AI assistant are
+shared. There is one login for everyone; a new student joins once with an
+invite code.
 
 Useful admin SQL:
 
