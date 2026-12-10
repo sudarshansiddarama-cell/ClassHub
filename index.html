@@ -1122,6 +1122,40 @@ body.poll-modal-open{overflow:hidden}
 .tt-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #ttDay{-webkit-appearance:auto;appearance:auto}
 
+/* ---------- PDF TEXT REPORTS ---------- */
+.pr-overlay{position:fixed;inset:0;z-index:230;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;overflow:auto;-webkit-overflow-scrolling:touch}
+.pr-panel{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:16px;min-width:300px;max-width:94vw;max-height:92vh;overflow:auto;
+  display:flex;flex-direction:column;gap:12px;
+}
+.pr-head{display:flex;align-items:center;gap:10px}
+.pr-head strong{font-size:15px;font-weight:700;flex:1}
+.pr-head small{font-size:10.5px;color:var(--muted2)}
+.pr-head .pr-pill{
+  font-size:10px;font-weight:800;letter-spacing:.06em;
+  color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:2px 7px;
+}
+.pr-field{font-size:10.5px;font-family:var(--font-mono);color:var(--muted2);margin:2px 0 0}
+.pr-ta{width:100%;font-family:var(--font-mono);font-size:12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;outline:none}
+.pr-ta::placeholder{color:var(--muted2)}
+.pr-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+.pr-badge{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--muted2);background:var(--bg-soft);border-radius:99px;padding:2px 7px}
+.pr-badge.open{color:var(--accent);background:var(--accent-soft)}
+.pr-badge.fixed{color:var(--green);background:var(--green-soft)}
+.pr-badge.dismissed{color:var(--muted);background:var(--surface)}
+.pr-snippet{font-size:12px;line-height:1.5;color:var(--text2);border:1px solid var(--border);border-radius:6px;padding:10px 12px;background:var(--bg-soft);overflow-wrap:anywhere;white-space:pre-wrap}
+.pr-snippet.suggest{color:var(--green);background:var(--green-soft)}
+.pr-chip{display:inline-block;font-size:10px;padding:2px 6px;border-radius:4px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.pr-list .item{padding:10px 12px}
+.pr-list .item-actions{margin-top:6px}
+.pr-empty{text-align:center;padding:24px 0;color:var(--muted2)}
+.pr-empty .ic{width:28px;height:28px;opacity:.5}
+
+/* Reading mode: report page button */
+.rd-foot .report-btn{font-size:11px;padding:4px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--border);color:var(--text);white-space:nowrap}
+.rd-foot .report-btn:hover{border-color:var(--accent);color:var(--accent)}
+
 /* ---------- AI CONTEXT TOGGLES ---------- */
 .ai-context-row{display:flex;flex-wrap:wrap;gap:6px;max-width:900px;margin:0 auto 6px}
 .ai-context-row.collapsed{display:none !important}
@@ -2575,6 +2609,17 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
   line-height:1.15;
   letter-spacing:-.01em;
 }
+.dash-mini-count{
+  font-family:var(--font-mono);
+  font-size:10px;
+  font-weight:800;
+  color:var(--accent);
+  background:var(--accent-soft);
+  border-radius:99px;
+  padding:1px 6px;
+  margin-top:3px;
+  white-space:nowrap;
+}
 
 /* ---------- STUDY SMART ---------- */
 .dash-smart{
@@ -2738,6 +2783,7 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></symbol>
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-report" viewBox="0 0 24 24"><path d="M12 2c-3.2 0-6 2.2-6 5s3 5 6 5 6-2.2 6-5-2.8-5-6-5zm2 17H4v-2h10zm-2-5l-4 4 2 2 4-4"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></symbol>
@@ -2786,6 +2832,7 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
     <button class="side-link" data-page="notices" onclick="openSection('notices')"><svg class="ic"><use href="#i-bell"/></svg>Notices</button>
     <button class="side-link" data-page="assignments" onclick="openSection('assignments')"><svg class="ic"><use href="#i-grad"/></svg>Assignments</button>
     <button class="side-link" data-page="timetable" onclick="openSection('timetable')"><svg class="ic"><use href="#i-calendar"/></svg>Timetable</button>
+    <button class="side-link cr-only auth-hidden" data-page="pdf-reports" onclick="openSection('pdf-reports')"><svg class="ic"><use href="#i-report"/></svg>PDF reports</button>
     <button class="side-link" data-page="chat" onclick="openSection('chat')"><svg class="ic"><use href="#i-chat"/></svg>Class Chat</button>
     <button class="side-link" data-page="ai" onclick="openSection('ai')"><svg class="ic"><use href="#i-spark"/></svg>AI Assistant</button>
     <button class="side-link" data-page="community" onclick="openSection('community')"><svg class="ic"><use href="#i-users"/></svg>Community</button>
@@ -2935,6 +2982,11 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
               <span class="dash-mini-icon" aria-hidden="true"><svg class="ic"><use href="#i-image"/></svg></span>
               <span class="dash-mini-label">Case Studies</span>
             </button>
+            <button class="dash-mini tone-report cr-only auth-hidden" type="button" id="homePdfReports" onclick="openSection('pdf-reports')">
+              <span class="dash-mini-icon" aria-hidden="true"><svg class="ic"><use href="#i-report"/></svg></span>
+              <span class="dash-mini-label">PDF reports</span>
+              <span id="homePdfReportsCount" class="dash-mini-count"></span>
+            </button>
           </div>
         </section>
 
@@ -3079,6 +3131,15 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
         <div id="timetableStatus" class="status" aria-live="polite"></div>
       </div>
       <div id="timetableList" class="panel"><div class="empty">Loading timetable…</div></div>
+    </section>
+
+    <!-- PDF TEXT REPORTS (CR) -->
+    <section id="pdf-reports" class="page">
+      <div class="section-head">
+        <p class="page-sub">Readers flag OCR mistakes in books — usually a wrong shloka. Fix the page text and close the report.</p>
+      </div>
+      <div id="reportsStatus" class="status" aria-live="polite"></div>
+      <div id="reportsList" class="panel"><div class="empty">Loading reports…</div></div>
     </section>
 
     <!-- COMMUNITY -->
@@ -3430,6 +3491,7 @@ Q: Next question... Ans: A
       <button class="more-item" type="button" onclick="goFromMore('notices')"><svg class="ic"><use href="#i-bell"/></svg>Notices</button>
       <button class="more-item" type="button" onclick="goFromMore('assignments')"><svg class="ic"><use href="#i-grad"/></svg>Assignments</button>
       <button class="more-item" type="button" onclick="goFromMore('timetable')"><svg class="ic"><use href="#i-calendar"/></svg>Timetable</button>
+      <button class="more-item cr-only auth-hidden" type="button" onclick="goFromMore('pdf-reports')"><svg class="ic"><use href="#i-report"/></svg>PDF reports</button>
       <button class="more-item" type="button" onclick="goFromMore('ai')"><svg class="ic"><use href="#i-spark"/></svg>AI Assistant</button>
       <button class="more-item" type="button" onclick="goFromMore('community')"><svg class="ic"><use href="#i-users"/></svg>Community</button>
       <button class="more-item" type="button" onclick="goFromMore('polls')"><svg class="ic"><use href="#i-poll"/></svg>Class Polls</button>
@@ -3525,6 +3587,7 @@ Q: Next question... Ans: A
       <span class="rd-pct" id="rdPct" aria-hidden="true">0%</span>
       <button class="pv-btn" type="button" onclick="readerGo(1)" aria-label="Next page"><svg class="ic ic-sm"><use href="#i-right"/></svg></button>
       <button class="pv-btn rd-orig-btn" type="button" id="rdOrigBtn" onclick="readerToggleOriginalForCurrent()" aria-pressed="false" title="Show the original page (tables, diagrams, damaged text)">Original</button>
+      <button class="pv-btn report-btn" type="button" id="rdReportBtn" onclick="readerOpenReport()" aria-label="Report a problem on this page (CR can fix it)">Report page</button>
     </div>
   </div>
   <div class="pv-foot">
@@ -3803,13 +3866,13 @@ function setAvatar(imgId, fbId, url, name){
 }
 
 /* ================= NAVIGATION ================= */
-const MORE_PAGES = new Set(["progress","pdfs","photos","notices","assignments","timetable","ai","community","polls","accounts","profile","mcq-practice"]);
+const MORE_PAGES = new Set(["progress","pdfs","photos","notices","assignments","timetable","pdf-reports","ai","community","polls","accounts","profile","mcq-practice"]);
 const PAGE_LABELS = {
   home:"ClassHub", progress:"Progress Tracker", search:"Topic Search", notes:"Notes", pdfs:"Test Papers", photos:"Case Studies",
-  notices:"Notices", assignments:"Assignments", timetable:"Timetable", community:"Class Community", polls:"Class Polls",
+  notices:"Notices", assignments:"Assignments", timetable:"Timetable", "pdf-reports":"PDF text reports", community:"Class Community", polls:"Class Polls",
   "mcq-practice":"MCQ Practice", profile:"Student Profile", accounts:"Accounts", chat:"Class Chat", ai:"AI Assistant"
 };
-const TOP_LEVEL_CRUMB_PAGES = new Set(["progress","search","notices","assignments","timetable","community","polls","mcq-practice","profile","accounts","chat"]);
+const TOP_LEVEL_CRUMB_PAGES = new Set(["progress","search","notices","assignments","timetable","pdf-reports","community","polls","mcq-practice","profile","accounts","chat"]);
 let moreLastFocus = null;
 
 function openMoreSheet(){
@@ -3882,7 +3945,9 @@ function openSection(pageId){
   if(pageId==="photos") renderCaseStudiesView();
   if(pageId==="notices") loadNotices();
   if(pageId==="assignments") loadAssignments();
+  if(pageId==="home" && isCRUser() && currentProfile?.class_id) loadHomeReportsCount();
   if(pageId==="timetable") loadTimetable();
+  if(pageId==="pdf-reports") loadPdfReports();
   if(pageId==="chat") { if(currentUser) { loadChatMessages(); setTimeout(scrollChatToBottom, 300); } else waitForAuthThen(()=>{ loadChatMessages(); setTimeout(scrollChatToBottom, 300); }); }
   if(pageId==="ai") { if(currentUser) openAiChat(); else waitForAuthThen(openAiChat); }
   if(pageId==="profile") { if(currentUser) loadStudentProfile(); else waitForAuthThen(loadStudentProfile); }
@@ -3985,6 +4050,8 @@ function applyProfilePermissions(){
   if(typeof updatePollComposerVisibility === "function") updatePollComposerVisibility();
   const classLine = document.getElementById("profileClass");
   if(classLine) classLine.textContent = currentProfile?.class_name ? "Class: " + currentProfile.class_name : "";
+  document.querySelectorAll(".cr-only").forEach(el=>el.classList.toggle("auth-hidden", !cr));
+  if(cr && currentProfile?.class_id) loadHomeReportsCount();
   if(currentProfile) loadNotices();
   if(currentProfile) loadHomeToday();
   /* Re-render views whose menus depend on the CR role. */
@@ -8301,6 +8368,266 @@ async function toggleAssignmentDone(assignmentId, button){
     console.error("Assignment completion:", error);
     showToast(friendlyError(error, "Could not save your progress."));
     button.disabled = false;
+  }
+}
+
+/* ================= PDF TEXT REPORTS ================= */
+/* Readers flag OCR mistakes (usually a wrong shloka) on a page. The report
+   goes to the CR of the reader's class. Only the CR can edit the page text
+   and close the report. Nothing is changed until the CR saves. */
+
+function readerOpenReport(){
+  if(!currentUser){ showToast("Sign in to send a report"); return; }
+  if(!currentProfile?.class_id){ showToast("Join your class to send reports"); return; }
+  if(!viewer.pdfId){ showToast("This book isn't in the library yet"); return; }
+  const sel = (window.getSelection()||{}).toString()||"";
+  const page = reader.page || 1;
+  const overlay = document.createElement("div");
+  overlay.className = "pr-overlay";
+  overlay.innerHTML = `
+    <div class="pr-panel">
+      <div class="pr-head">
+        <strong>Report page <span id="prPage">${page}</span></strong>
+        <button class="icon-btn" type="button" onclick="this.closest('.pr-overlay').remove()" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="pr-field">What looks wrong?</div>
+      <textarea id="prReported" class="pr-ta" rows="3" placeholder="Describe the mistake — for example, the shloka reads … but should be …"></textarea>
+      <div class="pr-field">Suggested correct text (optional)</div>
+      <textarea id="prSuggested" class="pr-ta" rows="2" placeholder="Paste the correct shloka here"></textarea>
+      <div class="pr-actions">
+        <button class="btn secondary" type="button" onclick="this.closest('.pr-overlay').remove()">Cancel</button>
+        <button class="btn" type="button" id="prSendBtn">Send report</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const ta = document.getElementById("prReported");
+  if(sel) ta.value = sel;
+  ta.focus();
+  document.getElementById("prSendBtn").addEventListener("click", async()=>{
+    const reported = ta.value.trim();
+    const suggested = document.getElementById("prSuggested").value.trim();
+    if(!reported){ showToast("Describe what's wrong"); return; }
+    const btn = document.getElementById("prSendBtn");
+    btn.disabled = true;
+    try{
+      const {error} = await db.from("pdf_text_reports").insert({
+        pdf_id: viewer.pdfId,
+        page_number: page,
+        reported_text: reported || null,
+        suggested_text: suggested || null,
+        class_id: currentProfile.class_id
+      });
+      if(error) throw error;
+      overlay.remove();
+      showToast("Report sent to the CR");
+      if(typeof loadHomeReportsCount === "function") loadHomeReportsCount();
+    }catch(error){
+      console.error("Send report:", error);
+      showToast(friendlyError(error, "Could not send the report."));
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ---- CR inbox ---- */
+async function loadPdfReports(){
+  if(!currentUser || !isCRUser()){ return; }
+  const list = document.getElementById("reportsList");
+  const status = document.getElementById("reportsStatus");
+  if(!list) return;
+  skeletonList(list);
+  try{
+    const {data, error} = await db.from("pdf_text_reports")
+      .select("id,pdf_id,page_number,reported_text,suggested_text,status,created_at,reporter_id")
+      .eq("class_id", currentProfile.class_id)
+      .order("status", {ascending:true})
+      .order("created_at", {ascending:false});
+    if(error) throw error;
+    list.replaceChildren();
+    const rows = data || [];
+    if(!rows.length){
+      list.appendChild(makeEmptyState(isCRUser() ? "No text reports yet." : "Join your class to see reports.", "i-report"));
+      return;
+    }
+    /* Fetch pdf names and reporter names in one batch per distinct id. */
+    const pdfIds = [...new Set(rows.map(r=>r.pdf_id))];
+    const repIds = [...new Set(rows.map(r=>r.reporter_id))];
+    const [pdfRes, repRes] = await Promise.all([
+      db.from("pdfs").select("id,file_name").in("id", pdfIds),
+      db.from("profiles").select("id,display_name").in("id", repIds)
+    ]);
+    const pdfs = Object.fromEntries((pdfRes.data||[]).map(p=>[p.id,p]));
+    const reps = Object.fromEntries((repRes.data||[]).map(r=>[r.id,r]));
+    rows.forEach(r=>{
+      const pdf = pdfs[r.pdf_id]||{};
+      const rep = reps[r.reporter_id]||{};
+      r.pdf_file_name = pdf.file_name||"PDF";
+      r.reporter_name = rep.display_name||"a student";
+    });
+    rows.forEach(r=>{
+      const item = makeElement("div","item pr-list");
+      const info = makeElement("div","item-info");
+      info.appendChild(makeElement("strong","",r.pdf_file_name+" · page "+r.page_number));
+      info.appendChild(makeElement("small","","Reported by "+r.reporter_name+" · "+formatDate(r.created_at)));
+      if(r.reported_text){ info.appendChild(makeElement("div","pr-snippet",r.reported_text)); }
+      const actions = makeElement("div","item-actions");
+      const fix = makeElement("button","link-btn", r.status==="open" ? "Fix now" : (r.status==="fixed" ? "Fixed" : "Dismissed"));
+      fix.type="button";
+      fix.disabled = r.status!=="open";
+      fix.title = r.status==="open" ? "Open this page and correct the text" : "This report is already "+r.status;
+      fix.addEventListener("click",()=>openPdfReportDetail(r));
+      actions.appendChild(fix);
+      if(r.status==="open"){
+        const dis = makeElement("button","link-btn danger","Dismiss");
+        dis.type="button"; dis.title="Close without changing the PDF";
+        dis.addEventListener("click",()=>dismissPdfReport(r.id));
+        actions.appendChild(dis);
+      }
+      item.appendChild(info); item.appendChild(actions); list.appendChild(item);
+    });
+    if(status) status.textContent = rows.filter(r=>r.status==="open").length + " open report"+(rows.filter(r=>r.status==="open").length===1?"":"s");
+  }catch(error){
+    console.error("PDF reports:", error);
+    list.replaceChildren(makeEmptyState(friendlyError(error,"Could not load reports."),"i-report"));
+  }
+}
+
+async function dismissPdfReport(reportId){
+  if(!currentUser || !isCRUser()){ showToast("Only the CR can dismiss reports"); return; }
+  if(!confirm("Dismiss this report without changing the PDF?")) return;
+  try{
+    const {error} = await db.from("pdf_text_reports").update({status:"dismissed"}).eq("id",reportId);
+    if(error) throw error;
+    showToast("Report dismissed");
+    await loadPdfReports();
+    if(typeof loadHomeReportsCount === "function") loadHomeReportsCount();
+  }catch(error){
+    showToast(friendlyError(error,"Could not dismiss the report."));
+  }
+}
+
+/* ---- CR fix editor ---- */
+async function loadPageText(pdfId, page){
+  const {data, error} = await db.from("pdfs").select("content_text,file_name").eq("id",pdfId).maybeSingle();
+  if(error) throw error;
+  if(!data) throw new Error("PDF not found");
+  const pages = parsePdfPageText(data.content_text||"");
+  const found = pages.find(p=>p.page===page);
+  return {fileName:pdf.file_name||"PDF", text:found?found.text:"", raw:data.content_text||""};
+}
+
+function pdfReplacePageText(contentText, page, newText){
+  const re = /\[\[PAGE (\d+)\]\]/g;
+  let m, start=null, end=null;
+  while((m=re.exec(contentText))){
+    const p=Number(m[1]);
+    if(p===page){ start=m.index+m[0].length; }
+    else if(start!==null){ end=m.index; break; }
+  }
+  if(start===null){ return contentText + "\n[[PAGE "+page+"]]\n"+newText.trim()+"\n"; }
+  if(end===null){ end=contentText.length; }
+  return contentText.slice(0,start) + "\n[[PAGE "+page+"]]\n"+newText.trim()+"\n" + contentText.slice(end);
+}
+
+async function openPdfReportDetail(report){
+  const {pdfId, page} = report;
+  const btnText = document.createElement("button"); // not used
+  const overlay = document.createElement("div");
+  overlay.className = "pr-overlay";
+  overlay.innerHTML = `
+    <div class="pr-panel" style="max-height:95vh">
+      <div class="pr-head">
+        <strong>Fix page <span id="frPage">${report.page_number}</span></strong>
+        <button class="icon-btn" type="button" onclick="this.closest('.pr-overlay').remove()" aria-label="Close"><svg class="ic"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="pr-field">PDF</div>
+      <div class="pr-chip">${escapeHtml(report.pdf_file_name||"PDF")}</div>
+      <div class="pr-field">Reported by ${escapeHtml(report.reporter_name||"a student")}</div>
+      <div class="pr-field">What's wrong</div>
+      <div class="pr-snippet">${escapeHtml(report.reported_text||"")}</div>
+      ${report.suggested_text ? `<div class="pr-field">Suggested correction</div><div class="pr-snippet suggest">${escapeHtml(report.suggested_text)}</div>` : ""}
+      <div class="pr-field">Corrected page text</div>
+      <textarea id="frText" class="pr-ta" rows="8" spellcheck="false"></textarea>
+      <div class="pr-actions">
+        <button class="btn secondary" type="button" onclick="this.closest('.pr-overlay').remove()">Cancel</button>
+        <button class="btn secondary" type="button" id="frUseBtn">Use suggestion</button>
+        <button class="btn danger" type="button" id="frDismissBtn">Dismiss</button>
+        <button class="btn" type="button" id="frSaveBtn">Save & mark fixed</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  const ta = document.getElementById("frText");
+  try{
+    const {fileName, text, raw} = await loadPageText(pdfId, report.page_number);
+    ta.value = text;
+    overlay.querySelector(".pr-chip").textContent = fileName;
+  }catch(error){
+    console.error("Load page text:", error);
+    showToast(friendlyError(error,"Could not load the page text."));
+    ta.value = "";
+  }
+  document.getElementById("frUseBtn").addEventListener("click",()=>{
+    if(report.suggested_text) ta.value = report.suggested_text;
+  });
+  document.getElementById("frDismissBtn").addEventListener("click",async()=>{
+    if(!confirm("Dismiss this report without changing the PDF?")) return;
+    overlay.remove();
+    await dismissPdfReport(report.id);
+  });
+  document.getElementById("frSaveBtn").addEventListener("click",async()=>{
+    const btn = document.getElementById("frSaveBtn");
+    btn.disabled = true;
+    try{
+      const {fileName, text, raw} = await loadPageText(pdfId, report.page_number);
+      const newRaw = pdfReplacePageText(raw, report.page_number, ta.value||"");
+      const {error:updError} = await db.from("pdfs")
+        .update({content_text: newRaw, formatted_pages: null})
+        .eq("id", pdfId);
+      if(updError) throw updError;
+      /* clear any cached formatting so every reader regains the fixed page */
+      if(viewer.pdfId === pdfId){
+        viewer.formattedPages = viewer.formattedPages || {};
+        delete viewer.formattedPages[String(report.page_number)];
+        if(reader.on && reader.page === report.page_number) readerSwapFormattedPage(report.page_number);
+      }
+      const {error:repError} = await db.from("pdf_text_reports")
+        .update({status:"fixed", resolved_by: currentUser.id, resolved_at: new Date().toISOString()})
+        .eq("id", report.id);
+      if(repError) throw repError;
+      overlay.remove();
+      showToast("Page fixed and report closed");
+      await loadPdfReports();
+      if(typeof loadHomeReportsCount === "function") loadHomeReportsCount();
+    }catch(error){
+      console.error("Save report fix:", error);
+      showToast(friendlyError(error,"Could not save the fix."));
+      btn.disabled = false;
+    }
+  });
+}
+
+function escapeHtml(s){
+  if(s==null) return "";
+  return String(s).replace(/[&<>"']/g, ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+
+/* ---- Home card: open report count for the CR ---- */
+async function loadHomeReportsCount(){
+  const el = document.getElementById("homePdfReportsCount");
+  if(!el) return;
+  if(!currentUser || !isCRUser() || !currentProfile?.class_id){ el.style.display="none"; return; }
+  try{
+    const {count, error} = await db.from("pdf_text_reports")
+      .select("id", {count:"exact", head:true})
+      .eq("class_id", currentProfile.class_id)
+      .eq("status","open");
+    if(error) throw error;
+    const n = count||0;
+    el.textContent = n + (n===1?" open report":" open reports");
+    el.style.display = n ? "" : "none";
+  }catch(error){
+    console.warn("Home report count:", error.message);
+    el.style.display="none";
   }
 }
 

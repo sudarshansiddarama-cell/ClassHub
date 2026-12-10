@@ -21,6 +21,7 @@ One Supabase project hosts every class. A profile carries `class_id`, and RLS
 scopes notices, assignments, class chat, community, case studies, class polls
 and the class timetable to that class. Assignment completion checkmarks are
 class-scoped too: each student sees their own, the CR sees the whole class.
+PDF text reports: readers can flag an OCR mistake on a page (usually a wrong shloka) with an optional correction. The report goes to the CR of the reader's class. Only the CR can edit the page text and close the report — nothing changes until the CR saves.
 Notes, PDFs, test papers, MCQ practice, progress and the AI assistant are
 shared. There is one login for everyone; a new student joins once with an
 invite code.
