@@ -137,7 +137,7 @@ public class WebActivity extends Activity {
         Button signInBtn = new Button(this);
         signInBtn.setText("Sign in again");
         signInBtn.setAllCaps(false);
-        signInBtn.setOnClickListener(v -> goToHome(null));
+        signInBtn.setOnClickListener(v -> resetSignIn());
         errorBox.addView(signInBtn, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(errorBox, new FrameLayout.LayoutParams(
@@ -338,6 +338,13 @@ public class WebActivity extends Activity {
         intent.putExtra(MainActivity.EXTRA_STATUS, status);
         startActivity(intent);
         finish();
+    }
+
+    private void resetSignIn() {
+        stopService(new Intent(this, AlertService.class));
+        AlertNotifier.stop();
+        store.clear();
+        goToHomeSignedOut("Signed out. Request a new sign-in link.");
     }
 
     private void goToHomeSignedOut(String message) {
