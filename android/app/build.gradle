@@ -2,10 +2,10 @@ plugins {
     id 'com.android.application'
 }
 
-def keyStorePath = System.getenv("CLASSHUB_KEYSTORE")
-def keyStorePassword = System.getenv("CLASSHUB_KEYSTORE_PASSWORD")
-def keyAlias = System.getenv("CLASSHUB_KEY_ALIAS")
-def keyPassword = System.getenv("CLASSHUB_KEY_PASSWORD")
+def signingStore = System.getenv("CLASSHUB_KEYSTORE")
+def signingStorePassword = System.getenv("CLASSHUB_KEYSTORE_PASSWORD")
+def signingAlias = System.getenv("CLASSHUB_KEY_ALIAS")
+def signingKeyPassword = System.getenv("CLASSHUB_KEY_PASSWORD")
 def vCode = (System.getenv("VERSION_CODE") ?: "1").toInteger()
 
 android {
@@ -22,11 +22,11 @@ android {
 
     signingConfigs {
         release {
-            if (keyStorePath) {
-                storeFile file(keyStorePath)
-                storePassword keyStorePassword
-                keyAlias keyAlias
-                keyPassword keyPassword
+            if (signingStore) {
+                storeFile file(signingStore)
+                storePassword signingStorePassword
+                keyAlias signingAlias
+                keyPassword signingKeyPassword
                 storeType "PKCS12"
             }
         }
@@ -35,7 +35,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            if (keyStorePath) {
+            if (signingStore) {
                 signingConfig signingConfigs.release
             }
         }
