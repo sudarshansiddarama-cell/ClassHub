@@ -3058,6 +3058,13 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
         </div>
       </div>
       <div id="noticesList" class="panel"><div class="empty">Loading notices…</div></div>
+      <div id="pushPanel" class="panel auth-hidden" style="margin-top:12px">
+        <div class="panel-title">Alert buzz</div>
+        <p class="muted" style="font-size:12px;margin:4px 0 10px">Get a vibration + popup for new notices and assignments, even when ClassHub is closed.</p>
+        <button class="btn full" id="pushBtn" type="button" onclick="enablePushNotifications()">Enable alert buzz</button>
+        <div id="pushStatus" class="status" aria-live="polite"></div>
+        <p class="muted" style="font-size:10.5px;margin:8px 0 0;line-height:1.45">Android: if the phone is on Silent or Do Not Disturb, allow vibration (and DND access) for ClassHub notifications in Android Settings.</p>
+      </div>
     </section>
 
     <!-- NOTIFICATION ENABLE POPUP (one-time; disappears after response) -->
@@ -3065,7 +3072,7 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
       <div class="notify-modal">
         <button class="notify-close" type="button" onclick="dismissNotifyEnable('close')" aria-label="Close">×</button>
         <h3 id="notifyEnableTitle" class="notify-title">Enable ClassHub notifications?</h3>
-        <p class="notify-sub">Get sound + popup alerts when new notices are posted — even when ClassHub is closed.</p>
+        <p class="notify-sub">Get a buzz + popup for new notices — even when ClassHub is closed.</p>
         <div class="notify-actions">
           <button class="btn secondary" type="button" onclick="dismissNotifyEnable('deny')">Not now</button>
           <button class="btn" type="button" onclick="handleNotifyEnable('allow')">Enable</button>
@@ -4153,6 +4160,8 @@ async function updateAuthUI(user){
   if(assignmentCompose) assignmentCompose.classList.toggle("auth-hidden", !user || !isCRUser());
   const timetableCompose = document.getElementById("timetableCompose");
   if(timetableCompose) timetableCompose.classList.toggle("auth-hidden", !user || !isCRUser());
+  document.getElementById("pushPanel")?.classList.toggle("auth-hidden", !user);
+  if(user) updatePushUi();
   document.getElementById("aiContextRow")?.classList.toggle("auth-hidden", !user);
 
   if(!user){
@@ -4239,9 +4248,27 @@ window.addEventListener("pageshow", ()=>{
 });
 initialiseGoogleAuth();
 
-/* Shared links open their page directly. */
-if(location.hash === "#community") openSection("community");
-else if(location.hash === "#polls") openSection("polls");
+/* Shared links and push-notification taps open their page directly. */
+function openHashPage(){
+  if(location.hash === "#community") openSection("community");
+  else if(location.hash === "#polls") openSection("polls");
+  else if(location.hash === "#pdf-reports") waitForAuthThen(()=>openSection("pdf-reports"));
+  else if(location.hash === "#notices") waitForAuthThen(()=>openSection("notices"));
+}
+openHashPage();
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message", event=>{
+    const data = event.data || {};
+    if(data.type !== "classhub-open" || !data.url) return;
+    try{
+      const target = new URL(data.url, location.href);
+      if(target.hash === "#pdf-reports") waitForAuthThen(()=>openSection("pdf-reports"));
+      else if(target.hash === "#notices") waitForAuthThen(()=>openSection("notices"));
+      else if(target.hash === "#community") openSection("community");
+      else if(target.hash === "#polls") openSection("polls");
+    }catch(e){}
+  });
+}
 
 /* ================= STUDENT PROFILE ================= */
 async function loadStudentProfile(){
@@ -7835,11 +7862,60 @@ function onNoticeSoundToggle(cb){
     Notification.requestPermission();
   }
 }
+const NOTIFICATION_VIBRATE = [300,140,300,140,450];
+let serviceWorkerPromise = null;
+
+/* One registration helper for the whole app. `sw.js` is relative so it keeps
+   working under the GitHub Pages /ClassHub/ subpath. */
+function ensureServiceWorker(){
+  if(!("serviceWorker" in navigator)) return Promise.resolve(null);
+  if(!serviceWorkerPromise){
+    serviceWorkerPromise = navigator.serviceWorker
+      .register("sw.js",{updateViaCache:"none"})
+      .catch(error=>{
+        console.warn("Service worker registration failed:", error.message);
+        return null;
+      });
+  }
+  return serviceWorkerPromise;
+}
+
+function vibrateNotice(){
+  try{ if(navigator.vibrate) navigator.vibrate(NOTIFICATION_VIBRATE); }catch(e){}
+}
+
+/* Chrome on Android can't use `new Notification()`; it must come from the
+   service worker. This helper uses the SW when possible, then falls back. */
+async function showBrowserNotification(title, options){
+  if(!("Notification" in window) || Notification.permission !== "granted") return false;
+  const opts = Object.assign({
+    body:"",
+    vibrate:NOTIFICATION_VIBRATE,
+    silent:false,
+    renotify:true
+  }, options || {});
+  try{
+    const reg = await ensureServiceWorker();
+    if(reg && typeof reg.showNotification === "function"){
+      await reg.showNotification(title, opts);
+      return true;
+    }
+    new Notification(title, opts);
+    return true;
+  }catch(error){
+    console.warn("Notification display failed:", error.message);
+    return false;
+  }
+}
+
 function showNoticeToast(title,content){
   document.getElementById("noticeToastTitle").textContent = title || "New notice";
   document.getElementById("noticeToastContent").textContent = content || "";
   document.getElementById("noticeToast").style.display = "block";
   playNoticeSound();
+  /* A visible toast buzzes here; when the tab is hidden the system
+     notification below carries the vibration instead (avoids double buzz). */
+  if(!document.hidden) vibrateNotice();
 }
 function hideNoticeToast(){ document.getElementById("noticeToast").style.display = "none"; }
 function playNoticeSound(){
@@ -7867,11 +7943,11 @@ function testNoticeAlert(){
     return;
   }
   if(Notification.permission==="granted"){
-    try{ new Notification("ClassHub alerts enabled ✅",{body:"You will now get popups + sound for every new notice."}); }catch(e){}
+    showBrowserNotification("ClassHub alerts enabled ✅",{body:"You'll now get a buzz + popup for every new notice.",tag:"classhub-test"});
   }else if(Notification.permission==="default"){
     Notification.requestPermission().then(p=>{
       if(p==="granted"){
-        try{ new Notification("ClassHub alerts enabled ✅",{body:"You will now get popups + sound for every new notice."}); }catch(e){}
+        showBrowserNotification("ClassHub alerts enabled ✅",{body:"You'll now get a buzz + popup for every new notice.",tag:"classhub-test"});
         setStatus("noticeStatus","Browser notifications enabled.","success");
       }else{
         setStatus("noticeStatus","Permission denied — click the 🔒 icon in your browser's address bar to allow notifications.","error");
@@ -7883,17 +7959,47 @@ function testNoticeAlert(){
 }
 
 /* ================= PUSH NOTIFICATIONS ================= */
-/* True Web Push (works when the app is closed) needs a `push_subscriptions`
-   table, VAPID secrets, and a `send-push` Edge Function deployed to Supabase.
-   Those backend steps are blocked on this device (invalid Supabase token, no
-   CLI on Android). The UI below subscribes and stores the subscription; once
-   the backend is deployed the pushBtn will work end to end. */
+/* Web Push uses the deployed `push_subscriptions` table, VAPID secrets and
+   `send-push` Edge Function. Notifications are sent with a vibration pattern
+   so the phone buzzes; Android still controls sound in Silent/DND mode. */
+async function updatePushUi(){
+  const btn = document.getElementById("pushBtn");
+  const status = document.getElementById("pushStatus");
+  if(!btn || !status) return;
+  if(!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)){
+    btn.disabled = true; btn.textContent = "Alerts not supported";
+    return;
+  }
+  if(Notification.permission === "denied"){
+    btn.disabled = true; btn.textContent = "Alerts blocked";
+    setStatusText(status,"Allow notifications for this site in your browser settings.","error");
+    return;
+  }
+  try{
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if(sub && Notification.permission === "granted"){
+      btn.textContent = "Alerts on";
+      btn.disabled = true;
+      setStatusText(status,"Vibration + popup alerts are on.","success");
+    }else{
+      btn.disabled = false;
+      btn.textContent = "Enable alert buzz";
+      setStatusText(status,"");
+    }
+  }catch(e){}
+}
+
 async function enablePushNotifications(){
   const btn = document.getElementById("pushBtn");
   const status = document.getElementById("pushStatus");
-  if(!("serviceWorker" in navigator) || !("PushManager" in window)){
+  if(!currentUser){
+    setStatusText(status,"Sign in to enable alerts.","error");
+    return;
+  }
+  if(!("Notification" in window) || !("serviceWorker" in navigator) || !("PushManager" in window)){
     setStatusText(status,"Push isn't supported in this browser. In-app notice toasts still work.","error");
-    btn.disabled = true; btn.textContent = "Push not supported";
+    if(btn){ btn.disabled = true; btn.textContent = "Alerts not supported"; }
     return;
   }
   if(Notification.permission !== "granted"){
@@ -7903,23 +8009,29 @@ async function enablePushNotifications(){
       return;
     }
   }
-  btn.disabled = true;
-  btn.textContent = "Enabling push…";
+  if(btn){ btn.disabled = true; btn.textContent = "Enabling alerts…"; }
+  let subscription = null;
   try{
-    const registration = await navigator.serviceWorker.register("/sw.js",{scope:"/"});
-    const subscription = await registration.pushManager.subscribe({
+    const registration = await ensureServiceWorker();
+    if(!registration) throw new Error("The notification service worker could not start. Reload and try again.");
+    subscription = await registration.pushManager.subscribe({
       userVisibleOnly: true,
       applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
     });
     await savePushSubscription(subscription);
-    setStatusText(status,"Push enabled ✅ — you'll get alerts even when ClassHub is closed.","success");
-    btn.textContent = "Push enabled";
-    btn.disabled = true;
-    showToast("Push notifications enabled");
+    setStatusText(status,"Alerts on ✅ — buzz + popup, even when ClassHub is closed.","success");
+    if(btn){ btn.textContent = "Alerts on"; btn.disabled = true; }
+    showToast("Alert buzz enabled");
+    showBrowserNotification("ClassHub alerts enabled ✅",{
+      body:"You'll now get a buzz + popup for new notices and assignments.",
+      tag:"classhub-test"
+    });
   }catch(error){
     console.error("Push enable failed:", error);
+    /* Do not leave a browser subscription that the backend never stored. */
+    if(subscription){ try{ await subscription.unsubscribe(); }catch(e){} }
     setStatusText(status,"Push setup failed: " + friendlyError(error,"try again."),"error");
-    btn.disabled = false; btn.textContent = "Enable background push notifications";
+    if(btn){ btn.disabled = false; btn.textContent = "Enable alert buzz"; }
   }
 }
 function setStatusText(el,text,kind){
@@ -7942,25 +8054,21 @@ async function savePushSubscription(subscription){
     p256dh: key ? btoa(String.fromCharCode(...new Uint8Array(key))) : null,
     auth: auth ? btoa(String.fromCharCode(...new Uint8Array(auth))) : null
   };
-  /* Store locally first so the UI works offline; send to Supabase once the
-     push_subscriptions table and send-push function are deployed. */
+  if(!currentUser) throw new Error("Sign in to enable alerts.");
+  /* Store locally first so the UI can show the saved endpoint while offline. */
   try{
     localStorage.setItem("classhub_push_subscription", JSON.stringify(payload));
   }catch(e){}
-  if(currentUser){
-    try{
-      await db.from("push_subscriptions").upsert({
-        user_id: currentUser.id,
-        endpoint,
-        p256dh: payload.p256dh,
-        auth: payload.auth,
-        updated_at: new Date().toISOString()
-      },{onConflict:"endpoint"});
-    }catch(e){
-      /* Table not deployed yet — local fallback above keeps the UI functional. */
-      console.warn("push_subscriptions table not deployed yet:", e.message);
-    }
-  }
+  /* Supabase returns errors instead of throwing, so check explicitly. A failed
+     upsert must not leave the UI claiming alerts are on. */
+  const {error} = await db.from("push_subscriptions").upsert({
+    user_id: currentUser.id,
+    endpoint,
+    p256dh: payload.p256dh,
+    auth: payload.auth,
+    updated_at: new Date().toISOString()
+  },{onConflict:"endpoint"});
+  if(error) throw new Error(error.message || "Could not save your alert subscription.");
 }
 
 /* ================= NOTIFICATION ENABLE POPUP (one-time) ================= */
@@ -7986,25 +8094,8 @@ async function handleNotifyEnable(action){
   if(overlay) overlay.style.display = "none";
   localStorage.setItem("classhub_notify_enable_dismissed", "1");
   if(action !== "allow") return;
-  /* Request browser notification permission. */
-  if("Notification" in window && Notification.permission !== "granted"){
-    try{ await Notification.requestPermission(); }catch(e){}
-  }
-  if(Notification.permission === "granted"){
-    try{ new Notification("ClassHub notifications enabled ✅",{body:"You'll get sound + popup alerts for new notices."}); }catch(e){}
-  }
-  /* Best-effort true Web Push subscription (works when app is closed). Silently
-     skipped if the backend/table isn't deployed yet — local fallback keeps UI functional. */
-  if("serviceWorker" in navigator && "PushManager" in window){
-    try{
-      const registration = await navigator.serviceWorker.register("/sw.js",{scope:"/"});
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-      });
-      await savePushSubscription(subscription);
-    }catch(e){ /* push not deployed yet — in-app alerts still work */ }
-  }
+  await enablePushNotifications();
+  updatePushUi();
 }
 
 /* ================= ASSIGNMENTS ================= */
@@ -12470,7 +12561,10 @@ function subscribeToNotices(){
         const assignment = assignmentData(notice);
         showNoticeToast("New assignment", assignment.title);
         if(document.hidden && "Notification" in window && Notification.permission==="granted"){
-          try{ new Notification("New assignment: " + assignment.title,{body:(assignment.due ? assignmentDueLabel(assignment.due) : assignment.details).slice(0,140)}); }catch(e){}
+          showBrowserNotification("New assignment: " + assignment.title,{
+            body:(assignment.due ? assignmentDueLabel(assignment.due) : assignment.details).slice(0,140),
+            tag:"classhub-assignment"
+          });
         }
         if(currentPage === "assignments") loadAssignments();
         return;
@@ -12480,7 +12574,10 @@ function subscribeToNotices(){
         updateBellBadge();
         showNoticeToast(notice.title, notice.content);
         if(document.hidden && "Notification" in window && Notification.permission==="granted"){
-          try{ new Notification(notice.title||"New class notice",{body:(notice.content||"").slice(0,140)}); }catch(e){}
+          showBrowserNotification(notice.title||"New class notice",{
+            body:(notice.content||"").slice(0,140),
+            tag:"classhub-notice"
+          });
         }
       }
       if(currentPage === "notices") loadNotices();
@@ -12566,10 +12663,8 @@ function subscribeToCommunity(){
 /* ================= STARTUP ================= */
 async function initialiseClassHub(){
   /* Register the service worker for push notifications (works offline). */
-  if("serviceWorker" in navigator){
-    try{ await navigator.serviceWorker.register("/sw.js",{scope:"/"}); }
-    catch(e){ console.warn("Service worker registration failed:", e.message); }
-  }
+  ensureServiceWorker();
+  updatePushUi();
   document.addEventListener("click", function primeAlerts(){
     try{
       if(!noticeSoundContext){

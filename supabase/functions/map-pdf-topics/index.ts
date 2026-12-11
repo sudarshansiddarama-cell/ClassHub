@@ -172,7 +172,7 @@ function parseMapOutput(text: string): Record<string, string> {
 }
 
 export default async function handler(req: Request): Promise<Response> {
-  if (req.method === "OPTIONS") return json(204, {});
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
   if (req.method !== "POST") return json(405, { error: "Method not allowed." });
   if (!(await verifyCaller(req))) {
     return json(401, { error: "Please sign in again." });
@@ -350,3 +350,5 @@ export default async function handler(req: Request): Promise<Response> {
     errors,
   });
 }
+
+Deno.serve(handler);

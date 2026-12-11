@@ -54,6 +54,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261210000000_add_classes.sql",
   "supabase/migrations/20261210010000_add_timetable_and_completions.sql",
   "supabase/migrations/20261210020000_add_pdf_text_reports.sql",
+  "supabase/migrations/20261211000000_push_buzz_and_report_alerts.sql",
 ];
 
 function log(step, message) {
@@ -190,8 +191,14 @@ async function stepFunction() {
 async function stepWebhook() {
   log("5/5", "Creating notices -> push webhook");
   const keys = await api(`/projects/${REF}/api-keys?reveal=true`);
-  const serviceRole = (keys || []).find((k) => k.name === "service_role")?.api_key;
-  if (!serviceRole) throw new Error("Could not read the service_role API key.");
+  /* New Supabase projects use the `sb_secret_...` key for server-side calls;
+     it is what the Edge Runtime exposes as SUPABASE_SERVICE_ROLE_KEY. Fall
+     back to the legacy service_role JWT on older projects. */
+  const serviceRole =
+    (keys || []).find((k) => k.name === "default" && k.type === "secret")?.api_key ||
+    (keys || []).find((k) => k.type === "secret")?.api_key ||
+    (keys || []).find((k) => k.name === "service_role")?.api_key;
+  if (!serviceRole) throw new Error("Could not read the service role API key.");
 
   // Store the key in Vault instead of hard-coding it in the trigger.
   const sql = `
@@ -232,10 +239,17 @@ begin
       'Authorization', 'Bearer ' || service_key
     ),
     body := jsonb_build_object(
-      'title', new.title,
-      'body', left(coalesce(new.content, ''), 400),
+      'title', case
+                 when new.title like '[Assignment] %' then 'New assignment'
+                 else new.title
+               end,
+      'body', case
+                when new.title like '[Assignment] %' then substr(new.title, 14)
+                else left(coalesce(new.content, ''), 400)
+              end,
       'tag', 'classhub-notice',
-      'url', '/'
+      'url', 'https://sudarshansiddarama-cell.github.io/ClassHub/#notices',
+      'class_id', new.class_id
     ),
     timeout_milliseconds := 5000
   );

@@ -11,7 +11,7 @@
  *   VAPID_EMAIL         -- mailto contact for VAPID
  *   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY -- provided by Edge Runtime
  *
- * Request body: { title, body, tag?, url?, user_id?, limit? }
+ * Request body: { title, body, tag?, url?, user_id?, class_id?, role?, limit? }
  */
 
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -53,7 +53,7 @@ function verifyServiceRole(req: Request): boolean {
 
 export default async function handler(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") {
-    return json(204, {});
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
   if (req.method !== "POST") {
     return json(405, { error: "Method not allowed." });
@@ -65,7 +65,7 @@ export default async function handler(req: Request): Promise<Response> {
     return json(500, { error: "Push is not configured on the server." });
   }
 
-  let body: { title?: string; body?: string; tag?: string; url?: string; user_id?: string; limit?: number };
+  let body: { title?: string; body?: string; tag?: string; url?: string; user_id?: string; class_id?: string; role?: string; limit?: number };
   try {
     body = await req.json();
   } catch {
@@ -78,11 +78,33 @@ export default async function handler(req: Request): Promise<Response> {
   const url = String(body.url || "/").slice(0, 500);
 
   const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
+
+  /* Targeting. Notices are class-scoped, so a notice push must only reach
+     that class. Report pushes target the class CR (role="cr"). */
+  let targetUserIds: string[] | null = null;
+  if (body.class_id) {
+    let profilesQuery = supabase
+      .from("profiles")
+      .select("id")
+      .eq("class_id", body.class_id);
+    if (body.role) profilesQuery = profilesQuery.eq("role", body.role);
+    const { data: profiles, error: profileError } = await profilesQuery;
+    if (profileError) {
+      console.error("send-push: fetch profiles failed", profileError.message);
+      return json(500, { error: "Could not load class members." });
+    }
+    targetUserIds = (profiles || []).map((p: { id: string }) => p.id);
+    if (!targetUserIds.length) {
+      return json(200, { sent: 0, failed: 0, total: 0, pruned: 0 });
+    }
+  }
+
   let query = supabase
     .from("push_subscriptions")
     .select("endpoint, p256dh, auth")
     .order("created_at", { ascending: false });
   if (body.user_id) query = query.eq("user_id", body.user_id);
+  if (targetUserIds) query = query.in("user_id", targetUserIds);
   if (typeof body.limit === "number" && body.limit > 0) query = query.limit(body.limit);
 
   const { data: rows, error } = await query;
@@ -108,7 +130,14 @@ export default async function handler(req: Request): Promise<Response> {
           endpoint: sub.endpoint,
           keys: { p256dh: sub.p256dh, auth: sub.auth },
         },
-        JSON.stringify({ title, body: message, tag, url })
+        JSON.stringify({
+          title,
+          body: message,
+          tag,
+          url,
+          vibrate: [300, 140, 300, 140, 450],
+          silent: false,
+        })
       );
       sent += 1;
     } catch (err: any) {
@@ -130,3 +159,5 @@ export default async function handler(req: Request): Promise<Response> {
 
   return json(200, { sent, failed, total: subscriptions.length, pruned: removed.length });
 }
+
+Deno.serve(handler);
