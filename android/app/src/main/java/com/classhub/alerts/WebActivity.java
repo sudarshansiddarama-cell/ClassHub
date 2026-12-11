@@ -196,12 +196,12 @@ public class WebActivity extends Activity {
                     webView.loadUrl(pendingUrl);
                 });
             } catch (AuthClient.ApiException e) {
-                boolean expired = e.status == 400 || e.status == 401 || e.status == 403;
                 ui.post(() -> {
                     if (isFinishing()) return;
-                    if (expired) {
-                        store.clear();
-                        goToHome("Your sign-in expired. Please sign in again.");
+                    if (e.status == 400 || e.status == 401 || e.status == 403) {
+                        // Keep the saved login; a temporary refresh failure is
+                        // not a reason to sign the user out.
+                        showError("Could not refresh your sign-in. Tap Retry. Your session is kept.", true);
                     } else {
                         showError("Could not refresh your session: " + e.getMessage(), true);
                     }
@@ -277,9 +277,12 @@ public class WebActivity extends Activity {
                 + "if(!s||!s.access_token)return;"
                 + "var c=window.__classhubDb;"
                 + "if(!c)return;"
+                + "var exp=function(t){try{var b=t.split('.')[1];b=b.replace(/-/g,'+').replace(/_/g,'/');var p=JSON.parse(atob(b));return p.exp||0;}catch(e){return 0;}};"
+                + "var nativeExp=exp(s.access_token);"
                 + "c.auth.getSession().then(function(r){"
                 + "var cur=r&&r.data&&r.data.session;"
-                + "if(!cur||cur.access_token!==s.access_token){"
+                + "var curExp=cur?exp(cur.access_token):0;"
+                + "if(!cur||nativeExp>curExp+30){"
                 + "var p={access_token:s.access_token,refresh_token:s.refresh_token};"
                 + "if(s.user)p.user=s.user;"
                 + "c.auth.setSession(p).catch(function(){});"

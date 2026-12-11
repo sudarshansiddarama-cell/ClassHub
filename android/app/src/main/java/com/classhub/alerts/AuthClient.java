@@ -89,9 +89,40 @@ final class AuthClient {
         return s;
     }
 
+    private static final Object REFRESH_LOCK = new Object();
+
     static String freshToken(SessionStore store) throws Exception {
-        if (!store.expiresSoon()) return store.getAccess();
-        Session s = refresh(store.getRefresh());
+        synchronized (REFRESH_LOCK) {
+            if (!store.expiresSoon()) return store.getAccess();
+            return refreshLocked(store);
+        }
+    }
+
+    /** Refreshes even when the access token does not look expired (after a 401). */
+    static String forceToken(SessionStore store) throws Exception {
+        synchronized (REFRESH_LOCK) {
+            return refreshLocked(store);
+        }
+    }
+
+    private static String refreshLocked(SessionStore store) throws Exception {
+        String used = store.getRefresh();
+        if (used.isEmpty()) throw new ApiException(401, "No refresh token.");
+        try {
+            return applyRefresh(store, used);
+        } catch (ApiException e) {
+            boolean rejected = e.status == 400 || e.status == 401 || e.status == 403;
+            String latest = store.getRefresh();
+            // The web view can rotate the token while this request is in flight.
+            if (rejected && !latest.isEmpty() && !latest.equals(used)) {
+                return applyRefresh(store, latest);
+            }
+            throw e;
+        }
+    }
+
+    private static String applyRefresh(SessionStore store, String refreshToken) throws Exception {
+        Session s = refresh(refreshToken);
         if (s.email.isEmpty()) s.email = store.getEmail();
         if (s.userId.isEmpty()) s.userId = store.getUserId();
         store.updateTokens(s);

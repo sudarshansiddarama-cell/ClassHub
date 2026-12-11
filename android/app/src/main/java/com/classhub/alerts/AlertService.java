@@ -26,6 +26,7 @@ public class AlertService extends Service {
     private SessionStore store;
     private volatile boolean polling;
     private long lastErrorAt;
+    private long authRetryAt;
 
     @Override
     public void onCreate() {
@@ -88,9 +89,12 @@ public class AlertService extends Service {
             try {
                 pollOnce();
                 lastErrorAt = 0;
+                authRetryAt = 0;
             } catch (AuthClient.ApiException e) {
-                if (e.status == 401 || e.status == 403) {
-                    sessionExpired();
+                if (e.status == 400 || e.status == 401 || e.status == 403) {
+                    // Never sign the user out from the background. The session
+                    // is kept and retried quietly; opening the app can renew it.
+                    authRetryAt = System.currentTimeMillis() + 5 * 60_000L;
                 } else {
                     quietError("Alerts paused: " + e.getMessage());
                 }
@@ -98,14 +102,26 @@ public class AlertService extends Service {
                 // Network hiccup. Keep the listener alive and retry.
             } finally {
                 polling = false;
-                schedule(POLL_MS);
+                long delay = POLL_MS;
+                if (authRetryAt > System.currentTimeMillis()) {
+                    delay = authRetryAt - System.currentTimeMillis();
+                }
+                schedule(delay);
             }
         });
     }
 
     private void pollOnce() throws Exception {
-        String token = AuthClient.freshToken(store);
+        try {
+            pollWithToken(AuthClient.freshToken(store));
+        } catch (AuthClient.ApiException e) {
+            if (e.status != 400 && e.status != 401 && e.status != 403) throw e;
+            // The token may have been rotated elsewhere. Get a fresh one and retry once.
+            pollWithToken(AuthClient.forceToken(store));
+        }
+    }
 
+    private void pollWithToken(String token) throws Exception {
         String sinceNotice = store.getLastNotice();
         if (sinceNotice.isEmpty()) {
             store.setLastNotice(SessionStore.isoNow());
@@ -154,15 +170,6 @@ public class AlertService extends Service {
         if (now - lastErrorAt < 15 * 60_000L) return;
         lastErrorAt = now;
         AlertNotifier.alert(this, "ClassHub", message, Config.SITE_URL);
-    }
-
-    private void sessionExpired() {
-        AlertNotifier.alert(this,
-                "Sign in to ClassHub again",
-                "Your session expired. Open the app and request a new sign-in link.",
-                Config.SITE_URL);
-        store.clear();
-        stopSelf();
     }
 
     private static String clean(String s, int max) {

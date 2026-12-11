@@ -5,7 +5,9 @@ import android.content.SharedPreferences;
 
 import org.json.JSONObject;
 
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
+import java.util.Base64;
 import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
@@ -138,6 +140,13 @@ final class SessionStore {
             String refresh = o.optString("refresh_token", "");
             if (access.isEmpty() || refresh.isEmpty()) return;
 
+            // Never replace the stored session with an older one (for example
+            // when the web view saves a session that the native service has
+            // already refreshed and rotated).
+            long incomingExp = jwtExpiry(access);
+            long storedExp = jwtExpiry(getAccess());
+            if (incomingExp > 0 && storedExp > 0 && incomingExp < storedExp) return;
+
             long expires = o.optLong("expires_at", 0L);
             if (expires > 0 && expires < 10_000_000_000L) expires *= 1000L;
 
@@ -200,5 +209,18 @@ final class SessionStore {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US);
         f.setTimeZone(TimeZone.getTimeZone("UTC"));
         return f.format(new Date());
+    }
+
+    /** Unix expiry (seconds) from a Supabase access token, or 0 if unreadable. */
+    private static long jwtExpiry(String token) {
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length < 2) return 0;
+            JSONObject payload = new JSONObject(new String(
+                    Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8));
+            return payload.optLong("exp", 0L);
+        } catch (Exception e) {
+            return 0L;
+        }
     }
 }
