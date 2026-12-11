@@ -60,14 +60,14 @@
     errorBox.textContent = "Sign-in failed: " + error;
     open.hidden = true;
     copy.hidden = true;
-    message.textContent = "Request a new sign-in link from the app.";
+    message.textContent = "Open ClassHub and tap Continue with Google to try again.";
     return;
   }
 
   if (!suffix) {
     open.hidden = true;
     copy.hidden = true;
-    message.textContent = "This page is only used to finish sign-in. Open ClassHub and request a link.";
+    message.textContent = "This page is only used to finish sign-in. Open ClassHub and tap Continue with Google.";
     return;
   }
 

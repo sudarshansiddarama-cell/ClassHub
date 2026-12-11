@@ -20,7 +20,7 @@ phone.
 Install [ClassHub for Android](https://sudarshansiddarama-cell.github.io/ClassHub/downloads/ClassHubAlerts.apk).
 One APK contains the whole ClassHub experience — notes, papers, case studies,
 notices, timetable, chat, AI assistant and profiles — plus native alerts. Sign
-in once with the emailed link; the same Supabase account and class follow you
+in once with Google; the same Supabase account and class follow you
 into the web app. The native service keeps listening in the background and
 rings for new notices and CR PDF reports even when the phone is Silent or on
 Do Not Disturb (allow notifications, DND override and background running on the

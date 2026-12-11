@@ -16,7 +16,6 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.InputType;
-import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -52,15 +51,12 @@ public class MainActivity extends Activity {
     private LinearLayout authBox;
     private LinearLayout signedBox;
     private LinearLayout pasteBox;
-    private EditText emailInput;
     private EditText pasteInput;
-    private Button sendBtn;
     private Button notifBtn;
     private Button dndBtn;
     private Button batteryBtn;
     private Button restartBtn;
 
-    private boolean busy;
     private boolean launching;
     private boolean autoOpened;
     private boolean awaitingNotif;
@@ -107,19 +103,12 @@ public class MainActivity extends Activity {
         authBox.setOrientation(LinearLayout.VERTICAL);
         root.addView(authBox);
 
-        authBox.addView(label("Gmail address"));
-        emailInput = new EditText(this);
-        emailInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-        emailInput.setHint("you@gmail.com");
-        emailInput.setSingleLine(true);
-        authBox.addView(emailInput);
+        authBox.addView(text("Sign in with your Google account to continue. No email links or codes needed.", 13, COLOR_MUTED, false));
+        Button googleBtn = primary("Continue with Google");
+        googleBtn.setOnClickListener(v -> signInWithGoogle());
+        authBox.addView(googleBtn);
 
-        sendBtn = primary("Email me a sign-in link");
-        sendBtn.setOnClickListener(v -> sendLink());
-        authBox.addView(sendBtn);
-        authBox.addView(text("Tap the link in that email. It opens this app and signs you in.", 13, COLOR_MUTED, false));
-
-        Button pasteToggle = secondary("Link didn't open the app? Paste it here");
+        Button pasteToggle = secondary("Browser didn't return to the app? Paste the link here");
         pasteToggle.setOnClickListener(v -> pasteBox.setVisibility(
                 pasteBox.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE));
         authBox.addView(pasteToggle);
@@ -128,7 +117,7 @@ public class MainActivity extends Activity {
         pasteBox.setOrientation(LinearLayout.VERTICAL);
         pasteBox.setVisibility(View.GONE);
         pasteInput = new EditText(this);
-        pasteInput.setHint("Paste the link from the email or browser");
+        pasteInput.setHint("Paste the classhubalerts:// link from the browser");
         pasteInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         pasteInput.setMinLines(2);
         pasteInput.setMaxLines(4);
@@ -280,42 +269,19 @@ public class MainActivity extends Activity {
         if (status.getText().length() == 0) setStatus("ClassHub is ready. Alerts are on.", false);
     }
 
-    private void sendLink() {
-        String email = emailInput.getText().toString().trim();
-        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            toast("Enter a valid email address.");
-            return;
-        }
-        if (busy) return;
-        busy = true;
-        sendBtn.setEnabled(false);
-        setStatus("Sending sign-in link…", false);
-        store.setPendingEmail(email);
-
+    private void signInWithGoogle() {
         try {
             String verifier = randomVerifier();
             store.saveVerifier(verifier);
             String challenge = AuthClient.sha256Challenge(verifier);
-            io.execute(() -> {
-                try {
-                    AuthClient.sendMagicLink(email, challenge);
-                    ui.post(() -> {
-                        busy = false;
-                        sendBtn.setEnabled(true);
-                        setStatus("Check " + email + ". Tap the link in the email; it opens this app and signs you in.", false);
-                    });
-                } catch (Exception e) {
-                    ui.post(() -> {
-                        busy = false;
-                        sendBtn.setEnabled(true);
-                        setStatus("Could not send link: " + e.getMessage(), true);
-                    });
-                }
-            });
+            String url = Config.SUPABASE_URL + "/auth/v1/authorize?provider=google"
+                    + "&redirect_to=" + Uri.encode(Config.AUTH_REDIRECT)
+                    + "&code_challenge=" + Uri.encode(challenge)
+                    + "&code_challenge_method=s256";
+            setStatus("Finish signing in with Google in your browser, then tap \"Open ClassHub\".", false);
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) {
-            busy = false;
-            sendBtn.setEnabled(true);
-            setStatus("Could not send link: " + e.getMessage(), true);
+            setStatus("Could not open Google sign-in: " + e.getMessage(), true);
         }
     }
 
@@ -376,7 +342,7 @@ public class MainActivity extends Activity {
             String email = store.getPendingEmail();
             if (email.isEmpty()) email = store.getEmail();
             if (email.isEmpty()) {
-                setStatus("Enter your email in the app first, then paste the link.", true);
+                setStatus("Email links are no longer used. Sign in with Google instead.", true);
                 return;
             }
             final String mail = email;
