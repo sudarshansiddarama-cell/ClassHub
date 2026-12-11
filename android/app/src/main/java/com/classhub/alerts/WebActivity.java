@@ -65,6 +65,7 @@ public class WebActivity extends Activity {
     private boolean pageReady;
     private boolean loadFailed;
     private boolean leaving;
+    private long lastBackAt;
 
     private ValueCallback<Uri[]> fileCallback;
     private WebChromeClient.FileChooserParams fileParams;
@@ -422,11 +423,50 @@ public class WebActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
+        if (webView == null) {
             super.onBackPressed();
+            return;
         }
+        webView.evaluateJavascript(
+                "(function(){"
+                        + "try{"
+                        + "var sheet=document.getElementById('moreSheet');"
+                        + "if(sheet&&sheet.classList.contains('open')){closeMoreSheet(false);return 'overlay';}"
+                        + "var pdf=document.getElementById('pdfViewer');"
+                        + "if(pdf&&pdf.classList.contains('open')){"
+                        + "var rs=document.getElementById('rdSettings');"
+                        + "if(rs&&!rs.hidden){readerToggleSettings(false);}else{closePdfViewer();}"
+                        + "return 'overlay';}"
+                        + "var ai=document.getElementById('aiHistory');"
+                        + "if(ai&&ai.classList.contains('show')){closeAiHistory();return 'overlay';}"
+                        + "var poll=document.getElementById('pollVotesOverlay');"
+                        + "if(poll&&poll.classList.contains('open')){closePollVotes();return 'overlay';}"
+                        + "var notify=document.getElementById('notifyEnableOverlay');"
+                        + "if(notify&&notify.style.display!=='none'){dismissNotifyEnable('back');return 'overlay';}"
+                        + "return (document.body&&document.body.dataset.page)||'home';"
+                        + "}catch(e){return 'home';}"
+                        + "})()",
+                this::handleBack);
+    }
+
+    private void handleBack(String result) {
+        if (isFinishing() || webView == null) return;
+        String page = result == null ? "" : result.replace("\"", "").trim();
+        if ("overlay".equals(page)) return;
+        if (page.isEmpty() || "null".equals(page)) page = "home";
+        if (!"home".equals(page)) {
+            webView.evaluateJavascript("openSection('home');", null);
+            lastBackAt = 0;
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (now - lastBackAt < 2000L) {
+            lastBackAt = 0;
+            finish();
+            return;
+        }
+        lastBackAt = now;
+        Toast.makeText(this, "Press back again to exit ClassHub", Toast.LENGTH_SHORT).show();
     }
 
     @Override

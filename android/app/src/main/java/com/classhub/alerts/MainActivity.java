@@ -583,6 +583,7 @@ public class MainActivity extends Activity {
         }
         autoOpened = true;
         startActivity(new Intent(this, WebActivity.class));
+        finish();
     }
 
     private void setStatus(String message, boolean error) {
