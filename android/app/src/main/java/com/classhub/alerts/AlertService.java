@@ -105,7 +105,6 @@ public class AlertService extends Service {
 
     private void pollOnce() throws Exception {
         String token = AuthClient.freshToken(store);
-        boolean ring = false;
 
         String sinceNotice = store.getLastNotice();
         if (sinceNotice.isEmpty()) {
@@ -126,7 +125,6 @@ public class AlertService extends Service {
                 AlertNotifier.alert(this, title, body, Config.SITE_URL + "#notices");
                 String ts = o.optString("created_at", "");
                 if (!ts.isEmpty()) store.setLastNotice(ts);
-                ring = true;
             }
         }
 
@@ -146,11 +144,9 @@ public class AlertService extends Service {
                 String text = o.isNull("reported_text") ? "" : clean(o.optString("reported_text", ""), 180);
                 String body = "Page " + page + (text.isEmpty() ? "" : ": " + text);
                 AlertNotifier.alert(this, "PDF text report", body, Config.SITE_URL + "#pdf-reports");
-                ring = true;
             }
         }
 
-        if (ring) AlertNotifier.ring(this, 25_000L);
     }
 
     private void quietError(String message) {
@@ -180,7 +176,6 @@ public class AlertService extends Service {
         running = false;
         handler.removeCallbacks(tick);
         io.shutdownNow();
-        AlertNotifier.stop();
         super.onDestroy();
     }
 

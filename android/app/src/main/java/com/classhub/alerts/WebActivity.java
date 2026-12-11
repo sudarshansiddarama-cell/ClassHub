@@ -343,7 +343,6 @@ public class WebActivity extends Activity {
 
     private void resetSignIn() {
         stopService(new Intent(this, AlertService.class));
-        AlertNotifier.stop();
         store.clear();
         goToHomeSignedOut("Signed out. Request a new sign-in link.");
     }
@@ -363,8 +362,7 @@ public class WebActivity extends Activity {
     private void handleWebSignOut() {
         if (store.isLoggedIn()) {
             stopService(new Intent(this, AlertService.class));
-            AlertNotifier.stop();
-            store.clear();
+                store.clear();
         }
         goToHomeSignedOut("Signed out of ClassHub.");
     }

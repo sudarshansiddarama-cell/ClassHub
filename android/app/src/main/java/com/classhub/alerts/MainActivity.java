@@ -86,7 +86,7 @@ public class MainActivity extends Activity {
 
         root.addView(text("ClassHub", 28, COLOR_TEXT, true));
         root.addView(text("Notes, PDFs, timetable and class alerts — all in one app.", 15, COLOR_MUTED, false));
-        root.addView(text("Alerts ring even when your phone is Silent. PDF reports go only to your CR.", 13, COLOR_MUTED, false));
+        root.addView(text("Get a notification for new notices and CR PDF reports.", 13, COLOR_MUTED, false));
 
         status = text("", 14, COLOR_TEXT, false);
         GradientDrawable statusBg = new GradientDrawable();
@@ -160,10 +160,10 @@ public class MainActivity extends Activity {
         batteryBtn.setOnClickListener(v -> requestBatteryExemption());
         signedBox.addView(batteryBtn);
 
-        Button testBtn = primary("Test ring (even in Silent)");
+        Button testBtn = primary("Test notification sound");
         testBtn.setOnClickListener(v -> {
-            AlertNotifier.testRing(this);
-            setStatus("Test ring playing for 8 seconds. Turn Silent on to hear it.", false);
+            AlertNotifier.testAlert(this);
+            setStatus("Test notification sent. You should hear your phone's normal notification sound.", false);
         });
         signedBox.addView(testBtn);
 
@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
         signOutBtn.setOnClickListener(v -> signOut());
         signedBox.addView(signOutBtn);
 
-        root.addView(text("For reliable alerts on Vivo/Android: allow notifications, allow DND override (it briefly lifts DND while an alert rings), exempt battery use, and enable Autostart for ClassHub. Keep Alarm volume up.", 12, COLOR_MUTED, false));
+        root.addView(text("For reliable alerts on Vivo/Android: allow notifications, allow DND override (so alerts can come through Do Not Disturb), exempt battery use, and enable Autostart for ClassHub. Keep notification volume up.", 12, COLOR_MUTED, false));
 
         setContentView(scroll);
     }
@@ -472,7 +472,6 @@ public class MainActivity extends Activity {
 
     private void signOut() {
         stopService(new Intent(this, AlertService.class));
-        AlertNotifier.stop();
         store.clear();
         profileFetched = false;
         hasClass = false;

@@ -22,9 +22,9 @@ One APK contains the whole ClassHub experience — notes, papers, case studies,
 notices, timetable, chat, AI assistant and profiles — plus native alerts. Sign
 in once with Google; the same Supabase account and class follow you
 into the web app. The native service keeps listening in the background and
-rings for new notices and CR PDF reports even when the phone is Silent or on
-Do Not Disturb (allow notifications, DND override and background running on the
-app's home screen).
+notifies you about new notices and CR PDF reports with your phone's normal
+notification sound (allow notifications, DND override and background running on
+the app's home screen).
 
 The AI assistant setup (Groq key, Edge Function deployment, migration, knowledge
 base) is documented in [AI_CHAT_SETUP.md](AI_CHAT_SETUP.md).
