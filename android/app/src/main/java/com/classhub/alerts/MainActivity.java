@@ -531,14 +531,7 @@ public class MainActivity extends Activity {
 
     private boolean openDndSettings() {
         try {
-            Intent intent;
-            if (Build.VERSION.SDK_INT >= 30) {
-                intent = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS);
-                intent.putExtra(Settings.EXTRA_NOTIFICATION_POLICY_ACCESS_PACKAGE, getPackageName());
-            } else {
-                intent = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
-            }
-            startActivity(intent);
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
             return true;
         } catch (Exception e) {
             toast("Open Settings > Notifications > Do Not Disturb.");
