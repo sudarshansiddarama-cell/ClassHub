@@ -8567,7 +8567,7 @@ async function loadPdfReports(){
     const pdfIds = [...new Set(rows.map(r=>r.pdf_id))];
     const repIds = [...new Set(rows.map(r=>r.reporter_id))];
     const [pdfRes, repRes] = await Promise.all([
-      db.from("pdfs").select("id,file_name").in("id", pdfIds),
+      db.from("pdfs").select("id,file_name,file_url").in("id", pdfIds),
       db.from("profiles").select("id,display_name").in("id", repIds)
     ]);
     const pdfs = Object.fromEntries((pdfRes.data||[]).map(p=>[p.id,p]));
