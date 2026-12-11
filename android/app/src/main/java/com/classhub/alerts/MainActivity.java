@@ -61,7 +61,9 @@ public class MainActivity extends Activity {
     private Button restartBtn;
 
     private boolean busy;
-    private boolean notifAsked;
+    private boolean launching;
+    private boolean autoOpened;
+    private boolean pumpQueued;
     private boolean profileFetched;
     private long profileAt;
     private boolean hasClass;
@@ -75,12 +77,6 @@ public class MainActivity extends Activity {
         buildUi();
         handleAuthIntent(getIntent());
         applyHomeStatus(getIntent());
-
-        if (Build.VERSION.SDK_INT >= 33
-                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            notifAsked = true;
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
-        }
     }
 
     private void buildUi() {
@@ -201,12 +197,18 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         render();
-        if (store.isLoggedIn()) {
-            AlertNotifier.ensureBypassDnd(this);
-            startAlerts();
-            if (!profileFetched || System.currentTimeMillis() - profileAt > 60_000L) {
-                fetchProfile();
-            }
+        if (!store.isLoggedIn()) {
+            return;
+        }
+        AlertNotifier.ensureBypassDnd(this);
+        startAlerts();
+        if (!profileFetched || System.currentTimeMillis() - profileAt > 60_000L) {
+            fetchProfile();
+        }
+        if (launching) {
+            schedulePermissions();
+        } else if (!autoOpened) {
+            startLaunchFlow();
         }
     }
 
@@ -227,7 +229,10 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQ_NOTIF) render();
+        if (requestCode == REQ_NOTIF) {
+            render();
+            if (launching) schedulePermissions();
+        }
     }
 
     @Override
@@ -238,8 +243,10 @@ public class MainActivity extends Activity {
 
     private void render() {
         boolean logged = store.isLoggedIn();
-        authBox.setVisibility(logged ? View.GONE : View.VISIBLE);
-        signedBox.setVisibility(logged ? View.VISIBLE : View.GONE);
+        authBox.setVisibility(logged || launching ? View.GONE : View.VISIBLE);
+        signedBox.setVisibility(logged && !launching ? View.VISIBLE : View.GONE);
+
+        if (launching) return;
 
         if (!logged) {
             if (status.getText().length() == 0) setStatus("Sign in to open ClassHub.", false);
@@ -396,10 +403,11 @@ public class MainActivity extends Activity {
         store.initBaseline();
         store.clearVerifier();
         profileFetched = false;
-        setStatus("Signed in. Tap Open ClassHub to start. Test the ring while your phone is Silent.", false);
+        setStatus("Signed in. Setting up alerts…", false);
         render();
         startAlerts();
         fetchProfile();
+        startLaunchFlow();
     }
 
     private void startAlerts() {
@@ -409,6 +417,63 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             setStatus("Could not start alerts: " + e.getMessage(), true);
         }
+    }
+
+    /** Already signed in: ask for the alert permissions, then go straight into ClassHub. */
+    private void startLaunchFlow() {
+        if (launching || autoOpened || !store.isLoggedIn()) return;
+        launching = true;
+        authBox.setVisibility(View.GONE);
+        signedBox.setVisibility(View.GONE);
+        setStatus("Setting up ClassHub — allow the prompts to keep alerts working.", false);
+        advancePermissions();
+    }
+
+    private void schedulePermissions() {
+        if (pumpQueued) return;
+        pumpQueued = true;
+        ui.postDelayed(() -> {
+            pumpQueued = false;
+            advancePermissions();
+        }, 400);
+    }
+
+    private void advancePermissions() {
+        if (!launching || autoOpened || isFinishing()) return;
+
+        if (Build.VERSION.SDK_INT >= 33
+                && !permAsked("notifications")
+                && !notificationsAllowed()) {
+            markPermAsked("notifications");
+            setStatus("Allow notifications so ClassHub alerts can ring.", false);
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+            return;
+        }
+
+        if (!permAsked("dnd") && !dndAllowed()) {
+            markPermAsked("dnd");
+            setStatus("Allow ClassHub under Do Not Disturb access.", false);
+            if (openDndSettings()) return;
+        }
+
+        if (!permAsked("battery") && !batteryAllowed()) {
+            markPermAsked("battery");
+            setStatus("Allow ClassHub to keep running in the background.", false);
+            if (requestBatteryExemption()) return;
+        }
+
+        launching = false;
+        openClassHub();
+    }
+
+    private boolean permAsked(String name) {
+        return getSharedPreferences("classhub_permissions", MODE_PRIVATE)
+                .getBoolean(name, false);
+    }
+
+    private void markPermAsked(String name) {
+        getSharedPreferences("classhub_permissions", MODE_PRIVATE)
+                .edit().putBoolean(name, true).apply();
     }
 
     private void fetchProfile() {
@@ -450,9 +515,9 @@ public class MainActivity extends Activity {
 
     private void requestNotifications() {
         if (Build.VERSION.SDK_INT >= 33
-                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-                && !notifAsked) {
-            notifAsked = true;
+                && !permAsked("notifications")
+                && !notificationsAllowed()) {
+            markPermAsked("notifications");
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
             return;
         }
@@ -464,23 +529,35 @@ public class MainActivity extends Activity {
         }
     }
 
-    private void openDndSettings() {
+    private boolean openDndSettings() {
         try {
-            startActivity(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
+            Intent intent;
+            if (Build.VERSION.SDK_INT >= 30) {
+                intent = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_DETAIL_SETTINGS);
+                intent.putExtra(Settings.EXTRA_NOTIFICATION_POLICY_ACCESS_PACKAGE, getPackageName());
+            } else {
+                intent = new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS);
+            }
+            startActivity(intent);
+            return true;
         } catch (Exception e) {
             toast("Open Settings > Notifications > Do Not Disturb.");
+            return false;
         }
     }
 
-    private void requestBatteryExemption() {
+    private boolean requestBatteryExemption() {
         try {
             startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                     Uri.parse("package:" + getPackageName())));
+            return true;
         } catch (Exception e) {
             try {
                 startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+                return true;
             } catch (Exception e2) {
                 toast("Open Settings > Apps > ClassHub > Battery > Unrestricted.");
+                return false;
             }
         }
     }
@@ -508,6 +585,7 @@ public class MainActivity extends Activity {
             toast("Sign in first.");
             return;
         }
+        autoOpened = true;
         startActivity(new Intent(this, WebActivity.class));
     }
 
