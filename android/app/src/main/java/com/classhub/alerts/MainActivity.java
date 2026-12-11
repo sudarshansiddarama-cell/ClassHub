@@ -163,7 +163,7 @@ public class MainActivity extends Activity {
         Button testBtn = primary("Test notification sound");
         testBtn.setOnClickListener(v -> {
             AlertNotifier.testAlert(this);
-            setStatus("Test notification sent. You should hear your phone's normal notification sound.", false);
+            setStatus("Test notification sent. The phone's notification tone should play, even in Silent.", false);
         });
         signedBox.addView(testBtn);
 

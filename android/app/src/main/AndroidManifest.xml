@@ -60,6 +60,10 @@
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
             </intent-filter>
         </receiver>
+
+        <receiver
+            android:name=".ClearAlertsReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>
