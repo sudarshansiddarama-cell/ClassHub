@@ -8642,7 +8642,7 @@ async function loadPageText(pdfId, page){
   if(!data) throw new Error("PDF not found");
   const pages = parsePdfPageText(data.content_text||"");
   const found = pages.find(p=>p.page===page);
-  return {fileName:pdf.file_name||"PDF", text:found?found.text:"", raw:data.content_text||""};
+  return {fileName:data.file_name||"PDF", text:found?found.text:"", raw:data.content_text||""};
 }
 
 function pdfReplacePageText(contentText, page, newText){
