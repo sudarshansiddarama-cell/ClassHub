@@ -4226,6 +4226,8 @@ async function updateAuthUI(user){
   try{ if(currentPage==="chat") await loadChatMessages(); }catch(e){ console.error(e); }
   if(currentPage==="profile") loadStudentProfile();
   if(currentPage==="accounts" && typeof loadAccountsDirectory==="function") loadAccountsDirectory();
+  /* A push link opened while signed out should open after sign-in. */
+  if(location.hash === "#notices" || location.hash === "#pdf-reports") openHashPage();
 }
 function dismissAuthBar(){
   localStorage.setItem("classhub_hide_authbar","1");
@@ -4256,6 +4258,7 @@ function openHashPage(){
   else if(location.hash === "#notices") waitForAuthThen(()=>openSection("notices"));
 }
 openHashPage();
+window.addEventListener("hashchange", openHashPage);
 if("serviceWorker" in navigator){
   navigator.serviceWorker.addEventListener("message", event=>{
     const data = event.data || {};
