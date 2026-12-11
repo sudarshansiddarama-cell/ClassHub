@@ -79,8 +79,11 @@ final class AlertNotifier {
         if (nm == null) return;
 
         int id = IDS.incrementAndGet();
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent open = new Intent(c, WebActivity.class);
+        open.putExtra(WebActivity.EXTRA_URL, url);
+        open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent openPi = PendingIntent.getActivity(c, id, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 

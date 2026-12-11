@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Open ClassHub Alerts</title>
+<title>Open ClassHub</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -31,14 +31,14 @@
 </head>
 <body>
 <main>
-  <h1>ClassHub Alerts</h1>
+  <h1>ClassHub</h1>
   <p id="message">Tap the button below to finish signing in to the Android app.</p>
   <div id="error" class="error" hidden></div>
-  <a id="open" class="btn" href="classhubalerts://auth-callback">Open ClassHub Alerts</a>
+  <a id="open" class="btn" href="classhubalerts://auth-callback">Open ClassHub</a>
   <p class="muted">If the app does not open, copy the link below and paste it into the app's sign-in screen.</p>
   <textarea id="link" readonly></textarea>
   <button id="copy" class="btn secondary" type="button">Copy link</button>
-  <a class="btn secondary" href="downloads/ClassHubAlerts.apk">Download the Android app</a>
+  <a class="btn secondary" href="downloads/ClassHubAlerts.apk">Download ClassHub for Android</a>
   <p class="muted">The link expires after one use. You can close this page after the app opens.</p>
 </main>
 <script>
@@ -67,7 +67,7 @@
   if (!suffix) {
     open.hidden = true;
     copy.hidden = true;
-    message.textContent = "This page is only used to finish sign-in. Open ClassHub Alerts and request a link.";
+    message.textContent = "This page is only used to finish sign-in. Open ClassHub and request a link.";
     return;
   }
 

@@ -6,6 +6,9 @@ final class Config {
     static final String SITE_URL = "https://sudarshansiddarama-cell.github.io/ClassHub/";
     static final String AUTH_REDIRECT =
             "https://sudarshansiddarama-cell.github.io/ClassHub/auth-callback.html";
+    /** localStorage key used by supabase-js for the signed-in session. */
+    static final String AUTH_STORAGE_KEY =
+            "sb-oekunhqzhwwjfrcaiuit-auth-token";
 
     private Config() {}
 }

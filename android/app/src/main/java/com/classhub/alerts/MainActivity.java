@@ -34,6 +34,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends Activity {
+    static final String EXTRA_STATUS = "classhub_home_status";
     private static final int REQ_NOTIF = 41;
     private static final int COLOR_PRIMARY = Color.rgb(11, 107, 203);
     private static final int COLOR_TEXT = Color.rgb(21, 32, 45);
@@ -73,6 +74,7 @@ public class MainActivity extends Activity {
         store = new SessionStore(this);
         buildUi();
         handleAuthIntent(getIntent());
+        applyHomeStatus(getIntent());
 
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -89,9 +91,9 @@ public class MainActivity extends Activity {
         root.setPadding(dp(22), dp(26), dp(22), dp(32));
         scroll.addView(root);
 
-        root.addView(text("ClassHub Alerts", 28, COLOR_TEXT, true));
-        root.addView(text("Class notices that ring even when your phone is Silent.", 15, COLOR_MUTED, false));
-        root.addView(text("One sign-in. Alerts follow your class, and PDF reports go only to your CR.", 13, COLOR_MUTED, false));
+        root.addView(text("ClassHub", 28, COLOR_TEXT, true));
+        root.addView(text("Notes, PDFs, timetable and class alerts — all in one app.", 15, COLOR_MUTED, false));
+        root.addView(text("Alerts ring even when your phone is Silent. PDF reports go only to your CR.", 13, COLOR_MUTED, false));
 
         status = text("", 14, COLOR_TEXT, false);
         GradientDrawable statusBg = new GradientDrawable();
@@ -156,6 +158,10 @@ public class MainActivity extends Activity {
         classLine = text("", 14, COLOR_MUTED, false);
         signedBox.addView(classLine);
 
+        Button openBtn = primary("Open ClassHub");
+        openBtn.setOnClickListener(v -> openClassHub());
+        signedBox.addView(openBtn);
+
         notifBtn = secondary("Allow notifications");
         notifBtn.setOnClickListener(v -> requestNotifications());
         signedBox.addView(notifBtn);
@@ -182,15 +188,11 @@ public class MainActivity extends Activity {
         });
         signedBox.addView(restartBtn);
 
-        Button siteBtn = secondary("Open ClassHub website");
-        siteBtn.setOnClickListener(v -> openUrl(Config.SITE_URL));
-        signedBox.addView(siteBtn);
-
         Button signOutBtn = secondary("Sign out");
         signOutBtn.setOnClickListener(v -> signOut());
         signedBox.addView(signOutBtn);
 
-        root.addView(text("For reliable alerts on Vivo/Android: allow notifications, allow DND override (it briefly lifts DND while an alert rings), exempt battery use, and enable Autostart for ClassHub Alerts. Keep Alarm volume up.", 12, COLOR_MUTED, false));
+        root.addView(text("For reliable alerts on Vivo/Android: allow notifications, allow DND override (it briefly lifts DND while an alert rings), exempt battery use, and enable Autostart for ClassHub. Keep Alarm volume up.", 12, COLOR_MUTED, false));
 
         setContentView(scroll);
     }
@@ -213,6 +215,13 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         setIntent(intent);
         handleAuthIntent(intent);
+        applyHomeStatus(intent);
+    }
+
+    private void applyHomeStatus(Intent intent) {
+        if (intent == null || status == null) return;
+        String message = intent.getStringExtra(EXTRA_STATUS);
+        if (message != null && !message.isEmpty()) setStatus(message, false);
     }
 
     @Override
@@ -233,7 +242,7 @@ public class MainActivity extends Activity {
         signedBox.setVisibility(logged ? View.VISIBLE : View.GONE);
 
         if (!logged) {
-            if (status.getText().length() == 0) setStatus("Sign in to start alerts.", false);
+            if (status.getText().length() == 0) setStatus("Sign in to open ClassHub.", false);
             return;
         }
 
@@ -241,7 +250,7 @@ public class MainActivity extends Activity {
         if (!profileFetched) {
             classLine.setText("Checking your class…");
         } else if (!hasClass) {
-            classLine.setText("No class yet. Join with your invite code on the ClassHub website.");
+            classLine.setText("No class yet. Join with your invite code inside ClassHub.");
         } else {
             classLine.setText("Class: " + className + ("cr".equals(role) ? " · CR" : ""));
         }
@@ -259,7 +268,7 @@ public class MainActivity extends Activity {
         batteryBtn.setEnabled(!battery);
 
         restartBtn.setText(AlertService.running ? "Restart alert listener" : "Start alert listener");
-        if (status.getText().length() == 0) setStatus("Alerts are on.", false);
+        if (status.getText().length() == 0) setStatus("ClassHub is ready. Alerts are on.", false);
     }
 
     private void sendLink() {
@@ -387,7 +396,7 @@ public class MainActivity extends Activity {
         store.initBaseline();
         store.clearVerifier();
         profileFetched = false;
-        setStatus("Signed in. Alerts are on. Test the ring while your phone is Silent.", false);
+        setStatus("Signed in. Tap Open ClassHub to start. Test the ring while your phone is Silent.", false);
         render();
         startAlerts();
         fetchProfile();
@@ -451,7 +460,7 @@ public class MainActivity extends Activity {
             startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
         } catch (Exception e) {
-            toast("Open Android Settings > Apps > ClassHub Alerts > Notifications.");
+            toast("Open Android Settings > Apps > ClassHub > Notifications.");
         }
     }
 
@@ -471,7 +480,7 @@ public class MainActivity extends Activity {
             try {
                 startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
             } catch (Exception e2) {
-                toast("Open Settings > Apps > ClassHub Alerts > Battery > Unrestricted.");
+                toast("Open Settings > Apps > ClassHub > Battery > Unrestricted.");
             }
         }
     }
@@ -494,12 +503,12 @@ public class MainActivity extends Activity {
         return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
     }
 
-    private void openUrl(String url) {
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-        } catch (Exception e) {
-            toast("No browser found.");
+    private void openClassHub() {
+        if (!store.isLoggedIn()) {
+            toast("Sign in first.");
+            return;
         }
+        startActivity(new Intent(this, WebActivity.class));
     }
 
     private void setStatus(String message, boolean error) {

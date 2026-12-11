@@ -49,12 +49,14 @@ public class AlertService extends Service {
     }
 
     private void startInForeground() {
-        Intent open = new Intent(this, MainActivity.class);
+        Intent open = new Intent(this, WebActivity.class);
+        open.putExtra(WebActivity.EXTRA_URL, Config.SITE_URL);
+        open.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent pi = PendingIntent.getActivity(this, 10, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(this, AlertNotifier.CHANNEL_SERVICE)
                 .setSmallIcon(R.drawable.ic_stat_alert)
-                .setContentTitle("ClassHub Alerts is on")
+                .setContentTitle("ClassHub is on")
                 .setContentText("Listening for class notices and PDF reports")
                 .setOngoing(true)
                 .setContentIntent(pi)
@@ -155,12 +157,12 @@ public class AlertService extends Service {
         long now = System.currentTimeMillis();
         if (now - lastErrorAt < 15 * 60_000L) return;
         lastErrorAt = now;
-        AlertNotifier.alert(this, "ClassHub Alerts", message, Config.SITE_URL);
+        AlertNotifier.alert(this, "ClassHub", message, Config.SITE_URL);
     }
 
     private void sessionExpired() {
         AlertNotifier.alert(this,
-                "Sign in to ClassHub Alerts again",
+                "Sign in to ClassHub again",
                 "Your session expired. Open the app and request a new sign-in link.",
                 Config.SITE_URL);
         store.clear();

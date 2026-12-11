@@ -1,0 +1,595 @@
+package com.classhub.alerts;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.InputType;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.webkit.JavascriptInterface;
+import android.webkit.JsPromptResult;
+import android.webkit.JsResult;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Full ClassHub experience: the existing web app, signed in with the same
+ * Supabase user as the native alert service. The service stays the only owner
+ * of the refresh token; the page receives the session and asks the bridge for
+ * a newer one when the service refreshes it.
+ */
+public class WebActivity extends Activity {
+    static final String EXTRA_URL = "classhub_url";
+
+    private static final int REQ_FILE = 51;
+
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final Handler ui = new Handler(Looper.getMainLooper());
+
+    private SessionStore store;
+    private WebView webView;
+    private FrameLayout root;
+    private LinearLayout splash;
+    private LinearLayout errorBox;
+    private TextView errorText;
+    private Button retryBtn;
+
+    private String sessionJson = "";
+    private String pendingUrl = Config.SITE_URL;
+    private boolean injected;
+    private boolean postInjectionLoaded;
+    private boolean pageReady;
+    private boolean loadFailed;
+    private boolean leaving;
+
+    private ValueCallback<Uri[]> fileCallback;
+    private WebChromeClient.FileChooserParams fileParams;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        store = new SessionStore(this);
+        if (!store.isLoggedIn()) {
+            goToHome("Sign in to open ClassHub.");
+            return;
+        }
+
+        buildUi();
+        startAlerts();
+        pendingUrl = normalizeUrl(getIntent().getStringExtra(EXTRA_URL));
+        prepareSession();
+    }
+
+    private void buildUi() {
+        root = new FrameLayout(this);
+
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.WHITE);
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setVerticalScrollBarEnabled(false);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        splash = new LinearLayout(this);
+        splash.setOrientation(LinearLayout.VERTICAL);
+        splash.setGravity(Gravity.CENTER);
+        splash.setBackgroundColor(Color.WHITE);
+        splash.setClickable(true);
+        ProgressBar bar = new ProgressBar(this);
+        splash.addView(bar);
+        TextView opening = new TextView(this);
+        opening.setText("Opening ClassHub…");
+        opening.setTextSize(16);
+        opening.setTextColor(Color.rgb(21, 32, 45));
+        opening.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams openingLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        openingLp.topMargin = dp(14);
+        splash.addView(opening, openingLp);
+        root.addView(splash, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        errorBox = new LinearLayout(this);
+        errorBox.setOrientation(LinearLayout.VERTICAL);
+        errorBox.setGravity(Gravity.CENTER);
+        errorBox.setBackgroundColor(Color.WHITE);
+        errorBox.setPadding(dp(26), dp(26), dp(26), dp(26));
+        errorBox.setVisibility(View.GONE);
+        errorText = new TextView(this);
+        errorText.setTextSize(15);
+        errorText.setTextColor(Color.rgb(21, 32, 45));
+        errorText.setGravity(Gravity.CENTER);
+        errorBox.addView(errorText, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        retryBtn = new Button(this);
+        retryBtn.setText("Retry");
+        retryBtn.setAllCaps(false);
+        retryBtn.setOnClickListener(v -> retry());
+        LinearLayout.LayoutParams retryLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        retryLp.topMargin = dp(18);
+        errorBox.addView(retryBtn, retryLp);
+        Button signInBtn = new Button(this);
+        signInBtn.setText("Sign in again");
+        signInBtn.setAllCaps(false);
+        signInBtn.setOnClickListener(v -> goToHome(null));
+        errorBox.addView(signInBtn, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(errorBox, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        setContentView(root);
+
+        WebSettings s = webView.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(true);
+        s.setJavaScriptCanOpenWindowsAutomatically(false);
+        s.setSupportMultipleWindows(false);
+        s.setSupportZoom(true);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+
+        webView.setWebViewClient(new Client());
+        webView.setWebChromeClient(new Chrome());
+        webView.addJavascriptInterface(new Bridge(), "ClassHubNative");
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            if (url == null || url.startsWith("blob:") || url.startsWith("data:")) {
+                Toast.makeText(this, "This download is not supported in the app.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            openExternal(url);
+        });
+    }
+
+    private void prepareSession() {
+        sessionJson = "";
+        loadFailed = false;
+        io.execute(() -> {
+            try {
+                String token = AuthClient.freshToken(store);
+                if (store.getUserJson().isEmpty()) {
+                    try {
+                        store.saveUserJson(AuthClient.getUserJson(token));
+                    } catch (Exception ignored) {
+                        // The minimal user built from the JWT is enough for the page.
+                    }
+                }
+                String json = store.sessionJson();
+                if (json.isEmpty()) throw new Exception("Your session is empty. Sign in again.");
+                ui.post(() -> {
+                    if (isFinishing()) return;
+                    sessionJson = json;
+                    webView.loadUrl(pendingUrl);
+                });
+            } catch (AuthClient.ApiException e) {
+                boolean expired = e.status == 400 || e.status == 401 || e.status == 403;
+                ui.post(() -> {
+                    if (isFinishing()) return;
+                    if (expired) {
+                        store.clear();
+                        goToHome("Your sign-in expired. Please sign in again.");
+                    } else {
+                        showError("Could not refresh your session: " + e.getMessage(), true);
+                    }
+                });
+            } catch (Exception e) {
+                ui.post(() -> {
+                    if (isFinishing()) return;
+                    showError("Could not open ClassHub: " + e.getMessage(), true);
+                });
+            }
+        });
+    }
+
+    private void handlePageFinished(WebView view, String url) {
+        if (loadFailed) return;
+
+        if (!injected) {
+            injected = true;
+            if (sessionJson == null || sessionJson.isEmpty()) {
+                goToHome("Your session expired. Please sign in again.");
+                return;
+            }
+            view.evaluateJavascript(injectSessionJs(sessionJson), null);
+            return;
+        }
+
+        if (!postInjectionLoaded) {
+            postInjectionLoaded = true;
+            view.clearHistory();
+        }
+        pageReady = true;
+        view.evaluateJavascript(bridgeJs(), null);
+        hideSplash();
+    }
+
+    private String injectSessionJs(String json) {
+        return "(function(){try{"
+                + "localStorage.setItem(" + JSONObject.quote(Config.AUTH_STORAGE_KEY)
+                + "," + JSONObject.quote(json) + ");"
+                + "localStorage.setItem('classhub_notify_enable_dismissed','1');"
+                + "}catch(e){}"
+                + "location.reload();"
+                + "})()";
+    }
+
+    private String bridgeJs() {
+        String key = JSONObject.quote(Config.AUTH_STORAGE_KEY);
+        return "(function(){"
+                + "if(window.__classhubBridgeInstalled)return;"
+                + "window.__classhubBridgeInstalled=true;"
+                + "var key=" + key + ";"
+                + "var set=Storage.prototype.setItem;"
+                + "Storage.prototype.setItem=function(k,v){"
+                + "set.call(this,k,v);"
+                + "if(k===key){try{if(v)ClassHubNative.onSession(String(v));else ClassHubNative.onSignedOut();}catch(e){}}"
+                + "};"
+                + "var rem=Storage.prototype.removeItem;"
+                + "Storage.prototype.removeItem=function(k){"
+                + "rem.call(this,k);"
+                + "if(k===key){try{ClassHubNative.onSignedOut();}catch(e){}}"
+                + "};"
+                + "var clr=Storage.prototype.clear;"
+                + "Storage.prototype.clear=function(){"
+                + "var had=false;try{had=this.getItem(key)!==null;}catch(e){}"
+                + "clr.call(this);"
+                + "if(had){try{ClassHubNative.onSignedOut();}catch(e){}}"
+                + "};"
+                + "window.__classhubSyncSession=function(){"
+                + "try{"
+                + "var raw=ClassHubNative.currentSession();"
+                + "if(!raw)return;"
+                + "var s=JSON.parse(raw);"
+                + "if(!s||!s.access_token)return;"
+                + "var c=window.__classhubDb;"
+                + "if(!c)return;"
+                + "c.auth.getSession().then(function(r){"
+                + "var cur=r&&r.data&&r.data.session;"
+                + "if(!cur||cur.access_token!==s.access_token){"
+                + "var p={access_token:s.access_token,refresh_token:s.refresh_token};"
+                + "if(s.user)p.user=s.user;"
+                + "c.auth.setSession(p).catch(function(){});"
+                + "}"
+                + "}).catch(function(){});"
+                + "}catch(e){}"
+                + "};"
+                + "window.__classhubSyncSession();"
+                + "if(!window.__classhubSessionTimer)window.__classhubSessionTimer=setInterval(window.__classhubSyncSession,60000);"
+                + "})()";
+    }
+
+    private void hideSplash() {
+        if (splash != null) splash.setVisibility(View.GONE);
+        if (webView != null) webView.setVisibility(View.VISIBLE);
+    }
+
+    private void showError(String message, boolean retry) {
+        if (isFinishing()) return;
+        if (splash != null) splash.setVisibility(View.GONE);
+        errorText.setText(message);
+        retryBtn.setVisibility(retry ? View.VISIBLE : View.GONE);
+        errorBox.setVisibility(View.VISIBLE);
+    }
+
+    private void retry() {
+        if (webView == null) return;
+        errorBox.setVisibility(View.GONE);
+        splash.setVisibility(View.VISIBLE);
+        webView.setVisibility(View.INVISIBLE);
+        injected = false;
+        postInjectionLoaded = false;
+        pageReady = false;
+        loadFailed = false;
+        prepareSession();
+    }
+
+    private void startAlerts() {
+        if (!store.isLoggedIn()) return;
+        try {
+            startForegroundService(new Intent(this, AlertService.class));
+        } catch (Exception ignored) {
+            // The service is already running or the OS refused a background start.
+        }
+    }
+
+    private void goToHome(String message) {
+        if (leaving || isFinishing()) return;
+        leaving = true;
+        String status = message == null || message.isEmpty()
+                ? "Sign in to open ClassHub." : message;
+        if (message != null && !message.isEmpty()) {
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+        }
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.putExtra(MainActivity.EXTRA_STATUS, status);
+        startActivity(intent);
+        finish();
+    }
+
+    private void goToHomeSignedOut(String message) {
+        if (leaving || isFinishing()) return;
+        leaving = true;
+        String status = message == null || message.isEmpty() ? "Signed out." : message;
+        Toast.makeText(this, status, Toast.LENGTH_SHORT).show();
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.putExtra(MainActivity.EXTRA_STATUS, status);
+        startActivity(intent);
+        finish();
+    }
+
+    private void handleWebSignOut() {
+        if (store.isLoggedIn()) {
+            stopService(new Intent(this, AlertService.class));
+            AlertNotifier.stop();
+            store.clear();
+        }
+        goToHomeSignedOut("Signed out of ClassHub.");
+    }
+
+    private String normalizeUrl(String url) {
+        if (url == null || url.isEmpty()) return Config.SITE_URL;
+        if (url.startsWith(Config.SITE_URL)) return url;
+        return Config.SITE_URL;
+    }
+
+    private void openExternal(Uri uri) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, uri));
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not open that link.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openExternal(String url) {
+        try {
+            openExternal(Uri.parse(url));
+        } catch (Exception e) {
+            Toast.makeText(this, "Could not open that link.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!store.isLoggedIn()) {
+            goToHome(null);
+            return;
+        }
+        if (webView != null && pageReady) {
+            webView.evaluateJavascript(
+                    "window.__classhubSyncSession&&window.__classhubSyncSession();", null);
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        String url = normalizeUrl(intent.getStringExtra(EXTRA_URL));
+        if (webView == null) return;
+        if (pageReady) {
+            if (!url.equals(webView.getUrl())) webView.loadUrl(url);
+        } else {
+            pendingUrl = url;
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == REQ_FILE) {
+            if (fileCallback == null) return;
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                try {
+                    if (fileParams != null) {
+                        results = fileParams.parseResult(resultCode, data);
+                    } else if (data.getData() != null) {
+                        results = new Uri[]{data.getData()};
+                    }
+                } catch (Exception ignored) {
+                    results = null;
+                }
+            }
+            fileCallback.onReceiveValue(results);
+            fileCallback = null;
+            fileParams = null;
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    protected void onDestroy() {
+        io.shutdownNow();
+        if (webView != null) {
+            webView.removeJavascriptInterface("ClassHubNative");
+            webView.loadUrl("about:blank");
+            webView.destroy();
+            webView = null;
+        }
+        super.onDestroy();
+    }
+
+    private class Client extends WebViewClient {
+        @Override
+        public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+            return handleUrl(request.getUrl());
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public boolean shouldOverrideUrlLoading(WebView view, String url) {
+            return handleUrl(Uri.parse(url));
+        }
+
+        private boolean handleUrl(Uri uri) {
+            if (uri == null) return false;
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme();
+            String host = uri.getHost() == null ? "" : uri.getHost();
+
+            if (("https".equals(scheme) || "http".equals(scheme))
+                    && "sudarshansiddarama-cell.github.io".equals(host)) {
+                String path = uri.getPath() == null ? "" : uri.getPath();
+                if (path.startsWith("/ClassHub")) return false;
+            }
+
+            if ("https".equals(scheme)
+                    && (host.endsWith("google.com") || host.endsWith("supabase.co"))
+                    && (host.contains("accounts.google.com")
+                    || uri.toString().contains("/auth/v1/authorize"))) {
+                Toast.makeText(WebActivity.this,
+                        "Sign in from the ClassHub home screen.", Toast.LENGTH_LONG).show();
+                return true;
+            }
+
+            openExternal(uri);
+            return true;
+        }
+
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            handlePageFinished(view, url);
+        }
+
+        @Override
+        public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+            if (request.isForMainFrame()) {
+                loadFailed = true;
+                showError("Could not open ClassHub. Check your internet connection.", true);
+            }
+        }
+    }
+
+    private class Chrome extends WebChromeClient {
+        @Override
+        public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback,
+                                         FileChooserParams params) {
+            if (fileCallback != null) fileCallback.onReceiveValue(null);
+            fileCallback = callback;
+            fileParams = params;
+            try {
+                startActivityForResult(params.createIntent(), REQ_FILE);
+                return true;
+            } catch (Exception e) {
+                fileCallback = null;
+                fileParams = null;
+                return false;
+            }
+        }
+
+        @Override
+        public boolean onJsAlert(WebView view, String url, String message, JsResult result) {
+            new AlertDialog.Builder(WebActivity.this)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> result.confirm())
+                    .setOnCancelListener(dialog -> result.cancel())
+                    .show();
+            return true;
+        }
+
+        @Override
+        public boolean onJsConfirm(WebView view, String url, String message, JsResult result) {
+            new AlertDialog.Builder(WebActivity.this)
+                    .setMessage(message)
+                    .setPositiveButton(android.R.string.ok, (dialog, which) -> result.confirm())
+                    .setNegativeButton(android.R.string.cancel, (dialog, which) -> result.cancel())
+                    .setOnCancelListener(dialog -> result.cancel())
+                    .show();
+            return true;
+        }
+
+        @Override
+        public boolean onJsPrompt(WebView view, String url, String message, String defaultValue,
+                                  JsPromptResult result) {
+            EditText input = new EditText(WebActivity.this);
+            input.setInputType(InputType.TYPE_CLASS_TEXT);
+            input.setText(defaultValue == null ? "" : defaultValue);
+            new AlertDialog.Builder(WebActivity.this)
+                    .setMessage(message)
+                    .setView(input)
+                    .setPositiveButton(android.R.string.ok,
+                            (dialog, which) -> result.confirm(input.getText().toString()))
+                    .setNegativeButton(android.R.string.cancel, (dialog, which) -> result.cancel())
+                    .setOnCancelListener(dialog -> result.cancel())
+                    .show();
+            return true;
+        }
+
+        @Override
+        public boolean onConsoleMessage(android.webkit.ConsoleMessage message) {
+            Log.d("ClassHubWeb", message.message() + " @" + message.lineNumber());
+            return true;
+        }
+    }
+
+    public class Bridge {
+        @JavascriptInterface
+        public boolean isNative() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public String currentSession() {
+            return store.sessionJson();
+        }
+
+        @JavascriptInterface
+        public void onSession(String json) {
+            store.saveWebSession(json);
+            if (store.isLoggedIn()) startAlerts();
+        }
+
+        @JavascriptInterface
+        public void onSignedOut() {
+            ui.post(WebActivity.this::handleWebSignOut);
+        }
+    }
+}

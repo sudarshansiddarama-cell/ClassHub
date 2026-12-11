@@ -20,6 +20,7 @@ final class AuthClient {
         String refreshToken = "";
         String email = "";
         String userId = "";
+        String userJson = "";
         long expiresAt = 0L;
     }
 
@@ -117,6 +118,10 @@ final class AuthClient {
         return p;
     }
 
+    static String getUserJson(String token) throws Exception {
+        return req("GET", "/auth/v1/user", null, token);
+    }
+
     static JSONArray pollNotices(String token, String since) throws Exception {
         String path = "/rest/v1/notices?select=id,title,content,created_at"
                 + "&created_at=gt." + enc(since)
@@ -141,6 +146,7 @@ final class AuthClient {
         if (u != null) {
             s.userId = u.optString("id", "");
             s.email = u.optString("email", "");
+            s.userJson = u.toString();
         }
         if (s.accessToken.isEmpty() || s.refreshToken.isEmpty()) {
             throw new ApiException(500, "Sign-in did not return a session. Request a new link.");

@@ -3,6 +3,8 @@ package com.classhub.alerts;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.json.JSONObject;
+
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -40,6 +42,10 @@ final class SessionStore {
         return p.getString("user_id", "");
     }
 
+    String getUserJson() {
+        return p.getString("user_json", "");
+    }
+
     long getExpiresAt() {
         return p.getLong("expires_at", 0L);
     }
@@ -61,13 +67,14 @@ final class SessionStore {
     }
 
     void saveSession(AuthClient.Session s) {
-        p.edit()
+        SharedPreferences.Editor e = p.edit()
                 .putString("access_token", s.accessToken)
                 .putString("refresh_token", s.refreshToken)
                 .putString("email", s.email)
                 .putString("user_id", s.userId)
-                .putLong("expires_at", s.expiresAt)
-                .apply();
+                .putLong("expires_at", s.expiresAt);
+        if (s.userJson != null && !s.userJson.isEmpty()) e.putString("user_json", s.userJson);
+        e.apply();
     }
 
     void updateTokens(AuthClient.Session s) {
@@ -77,7 +84,84 @@ final class SessionStore {
                 .putLong("expires_at", s.expiresAt);
         if (!s.email.isEmpty()) e.putString("email", s.email);
         if (!s.userId.isEmpty()) e.putString("user_id", s.userId);
+        if (s.userJson != null && !s.userJson.isEmpty()) e.putString("user_json", s.userJson);
         e.apply();
+    }
+
+    void saveUserJson(String userJson) {
+        if (userJson != null && !userJson.isEmpty()) {
+            p.edit().putString("user_json", userJson).apply();
+        }
+    }
+
+    /**
+     * The exact localStorage session shape used by supabase-js. The WebView
+     * shell injects this so the page boots already signed in, and the native
+     * alert service remains the single owner of the refresh token.
+     */
+    String sessionJson() {
+        if (!isLoggedIn()) return "";
+        try {
+            JSONObject o = new JSONObject();
+            long expiresAt = getExpiresAt();
+            long now = System.currentTimeMillis();
+            o.put("access_token", getAccess());
+            o.put("token_type", "bearer");
+            o.put("expires_at", expiresAt > 0 ? expiresAt / 1000L : (now / 1000L) + 3600L);
+            o.put("expires_in", expiresAt > now ? (expiresAt - now) / 1000L : 0L);
+            o.put("refresh_token", getRefresh());
+
+            String rawUser = getUserJson();
+            if (!rawUser.isEmpty()) {
+                o.put("user", new JSONObject(rawUser));
+            } else {
+                JSONObject u = new JSONObject();
+                u.put("id", getUserId());
+                u.put("email", getEmail());
+                u.put("aud", "authenticated");
+                u.put("role", "authenticated");
+                u.put("user_metadata", new JSONObject());
+                o.put("user", u);
+            }
+            return o.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** Persist a session written by supabase-js inside the WebView. */
+    void saveWebSession(String json) {
+        if (json == null || json.isEmpty()) return;
+        try {
+            JSONObject o = new JSONObject(json);
+            String access = o.optString("access_token", "");
+            String refresh = o.optString("refresh_token", "");
+            if (access.isEmpty() || refresh.isEmpty()) return;
+
+            long expires = o.optLong("expires_at", 0L);
+            if (expires > 0 && expires < 10_000_000_000L) expires *= 1000L;
+
+            String email = getEmail();
+            String userId = getUserId();
+            String userJson = getUserJson();
+            JSONObject u = o.optJSONObject("user");
+            if (u != null) {
+                userJson = u.toString();
+                email = u.optString("email", email);
+                userId = u.optString("id", userId);
+            }
+
+            SharedPreferences.Editor e = p.edit()
+                    .putString("access_token", access)
+                    .putString("refresh_token", refresh)
+                    .putLong("expires_at", expires);
+            if (!email.isEmpty()) e.putString("email", email);
+            if (!userId.isEmpty()) e.putString("user_id", userId);
+            if (!userJson.isEmpty()) e.putString("user_json", userJson);
+            e.apply();
+        } catch (Exception ignored) {
+            // Ignore malformed web sessions; the native session stays in use.
+        }
     }
 
     void setPendingEmail(String email) {

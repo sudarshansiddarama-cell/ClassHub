@@ -1198,6 +1198,10 @@ body.poll-modal-open{overflow:hidden}
 .auth-info strong{display:block;font-size:12px;font-weight:500;overflow-wrap:anywhere}
 .auth-info small{display:block;color:var(--muted2);font-family:var(--font-mono);font-size:9.5px;margin-top:1px}
 .auth-hidden{display:none !important}
+/* Inside the Android app the native alert service owns notifications and
+   sound, so the web-push setup UI is not needed. */
+.classhub-native #pushPanel,
+.classhub-native #notifyEnableOverlay{display:none !important}
 .google-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
   padding:10px 12px;border-radius:8px;background:var(--text);color:var(--bg);
@@ -3063,8 +3067,8 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
         <p class="muted" style="font-size:12px;margin:4px 0 10px">Get a vibration + popup for new notices and assignments, even when ClassHub is closed.</p>
         <button class="btn full" id="pushBtn" type="button" onclick="enablePushNotifications()">Enable alert buzz</button>
         <div id="pushStatus" class="status" aria-live="polite"></div>
-        <p class="muted" style="font-size:10.5px;margin:8px 0 0;line-height:1.45">Android: a website cannot force sound in Silent/DND. Install the ClassHub Alerts app to make notices and CR report alerts ring through Silent mode.</p>
-        <a class="btn full" style="margin-top:10px;display:block;text-align:center" href="downloads/ClassHubAlerts.apk" download>Download ClassHub Alerts (Android)</a>
+        <p class="muted" style="font-size:10.5px;margin:8px 0 0;line-height:1.45">Android: a website cannot force sound in Silent/DND. Install the ClassHub app to make notices and CR report alerts ring through Silent mode.</p>
+        <a class="btn full" style="margin-top:10px;display:block;text-align:center" href="downloads/ClassHubAlerts.apk" download>Download ClassHub (Android)</a>
       </div>
     </section>
 
@@ -3647,7 +3651,21 @@ function safeUrl(u){
 /* ================= CONFIG ================= */
 const SUPABASE_URL = "https://oekunhqzhwwjfrcaiuit.supabase.co";
 const SUPABASE_KEY = "sb_publishable_EyHZW0-TGp2-LfsS3KHB5w_0mmjSCsY";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* Inside the Android app the native shell owns the refresh token and injects
+   the signed-in session before this page loads. The web client must not start
+   a second refresher or try to read OAuth tokens from the URL. */
+const NATIVE_APP = (()=>{ try{ return !!(window.ClassHubNative && window.ClassHubNative.isNative()); }catch(e){ return false; } })();
+const AUTH_STORAGE_KEY = "sb-oekunhqzhwwjfrcaiuit-auth-token";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, NATIVE_APP ? {
+  auth: {
+    storageKey: AUTH_STORAGE_KEY,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+    persistSession: true
+  }
+} : undefined);
+window.__classhubDb = db;
+if(NATIVE_APP) document.documentElement.classList.add("classhub-native");
 
 const MAX_PDF_SIZE = 50 * 1024 * 1024;
 /* The signed-in student's profile: class membership + class role. */
@@ -7872,6 +7890,7 @@ let serviceWorkerPromise = null;
 /* One registration helper for the whole app. `sw.js` is relative so it keeps
    working under the GitHub Pages /ClassHub/ subpath. */
 function ensureServiceWorker(){
+  if(NATIVE_APP) return Promise.resolve(null);
   if(!("serviceWorker" in navigator)) return Promise.resolve(null);
   if(!serviceWorkerPromise){
     serviceWorkerPromise = navigator.serviceWorker
@@ -7967,6 +7986,7 @@ function testNoticeAlert(){
    `send-push` Edge Function. Notifications are sent with a vibration pattern
    so the phone buzzes; Android still controls sound in Silent/DND mode. */
 async function updatePushUi(){
+  if(NATIVE_APP) return;
   const btn = document.getElementById("pushBtn");
   const status = document.getElementById("pushStatus");
   if(!btn || !status) return;
@@ -8081,7 +8101,7 @@ async function savePushSubscription(subscription){
 let notifyEnableShown = false;
 
 function showNotifyEnablePopup(){
-  if(notifyEnableShown) return;
+  if(NATIVE_APP || notifyEnableShown) return;
   const overlay = document.getElementById("notifyEnableOverlay");
   if(overlay) overlay.style.display = "flex";
   notifyEnableShown = true;
