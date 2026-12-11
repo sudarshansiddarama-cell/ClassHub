@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keyStorePath = System.getenv("CLASSHUB_KEYSTORE")
+def keyStorePassword = System.getenv("CLASSHUB_KEYSTORE_PASSWORD")
+def keyAlias = System.getenv("CLASSHUB_KEY_ALIAS")
+def keyPassword = System.getenv("CLASSHUB_KEY_PASSWORD")
+def vCode = (System.getenv("VERSION_CODE") ?: "1").toInteger()
+
+android {
+    namespace 'com.classhub.alerts'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.classhub.alerts"
+        minSdk 26
+        targetSdk 34
+        versionCode vCode
+        versionName "1.0." + vCode
+    }
+
+    signingConfigs {
+        release {
+            if (keyStorePath) {
+                storeFile file(keyStorePath)
+                storePassword keyStorePassword
+                keyAlias keyAlias
+                keyPassword keyPassword
+                storeType "PKCS12"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (keyStorePath) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

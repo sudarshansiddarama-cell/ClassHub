@@ -1,0 +1,82 @@
+name: Build ClassHub Alerts APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: classhub-alerts-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 34
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Decode signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CLASSHUB_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/classhub.p12"
+
+      - name: Build signed APK
+        working-directory: android
+        env:
+          CLASSHUB_KEYSTORE: ${{ runner.temp }}/classhub.p12
+          CLASSHUB_KEYSTORE_PASSWORD: ${{ secrets.CLASSHUB_KEYSTORE_PASSWORD }}
+          CLASSHUB_KEY_ALIAS: ${{ secrets.CLASSHUB_KEY_ALIAS }}
+          CLASSHUB_KEY_PASSWORD: ${{ secrets.CLASSHUB_KEY_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Verify APK
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClassHubAlerts-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish APK to Pages
+        run: |
+          mkdir -p downloads
+          cp android/app/build/outputs/apk/release/app-release.apk downloads/ClassHubAlerts.apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/ClassHubAlerts.apk
+          if git diff --cached --quiet; then
+            echo "APK unchanged."
+            exit 0
+          fi
+          git commit -m "Build ClassHub Alerts APK #${GITHUB_RUN_NUMBER}"
+          git pull --rebase origin main
+          git push origin HEAD:main

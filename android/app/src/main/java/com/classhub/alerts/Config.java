@@ -1,0 +1,11 @@
+package com.classhub.alerts;
+
+final class Config {
+    static final String SUPABASE_URL = "https://oekunhqzhwwjfrcaiuit.supabase.co";
+    static final String SUPABASE_KEY = "sb_publishable_EyHZW0-TGp2-LfsS3KHB5w_0mmjSCsY";
+    static final String SITE_URL = "https://sudarshansiddarama-cell.github.io/ClassHub/";
+    static final String AUTH_REDIRECT =
+            "https://sudarshansiddarama-cell.github.io/ClassHub/auth-callback.html";
+
+    private Config() {}
+}

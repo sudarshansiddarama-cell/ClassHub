@@ -1,6 +1,13 @@
 # Supabase Edge Function secrets (contains AI provider API keys)
 supabase/functions/.env
 
+# Android build output and local signing files
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.iml
+
 # Local tooling and scratch files
 .graphify_temp/
 .graphify_temp_dir/

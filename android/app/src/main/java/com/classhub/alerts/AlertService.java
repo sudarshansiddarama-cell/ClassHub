@@ -1,0 +1,189 @@
+package com.classhub.alerts;
+
+import android.app.Notification;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public class AlertService extends Service {
+    static volatile boolean running;
+    private static final long POLL_MS = 20_000L;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final Runnable tick = this::pollNow;
+    private SessionStore store;
+    private volatile boolean polling;
+    private long lastErrorAt;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        store = new SessionStore(this);
+        AlertNotifier.createChannels(this);
+        running = true;
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (store == null) store = new SessionStore(this);
+        if (!store.isLoggedIn()) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        AlertNotifier.ensureBypassDnd(this);
+        startInForeground();
+        schedule(0);
+        return START_STICKY;
+    }
+
+    private void startInForeground() {
+        Intent open = new Intent(this, MainActivity.class);
+        PendingIntent pi = PendingIntent.getActivity(this, 10, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new Notification.Builder(this, AlertNotifier.CHANNEL_SERVICE)
+                .setSmallIcon(R.drawable.ic_stat_alert)
+                .setContentTitle("ClassHub Alerts is on")
+                .setContentText("Listening for class notices and PDF reports")
+                .setOngoing(true)
+                .setContentIntent(pi)
+                .setCategory(Notification.CATEGORY_SERVICE)
+                .build();
+        if (Build.VERSION.SDK_INT >= 29) {
+            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
+        } else {
+            startForeground(1, n);
+        }
+    }
+
+    private void schedule(long delay) {
+        handler.removeCallbacks(tick);
+        handler.postDelayed(tick, delay);
+    }
+
+    private void pollNow() {
+        if (!store.isLoggedIn()) {
+            stopSelf();
+            return;
+        }
+        if (polling) {
+            schedule(POLL_MS);
+            return;
+        }
+        polling = true;
+        io.execute(() -> {
+            try {
+                pollOnce();
+                lastErrorAt = 0;
+            } catch (AuthClient.ApiException e) {
+                if (e.status == 401 || e.status == 403) {
+                    sessionExpired();
+                } else {
+                    quietError("Alerts paused: " + e.getMessage());
+                }
+            } catch (Exception ignored) {
+                // Network hiccup. Keep the listener alive and retry.
+            } finally {
+                polling = false;
+                schedule(POLL_MS);
+            }
+        });
+    }
+
+    private void pollOnce() throws Exception {
+        String token = AuthClient.freshToken(store);
+        boolean ring = false;
+
+        String sinceNotice = store.getLastNotice();
+        if (sinceNotice.isEmpty()) {
+            store.setLastNotice(SessionStore.isoNow());
+        } else {
+            JSONArray notices = AuthClient.pollNotices(token, sinceNotice);
+            for (int i = 0; i < notices.length(); i++) {
+                JSONObject o = notices.getJSONObject(i);
+                String title = o.isNull("title") ? "New notice" : o.optString("title", "New notice");
+                String content = o.isNull("content") ? "" : o.optString("content", "");
+                if (title.startsWith("[Assignment]")) {
+                    title = "New assignment: " + title.substring(13).trim();
+                } else {
+                    title = "New notice: " + title;
+                }
+                String body = clean(content, 240);
+                if (body.isEmpty()) body = "Open ClassHub to read it.";
+                AlertNotifier.alert(this, title, body, Config.SITE_URL + "#notices");
+                String ts = o.optString("created_at", "");
+                if (!ts.isEmpty()) store.setLastNotice(ts);
+                ring = true;
+            }
+        }
+
+        String sinceReport = store.getLastReport();
+        if (sinceReport.isEmpty()) {
+            store.setLastReport(SessionStore.isoNow());
+        } else {
+            JSONArray reports = AuthClient.pollReports(token, sinceReport);
+            for (int i = 0; i < reports.length(); i++) {
+                JSONObject o = reports.getJSONObject(i);
+                String reporter = o.optString("reporter_id", "");
+                String ts = o.optString("created_at", "");
+                if (!ts.isEmpty()) store.setLastReport(ts);
+                if (!reporter.isEmpty() && reporter.equals(store.getUserId())) continue;
+
+                int page = o.optInt("page_number", 0);
+                String text = o.isNull("reported_text") ? "" : clean(o.optString("reported_text", ""), 180);
+                String body = "Page " + page + (text.isEmpty() ? "" : ": " + text);
+                AlertNotifier.alert(this, "PDF text report", body, Config.SITE_URL + "#pdf-reports");
+                ring = true;
+            }
+        }
+
+        if (ring) AlertNotifier.ring(this, 25_000L);
+    }
+
+    private void quietError(String message) {
+        long now = System.currentTimeMillis();
+        if (now - lastErrorAt < 15 * 60_000L) return;
+        lastErrorAt = now;
+        AlertNotifier.alert(this, "ClassHub Alerts", message, Config.SITE_URL);
+    }
+
+    private void sessionExpired() {
+        AlertNotifier.alert(this,
+                "Sign in to ClassHub Alerts again",
+                "Your session expired. Open the app and request a new sign-in link.",
+                Config.SITE_URL);
+        store.clear();
+        stopSelf();
+    }
+
+    private static String clean(String s, int max) {
+        if (s == null) return "";
+        String oneLine = s.replaceAll("\\s+", " ").trim();
+        return oneLine.length() > max ? oneLine.substring(0, max - 1) + "…" : oneLine;
+    }
+
+    @Override
+    public void onDestroy() {
+        running = false;
+        handler.removeCallbacks(tick);
+        io.shutdownNow();
+        AlertNotifier.stop();
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}
