@@ -103,20 +103,21 @@ final class UpdateManager {
         params.setAppPackageName(c.getPackageName());
         int sessionId = installer.createSession(params);
 
-        try (PackageInstaller.Session session = installer.openSession(sessionId);
-             InputStream in = new FileInputStream(apk);
-             OutputStream out = session.openWrite("classhub-update", 0, apk.length())) {
-            byte[] buffer = new byte[64 * 1024];
-            int read;
-            while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
-            session.fsync(out);
-        }
-
         Intent result = new Intent(c, InstallResultReceiver.class);
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
         if (Build.VERSION.SDK_INT >= 31) flags |= PendingIntent.FLAG_MUTABLE;
         PendingIntent pending = PendingIntent.getBroadcast(c, 4301, result, flags);
-        installer.commit(sessionId, pending.getIntentSender());
+
+        try (PackageInstaller.Session session = installer.openSession(sessionId);
+             InputStream in = new FileInputStream(apk)) {
+            try (OutputStream out = session.openWrite("classhub-update", 0, apk.length())) {
+                byte[] buffer = new byte[64 * 1024];
+                int read;
+                while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                session.fsync(out);
+            }
+            session.commit(pending.getIntentSender());
+        }
     }
 
     static void cleanup(Context c) {
