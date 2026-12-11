@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
     private boolean busy;
     private boolean launching;
     private boolean autoOpened;
+    private boolean awaitingNotif;
     private boolean pumpQueued;
     private boolean profileFetched;
     private long profileAt;
@@ -230,6 +231,7 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQ_NOTIF) {
+            awaitingNotif = false;
             render();
             if (launching) schedulePermissions();
         }
@@ -439,12 +441,13 @@ public class MainActivity extends Activity {
     }
 
     private void advancePermissions() {
-        if (!launching || autoOpened || isFinishing()) return;
+        if (!launching || autoOpened || awaitingNotif || isFinishing()) return;
 
         if (Build.VERSION.SDK_INT >= 33
                 && !permAsked("notifications")
                 && !notificationsAllowed()) {
             markPermAsked("notifications");
+            awaitingNotif = true;
             setStatus("Allow notifications so ClassHub alerts can ring.", false);
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
             return;
