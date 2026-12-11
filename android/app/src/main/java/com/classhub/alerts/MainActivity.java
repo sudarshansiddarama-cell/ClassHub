@@ -2,6 +2,7 @@ package com.classhub.alerts;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.NotificationManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -24,6 +25,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.File;
 import java.net.URLDecoder;
 import java.security.SecureRandom;
 import java.util.Base64;
@@ -66,6 +68,11 @@ public class MainActivity extends Activity {
     private boolean hasClass;
     private String className = "";
     private String role = "";
+    private boolean updateChecked;
+    private boolean updateChecking;
+    private boolean updatePromptShowing;
+    private File pendingUpdateApk;
+    private boolean installerLaunched;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -187,6 +194,30 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         render();
+
+        if (installerLaunched) {
+            // We are back without the app being replaced: the install was cancelled.
+            installerLaunched = false;
+            updatePromptShowing = false;
+        }
+
+        if (pendingUpdateApk != null) {
+            if (getPackageManager().canRequestPackageInstalls()) {
+                File apk = pendingUpdateApk;
+                pendingUpdateApk = null;
+                launchInstaller(apk);
+            } else {
+                // Came back from settings without granting the install permission.
+                pendingUpdateApk = null;
+                updatePromptShowing = false;
+                setStatus("Update skipped. Tap the app again to update later.", false);
+            }
+        }
+
+        if (!updateChecked && !updateChecking) {
+            checkForUpdates();
+        }
+
         if (!store.isLoggedIn()) {
             return;
         }
@@ -198,7 +229,159 @@ public class MainActivity extends Activity {
         if (launching) {
             schedulePermissions();
         } else if (!autoOpened) {
-            startLaunchFlow();
+            maybeAutoLaunch();
+        }
+    }
+
+    private void checkForUpdates() {
+        if (updateChecked || updateChecking) return;
+        updateChecking = true;
+        io.execute(() -> {
+            UpdateManager.UpdateInfo found = null;
+            try {
+                found = UpdateManager.fetch(this);
+            } catch (Exception ignored) {
+                // No network or bad metadata: open the app normally.
+            }
+            final UpdateManager.UpdateInfo info = found;
+            ui.post(() -> {
+                updateChecking = false;
+                updateChecked = true;
+                if (info == null) {
+                    maybeAutoLaunch();
+                } else {
+                    showUpdateDialog(info);
+                }
+            });
+        });
+    }
+
+    private void maybeAutoLaunch() {
+        if (!store.isLoggedIn() || autoOpened || launching) return;
+        if (!updateChecked || updateChecking || updatePromptShowing) return;
+        startLaunchFlow();
+    }
+
+    private void showUpdateDialog(UpdateManager.UpdateInfo info) {
+        if (isFinishing()) return;
+        updatePromptShowing = true;
+        new AlertDialog.Builder(this)
+                .setTitle("Update available")
+                .setMessage("ClassHub " + info.versionName
+                        + " is available. Install it to keep alerts working.")
+                .setPositiveButton("Update now", (d, w) -> downloadUpdate(info))
+                .setNegativeButton("Later", (d, w) -> {
+                    updatePromptShowing = false;
+                    maybeAutoLaunch();
+                })
+                .setOnCancelListener(d -> {
+                    updatePromptShowing = false;
+                    maybeAutoLaunch();
+                })
+                .show();
+    }
+
+    private void downloadUpdate(UpdateManager.UpdateInfo info) {
+        updatePromptShowing = true;
+        AlertDialog progress = new AlertDialog.Builder(this)
+                .setTitle("Downloading update")
+                .setMessage("Please wait a moment…")
+                .setCancelable(false)
+                .show();
+
+        io.execute(() -> {
+            try {
+                File apk = UpdateManager.download(this, info);
+                ui.post(() -> {
+                    progress.dismiss();
+                    if (getPackageManager().canRequestPackageInstalls()) {
+                        launchInstaller(apk);
+                    } else {
+                        pendingUpdateApk = apk;
+                        askInstallPermission();
+                    }
+                });
+            } catch (Exception e) {
+                ui.post(() -> {
+                    progress.dismiss();
+                    new AlertDialog.Builder(this)
+                            .setTitle("Update failed")
+                            .setMessage(e.getMessage() == null
+                                    ? "Could not download the update."
+                                    : e.getMessage())
+                            .setPositiveButton("Try again", (d, w) -> downloadUpdate(info))
+                            .setNegativeButton("Later", (d, w) -> {
+                                updatePromptShowing = false;
+                                maybeAutoLaunch();
+                            })
+                            .setOnCancelListener(d -> {
+                                updatePromptShowing = false;
+                                maybeAutoLaunch();
+                            })
+                            .show();
+                });
+            }
+        });
+    }
+
+    private void askInstallPermission() {
+        new AlertDialog.Builder(this)
+                .setTitle("Allow ClassHub updates")
+                .setMessage("Android asks for this once. Allow ClassHub to install apps, "
+                        + "then updates install with one tap.")
+                .setPositiveButton("Open settings", (d, w) -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName())));
+                    } catch (Exception e) {
+                        pendingUpdateApk = null;
+                        updatePromptShowing = false;
+                        toast("Open Settings > Apps > ClassHub > Install unknown apps.");
+                        maybeAutoLaunch();
+                    }
+                })
+                .setNegativeButton("Later", (d, w) -> {
+                    pendingUpdateApk = null;
+                    updatePromptShowing = false;
+                    maybeAutoLaunch();
+                })
+                .setOnCancelListener(d -> {
+                    pendingUpdateApk = null;
+                    updatePromptShowing = false;
+                    maybeAutoLaunch();
+                })
+                .show();
+    }
+
+    private void launchInstaller(File apk) {
+        updatePromptShowing = true;
+        try {
+            UpdateManager.install(this, apk);
+            installerLaunched = true;
+            setStatus("Confirm the update on the next screen.", false);
+        } catch (Exception e) {
+            updatePromptShowing = false;
+            new AlertDialog.Builder(this)
+                    .setTitle("Could not start the update")
+                    .setMessage(String.valueOf(e.getMessage()))
+                    .setPositiveButton("Open download page", (d, w) -> {
+                        try {
+                            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Config.APK_URL)));
+                        } catch (Exception ignored) {
+                            // Nothing else to do.
+                        }
+                        updatePromptShowing = false;
+                        maybeAutoLaunch();
+                    })
+                    .setNegativeButton("Later", (d, w) -> {
+                        updatePromptShowing = false;
+                        maybeAutoLaunch();
+                    })
+                    .setOnCancelListener(d -> {
+                        updatePromptShowing = false;
+                        maybeAutoLaunch();
+                    })
+                    .show();
         }
     }
 

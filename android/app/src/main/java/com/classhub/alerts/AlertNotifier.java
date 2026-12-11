@@ -156,11 +156,12 @@ final class AlertNotifier {
         }
 
         if (silent && am != null) {
-            int volume = am.getStreamVolume(AudioManager.STREAM_ALARM);
-            if (volume == 0) {
-                int wanted = Math.max(1, am.getStreamMaxVolume(AudioManager.STREAM_ALARM) / 3);
+            int max = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+            int current = am.getStreamVolume(AudioManager.STREAM_ALARM);
+            int wanted = Math.max(1, Math.round(max * 0.8f));
+            if (current < wanted) {
                 audioManager = am;
-                savedAlarmVolume = volume;
+                savedAlarmVolume = current;
                 try {
                     am.setStreamVolume(AudioManager.STREAM_ALARM, wanted, 0);
                 } catch (Exception ignored) {

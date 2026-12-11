@@ -69,9 +69,12 @@ jobs:
         run: |
           mkdir -p downloads
           cp android/app/build/outputs/apk/release/app-release.apk downloads/ClassHubAlerts.apk
+          SHA=$(sha256sum downloads/ClassHubAlerts.apk | awk '{print $1}')
+          printf '{\n  "versionCode": %s,\n  "versionName": "1.0.%s",\n  "url": "https://sudarshansiddarama-cell.github.io/ClassHub/downloads/ClassHubAlerts.apk",\n  "sha256": "%s"\n}\n' \
+            "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_NUMBER" "$SHA" > downloads/version.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add downloads/ClassHubAlerts.apk
+          git add downloads/ClassHubAlerts.apk downloads/version.json
           if git diff --cached --quiet; then
             echo "APK unchanged."
             exit 0

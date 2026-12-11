@@ -10,6 +10,7 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="false"
@@ -63,6 +64,10 @@
 
         <receiver
             android:name=".ClearAlertsReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".InstallResultReceiver"
             android:exported="false" />
     </application>
 

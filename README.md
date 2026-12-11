@@ -24,7 +24,8 @@ in once with Google; the same Supabase account and class follow you
 into the web app. The native service keeps listening in the background and
 notifies you about new notices and CR PDF reports with your phone's normal
 notification sound (allow notifications, DND override and background running on
-the app's home screen).
+the app's home screen). The app checks for a new version when it opens and
+installs it with one tap on Android's update screen.
 
 The AI assistant setup (Groq key, Edge Function deployment, migration, knowledge
 base) is documented in [AI_CHAT_SETUP.md](AI_CHAT_SETUP.md).
