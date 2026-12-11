@@ -11,6 +11,20 @@ phone.
 - `docs/CLASSHUB_ORIGIN_AND_PROJECT_KNOWLEDGE.md` — creator, origin, tools, challenges, verified architecture, AI identity, and future direction.
 - `scripts/build-classhub-knowledge.mjs` — regenerates the knowledge bundle.
 - `tests/` — Node tests for the AI chat helpers and retrieval.
+- `android/` — the ClassHub Android app: the full web app in a WebView plus the
+  native alert service that rings through Silent/Do Not Disturb.
+- `downloads/ClassHubAlerts.apk` — the signed build published by CI.
+
+## Android app
+
+Install [ClassHub for Android](https://sudarshansiddarama-cell.github.io/ClassHub/downloads/ClassHubAlerts.apk).
+One APK contains the whole ClassHub experience — notes, papers, case studies,
+notices, timetable, chat, AI assistant and profiles — plus native alerts. Sign
+in once with the emailed link; the same Supabase account and class follow you
+into the web app. The native service keeps listening in the background and
+rings for new notices and CR PDF reports even when the phone is Silent or on
+Do Not Disturb (allow notifications, DND override and background running on the
+app's home screen).
 
 The AI assistant setup (Groq key, Edge Function deployment, migration, knowledge
 base) is documented in [AI_CHAT_SETUP.md](AI_CHAT_SETUP.md).

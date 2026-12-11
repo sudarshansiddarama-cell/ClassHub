@@ -1,5 +1,10 @@
 # ClassHub — Push Notifications setup
 
+The Android app (`downloads/ClassHubAlerts.apk`) contains the full ClassHub web
+app and a native alert service. The native service polls Supabase in the
+background and rings through Silent/Do Not Disturb; the sections below cover
+the Web Push fallback used when ClassHub runs in a browser.
+
 ClassHub uses Web Push for alerts when the app is closed:
 
 - new notices and assignments → everyone in that notice's class;
