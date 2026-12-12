@@ -11862,6 +11862,7 @@ let progressTopicFilter = "";
 let progressStatusFilter = "all";
 let progressSearchTimer = null;
 let progressTimelineScrollLeft = null;
+let progressAutoRetryUsed = false;
 
 function progressDateKey(date=new Date()){
   const d = date instanceof Date ? date : new Date(date);
@@ -11911,6 +11912,7 @@ async function loadProgressData({silent=false}={}){
     progressSubjectsInitialised = false;
     progressTopicFilter = "";
     progressStatusFilter = "all";
+    progressAutoRetryUsed = false;
     clearTimeout(progressSearchTimer);
   }
   const version = ++progressLoadVersion;
@@ -11922,22 +11924,35 @@ async function loadProgressData({silent=false}={}){
     setStatus("progressStatus","");
   }
   try{
-    const [topics,statuses,logs,attempts,responses] = await Promise.all([
+    const [topics,statuses,logs] = await Promise.all([
       db.from("syllabus_topics").select("id,subject,chapter,chapter_section,chapter_position,topic,position,linked_pdf_id,linked_page,linked_heading").order("chapter_position",{ascending:true}).order("position",{ascending:true}).order("created_at",{ascending:true}),
       db.from("progress_topic_status").select("topic_id,status").eq("user_id",userId),
-      db.from("study_logs").select("log_date,minutes").eq("user_id",userId).order("log_date",{ascending:false}).limit(120),
-      db.from("mcq_attempts").select("id,score,total,completed_at").eq("user_id",userId).not("completed_at","is",null).order("completed_at",{ascending:false}).limit(50),
-      db.from("mcq_responses").select("is_correct,answered_at,mcq_questions(subject_topic)").order("answered_at",{ascending:false}).limit(500)
+      db.from("study_logs").select("log_date,minutes").eq("user_id",userId).order("log_date",{ascending:false}).limit(120)
     ]);
-    [topics,statuses,logs,attempts,responses].forEach(result=>{ if(result.error) throw result.error; });
+    [topics,statuses,logs].forEach(result=>{ if(result.error) throw result.error; });
+    /* MCQ stats are optional: a failure there must never blank the tracker. */
+    const safeRows = async (query)=>{
+      try{
+        const result = await query;
+        if(result.error) throw result.error;
+        return result.data || [];
+      }catch(e){
+        console.warn("Progress MCQ load failed (continuing without it):", e && e.message);
+        return [];
+      }
+    };
+    const [attempts,responses] = await Promise.all([
+      safeRows(db.from("mcq_attempts").select("id,score,total,completed_at").eq("user_id",userId).not("completed_at","is",null).order("completed_at",{ascending:false}).limit(50)),
+      safeRows(db.from("mcq_responses").select("is_correct,answered_at,mcq_questions(subject_topic)").order("answered_at",{ascending:false}).limit(500))
+    ]);
     if(version !== progressLoadVersion || !currentUser || currentUser.id !== userId) return;
     progressState = {
       userId,
       topics:topics.data || [],
       statuses:new Map((statuses.data || []).map(row=>[row.topic_id,row.status])),
       logs:logs.data || [],
-      attempts:attempts.data || [],
-      responses:responses.data || [],
+      attempts,
+      responses,
       loadedAt:Date.now()
     };
     /* ---- Build pdfId -> {fileUrl, fileName} map for linked topics ---- */
@@ -11981,16 +11996,21 @@ async function loadProgressData({silent=false}={}){
         progressState.topicStatsBySubject = topicStatsBySubject;
       }catch(e){ console.warn("Mapping dashboard load failed:", e.message); }
     }
+    progressAutoRetryUsed = false;
     renderProgressBody();
   }catch(error){
     if(version !== progressLoadVersion) return;
     console.error("Progress tracker:",error);
+    if(!progressAutoRetryUsed){
+      progressAutoRetryUsed = true;
+      setTimeout(()=>{ if(currentUser && currentUser.id===userId) loadProgressData({silent:true}); },1800);
+    }
     const message = friendlyError(error,"Could not load your progress. Please try again.");
     const root = document.getElementById("progressView");
-    if(root){
+    if(root && document.getElementById("progressView")){
       const panel = makeElement("div","panel");
       panel.appendChild(makeElement("p","muted",message));
-      panel.appendChild(makeButton("Try again",()=>loadProgressData(),"btn secondary"));
+      panel.appendChild(makeButton("Try again",()=>{progressAutoRetryUsed=false;loadProgressData();},"btn secondary"));
       root.replaceChildren(panel);
     }
     setStatus("progressStatus",message,"error");
