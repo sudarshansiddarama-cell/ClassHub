@@ -12214,6 +12214,12 @@ function renderProgressToday(){
     const page = Number(latest[1].page) || 1;
     let name = url.split("?")[0].split("/").pop() || "Last note";
     try{ name = decodeURIComponent(name); }catch(e){}
+    name = name
+      .replace(/\.pdf$/i,"")
+      .replace(/^\d+[_-][0-9a-f-]{36}[_-]/i,"")
+      .replace(/[_-]+/g," ")
+      .replace(/\s+/g," ")
+      .trim() || "Last note";
     title = "Continue reading";
     sub = `${name} · p.${page}`;
     onClick = ()=>openPdfViewer({ url, page, title:name, resumeReading:true });
