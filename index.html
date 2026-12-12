@@ -947,6 +947,15 @@ body.poll-modal-open{overflow:hidden}
 .mcq-gen-cancel{width:100%;margin-top:16px}
 
 /* ---------- PROGRESS TRACKER (compact, app-theme) ---------- */
+.progress-mcq-details{border:1px solid var(--border);border-radius:10px;background:var(--surface);margin-bottom:12px;overflow:hidden}
+.progress-mcq-summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;cursor:pointer;list-style:none}
+.progress-mcq-summary::-webkit-details-marker{display:none}
+.progress-mcq-summary::marker{content:""}
+.progress-mcq-summary-title{font-size:12px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.progress-mcq-summary-title::before{content:"+";font-family:var(--font-mono);font-size:11px;color:var(--muted2)}
+.progress-mcq-details[open] .progress-mcq-summary-title::before{content:"−"}
+.progress-mcq-summary-meta{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);white-space:nowrap}
+.progress-mcq-body{padding:0 13px 12px;border-top:1px solid var(--border)}
 .progress-strip{display:flex;gap:8px;overflow-x:auto;padding:0 4px 4px;margin-bottom:8px;scrollbar-width:none}
 .progress-strip::-webkit-scrollbar{display:none}
 .progress-stat{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);min-width:78px}
@@ -12137,32 +12146,14 @@ function renderProgressBody(){
   const previousTimeline = document.getElementById("progressTimeline");
   progressTimelineScrollLeft = previousTimeline ? previousTimeline.scrollLeft : null;
   root.replaceChildren();
-  const isCR = !!currentUser && isCRUser();
   const overall = metrics.topics.length ? progressPercent(metrics.completed,metrics.topics.length) : 0;
 
   const strip = makeElement("div","progress-strip");
   strip.appendChild(progressStatSmall("📘",overall+"%","Syllabus"));
   strip.appendChild(progressStatSmall("🔥",metrics.streak,"Streak"));
   strip.appendChild(progressStatSmall("✓",metrics.accuracy===null?"—":metrics.accuracy+"%","MCQ"));
-  strip.appendChild(progressStatSmall("⏱",metrics.weekMinutes||0+"m","This week"));
+  strip.appendChild(progressStatSmall("⏱",((metrics.weekMinutes||0)+"m"),"This week"));
   root.appendChild(strip);
-
-  /* single compact weekly chart */
-  const chartPanel = makeElement("div","progress-chart-panel");
-  const chartHead = makeElement("div","progress-chart-head");
-  chartHead.appendChild(makeElement("span","progress-chart-title","Study minutes — last 7 days"));
-  chartHead.appendChild(makeElement("span","progress-chart-sub","Tap a day to log/edit"));
-  chartPanel.appendChild(chartHead);
-  const wrap = makeElement("div","progress-chart-wrap");
-  const todayIdx = metrics.weekDays.findIndex(d=>d.key===progressDateKey());
-  const labels = metrics.weekDays.map(d=>d.date.toLocaleDateString([],{weekday:"short"}));
-  const values = metrics.weekDays.map(d=>d.minutes||0);
-  const c = makeElement("canvas","progress-week-chart");
-  c.width = 520; c.height = 88;
-  wrap.appendChild(c);
-  chartPanel.appendChild(wrap);
-  root.appendChild(chartPanel);
-  drawBarChart(c, labels, values, todayIdx);
 
   root.appendChild(renderProgressStudy(metrics));
   root.appendChild(renderProgressSyllabus(metrics));
@@ -12491,7 +12482,6 @@ function renderProgressSyllabus(metrics){
       const visibleTopics = topics.filter(topic=>progressTopicVisible(topic,query));
       if(!visibleTopics.length) return;
       if(!progressSubjectsInitialised){
-        progressOpenSubjects.add(subjectName);
         progressSubjectsInitialised = true;
       }
       const completed = topics.filter(topic=>progressState.statuses.has(topic.id)).length;
@@ -12654,12 +12644,18 @@ function renderProgressSyllabus(metrics){
   return panel;
 }
 function renderProgressMcq(metrics){
-  const panel = makeElement("div","panel");
-  panel.appendChild(makeElement("h2","panel-title","MCQ performance"));
+  const details = makeElement("details","progress-mcq-details");
+  const summary = makeElement("summary","progress-mcq-summary");
+  summary.appendChild(makeElement("span","progress-mcq-summary-title","MCQ performance"));
+  summary.appendChild(makeElement("span","progress-mcq-summary-meta",
+    metrics.accuracy===null ? "No attempts yet" : metrics.accuracy+"% accuracy"));
+  details.appendChild(summary);
+  const body = makeElement("div","progress-mcq-body");
   if(!metrics.attempts.length){
-    panel.appendChild(makeElement("p","muted","No completed MCQ attempts yet. Practice a topic to see your accuracy and weak areas here."));
-    panel.appendChild(makeButton("Open MCQ Practice",()=>openSection("mcq-practice"),"btn secondary"));
-    return panel;
+    body.appendChild(makeElement("p","muted","No completed MCQ attempts yet. Practice a topic to see your accuracy and weak areas here."));
+    body.appendChild(makeButton("Open MCQ Practice",()=>openSection("mcq-practice"),"btn secondary"));
+    details.appendChild(body);
+    return details;
   }
   const stats = makeElement("div","progress-mcq-stats");
   stats.append(
@@ -12667,10 +12663,10 @@ function renderProgressMcq(metrics){
     progressMcqStat("Attempts",String(metrics.attempts.length)),
     progressMcqStat("Questions",String(metrics.totalQuestions))
   );
-  panel.appendChild(stats);
+  body.appendChild(stats);
   const last = metrics.attempts[0];
   if(last && last.completed_at){
-    panel.appendChild(makeElement("p","muted",`Last attempt: ${last.score}/${last.total} on ${formatDate(last.completed_at)}.`));
+    body.appendChild(makeElement("p","muted",`Last attempt: ${last.score}/${last.total} on ${formatDate(last.completed_at)}.`));
   }
   const weak = [...metrics.topicStats.entries()]
     .map(([topic,row])=>({topic,...row,accuracy:progressPercent(row.correct,row.total)}))
@@ -12678,7 +12674,7 @@ function renderProgressMcq(metrics){
     .sort((a,b)=>a.accuracy-b.accuracy)
     .slice(0,4);
   if(weak.length){
-    panel.appendChild(makeElement("h3","panel-title","Weak topics"));
+    body.appendChild(makeElement("h3","panel-title","Weak topics"));
     const list = makeElement("div","progress-weak-list");
     weak.forEach(item=>{
       const row = makeElement("div","progress-weak-row");
@@ -12686,12 +12682,13 @@ function renderProgressMcq(metrics){
       row.appendChild(makeElement("small","",`${item.accuracy}% · ${item.total} questions`));
       list.appendChild(row);
     });
-    panel.appendChild(list);
+    body.appendChild(list);
   }else{
-    panel.appendChild(makeElement("p","muted","Answer at least two questions per topic to see weak areas."));
+    body.appendChild(makeElement("p","muted","Answer at least two questions per topic to see weak areas."));
   }
-  panel.appendChild(makeButton("Practice more MCQs",()=>openSection("mcq-practice"),"btn secondary"));
-  return panel;
+  body.appendChild(makeButton("Practice more MCQs",()=>openSection("mcq-practice"),"btn secondary"));
+  details.appendChild(body);
+  return details;
 }
 async function saveStudyLog(input,button,logDate=progressDateKey()){
   if(!currentUser) return;
