@@ -55,6 +55,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261210010000_add_timetable_and_completions.sql",
   "supabase/migrations/20261210020000_add_pdf_text_reports.sql",
   "supabase/migrations/20261211000000_push_buzz_and_report_alerts.sql",
+  "supabase/migrations/20261212000000_allow_cr_pdf_file_url_updates.sql",
 ];
 
 function log(step, message) {

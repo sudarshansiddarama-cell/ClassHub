@@ -433,6 +433,8 @@ public class WebActivity extends Activity {
                         + "try{"
                         + "var sheet=document.getElementById('moreSheet');"
                         + "if(sheet&&sheet.classList.contains('open')){closeMoreSheet(false);return 'overlay';}"
+                        + "var ed=document.getElementById('pdfEditor');"
+                        + "if(ed&&ed.classList.contains('open')){closePdfEditor();return 'overlay';}"
                         + "var pdf=document.getElementById('pdfViewer');"
                         + "if(pdf&&pdf.classList.contains('open')){"
                         + "var rs=document.getElementById('rdSettings');"

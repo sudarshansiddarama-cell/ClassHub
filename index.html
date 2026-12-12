@@ -1509,6 +1509,65 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .pv-page-input:focus{border-color:var(--border-strong);box-shadow:none}
 .pv-total{font-family:var(--font-mono);font-size:10px;color:var(--muted);font-weight:400}
 
+/* ---------- CR VISUAL PDF EDITOR ---------- */
+#pdfEditor{position:fixed;inset:0;z-index:120;background:var(--bg);display:none;flex-direction:column}
+#pdfEditor.open{display:flex}
+.pe-head{
+  display:flex;align-items:center;gap:8px;padding:8px 10px;
+  padding-top:calc(8px + env(safe-area-inset-top));
+  border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;
+}
+.pe-title{flex:1;min-width:0;font-family:var(--font-mono);font-size:10.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe-btn{
+  min-width:40px;height:40px;padding:0 10px;border-radius:6px;
+  border:1px solid var(--border);background:transparent;color:var(--text);
+  font-family:var(--font-mono);font-size:10px;font-weight:400;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  transition:background-color .12s,border-color .12s,color .12s;
+}
+.pe-btn:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-hover);color:var(--text)}
+.pe-btn:disabled{opacity:.4;cursor:default}
+.pe-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.pe-save{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pe-save:hover:not(:disabled){background:var(--accent);border-color:var(--accent);color:var(--accent-ink);opacity:.92}
+.pe-tools{
+  display:flex;align-items:center;gap:5px;padding:6px 8px;overflow-x:auto;
+  border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;
+}
+.pe-tools .pe-btn{height:34px;min-width:34px;padding:0 9px;font-size:9.5px}
+.pe-zoom-val{font-family:var(--font-mono);font-size:9px;color:var(--muted);min-width:40px;text-align:center}
+.pe-scroll{flex:1;min-height:0;overflow:auto;background:var(--bg-soft);-webkit-overflow-scrolling:touch}
+.pe-stage{min-width:100%;width:max-content;padding:14px;box-sizing:border-box;text-align:center}
+.pe-page{
+  display:inline-block;position:relative;background:#fff;border:1px solid var(--border);
+  border-radius:2px;vertical-align:top;text-align:left;box-shadow:0 8px 28px rgba(0,0,0,.16);
+}
+.pe-page canvas{display:block;width:100%;height:100%}
+.pe-words{position:absolute;inset:0;touch-action:pan-x pan-y}
+.pe-word{position:absolute;border-radius:2px;background:transparent;cursor:grab;touch-action:none}
+.pe-word:hover{background:rgba(11,107,203,.09)}
+.pe-word.sel{background:rgba(11,107,203,.22);outline:2px solid var(--accent);outline-offset:1px}
+.pe-word.moving{opacity:.82;cursor:grabbing}
+.pe-words.add-mode{cursor:crosshair}
+.pe-words.add-mode .pe-word{pointer-events:none}
+.pe-foot{
+  display:flex;align-items:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);background:var(--surface);flex-shrink:0;
+}
+.pe-foot .pe-btn{height:36px;min-width:36px;padding:0 8px}
+.pe-hint{
+  flex:1;min-width:0;font-family:var(--font-mono);font-size:9px;line-height:1.45;
+  color:var(--muted);text-align:right;
+}
+.pe-hint.err{color:var(--red)}
+@media (max-width:640px){
+  .pe-head{gap:5px;padding-left:7px;padding-right:7px}
+  .pe-head .pe-btn{padding:0 8px;font-size:9.5px}
+  .pe-tools{padding-left:6px;padding-right:6px}
+  .pe-foot{gap:4px;padding-left:6px;padding-right:6px}
+  .pe-hint{display:none}
+}
+
 /* ---------- READING MODE (text layer of the open PDF) ---------- */
 /* Matches the app's design system: dark theme, Geist fonts, --accent, rounded corners. */
 #pdfViewer.reading .pv-head,
@@ -3542,6 +3601,7 @@ Q: Next question... Ans: A
   <div class="pv-head">
     <button class="pv-btn" type="button" onclick="closePdfViewer()" aria-label="Back to results"><svg class="ic ic-sm"><use href="#i-back"/></svg>Results</button>
     <div class="pv-title" id="pvTitle">PDF</div>
+    <button class="pv-btn edit-btn cr-only auth-hidden" type="button" id="pvEditPdfBtn" onclick="openPdfEditor()" aria-label="Edit this PDF visually (CR only)">Edit PDF</button>
     <button class="pv-btn" type="button" id="pvReadBtn" onclick="toggleReadingMode()" aria-pressed="false" aria-label="Reading mode" title="Reading mode"><svg class="ic ic-sm"><use href="#i-book"/></svg></button>
     <a class="pv-btn" id="pvExternal" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open original PDF" style="text-decoration:none;color:inherit"><svg class="ic ic-sm"><use href="#i-external"/></svg></a>
   </div>
@@ -3550,6 +3610,7 @@ Q: Next question... Ans: A
     <div class="rd-head">
       <button class="pv-btn" type="button" onclick="closePdfViewer()" aria-label="Back to results"><svg class="ic ic-sm"><use href="#i-back"/></svg>Results</button>
       <div class="rd-title" id="rdTitle"></div>
+      <button class="pv-btn edit-btn cr-only auth-hidden" type="button" id="rdVisualEditBtn" onclick="openPdfEditor()" aria-label="Edit this PDF visually (CR only)">Edit PDF</button>
       <button class="pv-btn" type="button" id="rdSizeBtn" onclick="readerToggleSettings()" aria-expanded="false" aria-controls="rdSettings" aria-label="Reading settings">Aa</button>
     </div>
     <div class="rd-bar" id="rdBarWrap" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="rdBar"></i></div>
@@ -3612,6 +3673,39 @@ Q: Next question... Ans: A
     <button class="pv-btn" type="button" id="pvNextHit" onclick="viewerJumpHit(1)" title="Next page with a match">Match ▶</button>
     <button class="pv-btn" type="button" onclick="viewerZoom(-0.25)" aria-label="Zoom out">−</button>
     <button class="pv-btn" type="button" onclick="viewerZoom(0.25)" aria-label="Zoom in">+</button>
+  </div>
+</div>
+
+<div id="pdfEditor" role="dialog" aria-modal="true" aria-label="Edit PDF" aria-hidden="true">
+  <div class="pe-head">
+    <button class="pe-btn" type="button" onclick="closePdfEditor()" aria-label="Close the editor">Cancel</button>
+    <div class="pe-title" id="peTitle">Edit PDF</div>
+    <button class="pe-btn" type="button" id="peUndoBtn" onclick="pdfEdUndo()" disabled>Undo</button>
+    <button class="pe-btn pe-save" type="button" id="peSaveBtn" onclick="pdfEdSave()">Save</button>
+  </div>
+  <div class="pe-tools">
+    <button class="pe-btn" type="button" id="peAddBtn" onclick="pdfEdToggleAdd()" aria-pressed="false">Add text</button>
+    <button class="pe-btn" type="button" id="peEditWordBtn" onclick="pdfEdEditWord()" disabled>Change</button>
+    <button class="pe-btn" type="button" id="peDeleteBtn" onclick="pdfEdDeleteWord()" disabled>Delete</button>
+    <span style="flex:1"></span>
+    <button class="pe-btn" type="button" onclick="pdfEdZoom(-1)" aria-label="Zoom out">−</button>
+    <span class="pe-zoom-val" id="peZoomVal">100%</span>
+    <button class="pe-btn" type="button" onclick="pdfEdZoom(1)" aria-label="Zoom in">+</button>
+  </div>
+  <div class="pe-scroll" id="peScroll">
+    <div class="pe-stage">
+      <div class="pe-page" id="pePage">
+        <canvas id="peCanvas"></canvas>
+        <div class="pe-words" id="peWords"></div>
+      </div>
+    </div>
+  </div>
+  <div class="pe-foot">
+    <button class="pe-btn" type="button" onclick="pdfEdGo(-1)" aria-label="Previous page"><svg class="ic ic-sm"><use href="#i-left"/></svg></button>
+    <input class="pv-page-input" id="pePageInput" type="number" min="1" inputmode="numeric" aria-label="Page number" onchange="pdfEdGoTo(this.value)">
+    <span class="pv-total" id="peTotal">/ –</span>
+    <button class="pe-btn" type="button" onclick="pdfEdGo(1)" aria-label="Next page"><svg class="ic ic-sm"><use href="#i-right"/></svg></button>
+    <span class="pe-hint" id="peHint">Tap a word to select it, then drag to move.</span>
   </div>
 </div>
 
@@ -6234,6 +6328,816 @@ function viewerJumpHit(direction){
   if(target == null){ showToast(direction > 0 ? "No more matches ahead" : "No earlier matches"); return; }
   viewerShowPage(target);
 }
+
+/* ================= CR VISUAL PDF EDITOR ================= */
+/* Renders the real page with pdf.js, turns its text layer into draggable word
+   boxes, then rebuilds the edited pages with pdf-lib and replaces them in the
+   uploaded PDF. Only the CR can open or save it. */
+const PDF_ED_FONT = '"Noto Sans","Segoe UI",Arial,sans-serif';
+const pdfEd = {
+  open:false, saving:false, busy:false, bound:false,
+  pdfId:null, doc:null, url:"", title:"", total:0, page:1, gen:0,
+  returnReading:false, zoom:0, fitScale:1, cssScale:1,
+  renderScale:1, baseW:0, baseH:0,
+  baseCanvas:null, canvas:null, selectedId:null, tool:"select",
+  pages:new Map()
+};
+let pdfLibLoading = null;
+let pdfEdMeasureCanvas = null;
+
+function ensurePdfLib(){
+  if(window.PDFLib) return Promise.resolve(window.PDFLib);
+  if(pdfLibLoading) return pdfLibLoading;
+  const urls = [
+    "https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js",
+    "https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"
+  ];
+  pdfLibLoading = new Promise((resolve, reject)=>{
+    let i = 0;
+    const next = ()=>{
+      if(i >= urls.length){
+        pdfLibLoading = null;
+        reject(new Error("The PDF engine could not load. Check your internet connection."));
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = urls[i++];
+      script.onload = ()=>{
+        if(window.PDFLib) resolve(window.PDFLib);
+        else next();
+      };
+      script.onerror = ()=>{ script.remove(); next(); };
+      document.head.appendChild(script);
+    };
+    next();
+  });
+  return pdfLibLoading;
+}
+
+function pdfEdNewPageData(){ return {words:[], history:[], seq:0, loaded:false}; }
+function pdfEdCurrentData(){ return pdfEd.pages.get(pdfEd.page) || null; }
+function pdfEdWord(id){
+  const pd = pdfEdCurrentData();
+  return pd ? pd.words.find(w=>w.id === id) : null;
+}
+function pdfEdSelectedWord(){
+  return pdfEd.selectedId ? pdfEdWord(pdfEd.selectedId) : null;
+}
+function pdfEdSetHint(text, error){
+  const el = document.getElementById("peHint");
+  if(!el) return;
+  el.textContent = text;
+  el.classList.toggle("err", !!error);
+}
+function pdfEdUpdateUndo(){
+  const pd = pdfEdCurrentData();
+  const btn = document.getElementById("peUndoBtn");
+  if(btn) btn.disabled = !pd || !pd.history.length;
+}
+function pdfEdUpdateZoomLabel(){
+  const el = document.getElementById("peZoomVal");
+  if(el) el.textContent = Math.round(pdfEd.zoom * 100) + "%";
+}
+function pdfEdMeasure(text, fontH){
+  if(!pdfEdMeasureCanvas) pdfEdMeasureCanvas = document.createElement("canvas");
+  const ctx = pdfEdMeasureCanvas.getContext("2d");
+  ctx.font = Math.max(1, fontH) + "px " + PDF_ED_FONT;
+  return Math.max(1, ctx.measureText(String(text || "")).width);
+}
+
+/* Infer the page colour behind a word and the colour of its ink. */
+function pdfEdSampleColors(ctx, x, y, w, h, scale){
+  const cw = ctx.canvas.width, ch = ctx.canvas.height;
+  let sx = Math.floor(x * scale), sy = Math.floor(y * scale);
+  let sw = Math.max(2, Math.ceil(w * scale)), sh = Math.max(2, Math.ceil(h * scale));
+  if(sx < 0){ sw += sx; sx = 0; }
+  if(sy < 0){ sh += sy; sy = 0; }
+  sx = Math.min(Math.max(0, sx), Math.max(0, cw - 1));
+  sy = Math.min(Math.max(0, sy), Math.max(0, ch - 1));
+  sw = Math.min(sw, cw - sx);
+  sh = Math.min(sh, ch - sy);
+  let data;
+  try{ data = ctx.getImageData(sx, sy, Math.max(1, sw), Math.max(1, sh)).data; }
+  catch(e){ return {bg:"#ffffff", color:"#111111"}; }
+  const bw = Math.max(1, sw), bh = Math.max(1, sh);
+  let br = 0, bg = 0, bb = 0, bn = 0;
+  const add = i=>{ br += data[i]; bg += data[i+1]; bb += data[i+2]; bn++; };
+  const xStep = Math.max(1, Math.floor(bw / 8));
+  const yStep = Math.max(1, Math.floor(bh / 8));
+  for(let px = 0; px < bw; px += xStep){ add(px * 4); add(((bh - 1) * bw + px) * 4); }
+  for(let py = 0; py < bh; py += yStep){ add((py * bw) * 4); add((py * bw + bw - 1) * 4); }
+  if(!bn) return {bg:"#ffffff", color:"#111111"};
+  br /= bn; bg /= bn; bb /= bn;
+  let best = -1, bestR = br, bestG = bg, bestB = bb;
+  const step = Math.max(1, Math.floor((bw * bh) / 3000)) * 4;
+  for(let i = 0; i < data.length; i += step){
+    const r = data[i], g = data[i+1], b = data[i+2];
+    const d = Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb);
+    if(d > best){ best = d; bestR = r; bestG = g; bestB = b; }
+  }
+  const bgColor = `rgb(${br | 0},${bg | 0},${bb | 0})`;
+  let color;
+  if(best > 80) color = `rgb(${bestR | 0},${bestG | 0},${bestB | 0})`;
+  else color = (0.299 * br + 0.587 * bg + 0.114 * bb) > 128 ? "#111111" : "#f4f4f4";
+  return {bg:bgColor, color};
+}
+
+function pdfEdEnsureColors(word){
+  if(word.isNew || (word.bg && word.color)) return;
+  if(!pdfEd.baseCanvas){
+    word.bg = "#ffffff"; word.color = "#111111"; return;
+  }
+  const ctx = pdfEd.baseCanvas.getContext("2d");
+  const c = pdfEdSampleColors(ctx, word.ox, word.oy, word.ow, word.oh, pdfEd.renderScale);
+  word.bg = c.bg; word.color = c.color;
+}
+
+/* Split every PDF text item into individually selectable words. */
+function pdfEdWordsFromText(tc, baseVp){
+  const out = [];
+  if(!tc || !Array.isArray(tc.items)) return out;
+  for(const item of tc.items){
+    const raw = item.str;
+    if(!raw || !raw.trim()) continue;
+    const tx = pdfjsLib.Util.transform(baseVp.transform, item.transform);
+    const fontH = Math.hypot(tx[2], tx[3]);
+    if(!(fontH >= 0.8)) continue;
+    const angle = Math.atan2(tx[1], tx[0]);
+    const push = (text, x, y, width)=>{
+      if(out.length >= 6000 || !text) return;
+      out.push({
+        text:String(text), x:x, y:y, w:Math.max(2, width),
+        h:fontH * 1.18, fontH:fontH
+      });
+    };
+    if(Math.abs(angle) > 0.02 || !(item.width > 0)){
+      push(raw.trim(), tx[4], tx[5] - fontH * 0.92,
+        item.width > 0 ? item.width : pdfEdMeasure(raw.trim(), fontH));
+      continue;
+    }
+    const measured = Math.max(1, pdfEdMeasure(raw, fontH));
+    const k = (item.width || measured) / measured;
+    const re = /\S+/g;
+    let m;
+    while((m = re.exec(raw)) !== null){
+      const before = pdfEdMeasure(raw.slice(0, m.index), fontH);
+      const width = pdfEdMeasure(m[0], fontH);
+      push(m[0], tx[4] + before * k, tx[5] - fontH * 0.92, width * k);
+    }
+  }
+  return out;
+}
+
+function pdfEdMakeWord(pd, spec){
+  return {
+    id:"w" + (++pd.seq),
+    text:spec.text, otext:spec.text,
+    x:spec.x, y:spec.y, w:spec.w, h:spec.h,
+    ox:spec.x, oy:spec.y, ow:spec.w, oh:spec.h,
+    fontH:spec.fontH, bg:null, color:null,
+    isNew:false, deleted:false, moved:false, edited:false
+  };
+}
+
+function pdfEdPageDirty(pd){
+  return !!pd && pd.words.some(w=>{
+    if(w.isNew) return !w.deleted;
+    return w.deleted || w.moved || w.edited || w.text !== w.otext;
+  });
+}
+function pdfEdHasChanges(){
+  for(const pd of pdfEd.pages.values()) if(pdfEdPageDirty(pd)) return true;
+  return false;
+}
+
+function pdfEdPositionBox(el, word){
+  const s = pdfEd.cssScale;
+  el.style.left = (word.x * s) + "px";
+  el.style.top = (word.y * s) + "px";
+  el.style.width = Math.max(3, word.w * s) + "px";
+  el.style.height = Math.max(3, word.h * s) + "px";
+}
+
+function pdfEdRenderBoxes(){
+  const layer = document.getElementById("peWords");
+  const pd = pdfEdCurrentData();
+  if(!layer) return;
+  if(!pd){ layer.replaceChildren(); return; }
+  const frag = document.createDocumentFragment();
+  for(const word of pd.words){
+    if(word.deleted) continue;
+    const box = document.createElement("div");
+    box.className = "pe-word" + (word.id === pdfEd.selectedId ? " sel" : "");
+    box.dataset.id = word.id;
+    pdfEdPositionBox(box, word);
+    frag.appendChild(box);
+  }
+  layer.replaceChildren(frag);
+  const editBtn = document.getElementById("peEditWordBtn");
+  const delBtn = document.getElementById("peDeleteBtn");
+  if(editBtn) editBtn.disabled = !pdfEd.selectedId;
+  if(delBtn) delBtn.disabled = !pdfEd.selectedId;
+}
+
+function pdfEdSelect(id){
+  pdfEd.selectedId = id || null;
+  document.querySelectorAll("#peWords .pe-word").forEach(el=>{
+    el.classList.toggle("sel", el.dataset.id === id);
+  });
+  const editBtn = document.getElementById("peEditWordBtn");
+  const delBtn = document.getElementById("peDeleteBtn");
+  if(editBtn) editBtn.disabled = !id;
+  if(delBtn) delBtn.disabled = !id;
+}
+
+function pdfEdApplyLayout(){
+  if(!pdfEd.baseW || !pdfEd.baseH) return;
+  const page = document.getElementById("pePage");
+  const scroll = document.getElementById("peScroll");
+  pdfEd.cssScale = Math.max(0.02, pdfEd.fitScale * pdfEd.zoom);
+  page.style.width = (pdfEd.baseW * pdfEd.cssScale) + "px";
+  page.style.height = (pdfEd.baseH * pdfEd.cssScale) + "px";
+  const pd = pdfEdCurrentData();
+  if(pd){
+    const byId = new Map(pd.words.map(w=>[w.id, w]));
+    document.querySelectorAll("#peWords .pe-word").forEach(el=>{
+      const word = byId.get(el.dataset.id);
+      if(word) pdfEdPositionBox(el, word);
+    });
+  }
+  pdfEdUpdateZoomLabel();
+}
+
+function pdfEdComposite(ctx, base, scale, pd){
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(base, 0, 0);
+  /* Erase the original ink for anything that moved, changed or vanished. */
+  for(const word of pd.words){
+    if(word.isNew || !(word.deleted || word.moved || word.edited)) continue;
+    pdfEdEnsureColors(word);
+    ctx.fillStyle = word.bg || "#ffffff";
+    ctx.fillRect(word.ox * scale, word.oy * scale, word.ow * scale, word.oh * scale);
+  }
+  /* Then draw moved, replaced and new text on top. */
+  for(const word of pd.words){
+    if(word.deleted || !(word.isNew || word.moved || word.edited)) continue;
+    pdfEdEnsureColors(word);
+    const size = Math.max(1, word.fontH * scale);
+    ctx.fillStyle = word.color || "#111111";
+    ctx.font = size + "px " + PDF_ED_FONT;
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(word.text, word.x * scale, (word.y + word.fontH * 0.92) * scale);
+  }
+  ctx.restore();
+}
+
+function pdfEdRedraw(){
+  if(!pdfEd.baseCanvas || !pdfEd.canvas) return;
+  const pd = pdfEdCurrentData();
+  if(!pd) return;
+  const ctx = pdfEd.canvas.getContext("2d", {alpha:false});
+  pdfEdComposite(ctx, pdfEd.baseCanvas, pdfEd.renderScale, pd);
+}
+
+function pdfEdUpdateTool(){
+  const add = pdfEd.tool === "add";
+  const layer = document.getElementById("peWords");
+  const btn = document.getElementById("peAddBtn");
+  if(layer) layer.classList.toggle("add-mode", add);
+  if(btn){
+    btn.classList.toggle("active", add);
+    btn.setAttribute("aria-pressed", add ? "true" : "false");
+  }
+  if(add) pdfEdSetHint("Tap the page where the new text should go.");
+  else pdfEdSetHint("Tap a word to select it, then drag to move.");
+}
+
+function pdfEdToggleAdd(){
+  if(!pdfEd.open || pdfEd.busy || pdfEd.saving) return;
+  pdfEd.tool = pdfEd.tool === "add" ? "select" : "add";
+  pdfEdUpdateTool();
+}
+
+function pdfEdBind(){
+  if(pdfEd.bound) return;
+  pdfEd.bound = true;
+  const layer = document.getElementById("peWords");
+  let drag = null;
+
+  layer.addEventListener("pointerdown", event=>{
+    if(!pdfEd.open || pdfEd.busy || pdfEd.saving || pdfEd.tool === "add") return;
+    const box = event.target.closest(".pe-word");
+    if(!box) return;
+    const word = pdfEdWord(box.dataset.id);
+    if(!word || word.deleted) return;
+    event.preventDefault();
+    pdfEdSelect(word.id);
+    drag = {
+      id:word.id, el:box, pointerId:event.pointerId,
+      startX:event.clientX, startY:event.clientY,
+      wordX:word.x, wordY:word.y, moved:false
+    };
+    box.classList.add("moving");
+    try{ box.setPointerCapture(event.pointerId); }catch(e){}
+  });
+
+  layer.addEventListener("pointermove", event=>{
+    if(!drag || event.pointerId !== drag.pointerId) return;
+    if(Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) > 3){
+      drag.moved = true;
+    }
+    const word = pdfEdWord(drag.id);
+    if(!word) return;
+    word.x = drag.wordX + (event.clientX - drag.startX) / pdfEd.cssScale;
+    word.y = drag.wordY + (event.clientY - drag.startY) / pdfEd.cssScale;
+    pdfEdPositionBox(drag.el, word);
+  });
+
+  const finishDrag = (event, cancelled)=>{
+    if(!drag || event.pointerId !== drag.pointerId) return;
+    const current = drag;
+    drag = null;
+    current.el.classList.remove("moving");
+    const word = pdfEdWord(current.id);
+    if(!word) return;
+    if(cancelled){
+      word.x = current.wordX; word.y = current.wordY;
+      pdfEdPositionBox(current.el, word);
+      return;
+    }
+    if(!current.moved) return;
+    const pd = pdfEdCurrentData();
+    pd.history.push({type:"move", id:word.id, x:current.wordX, y:current.wordY});
+    word.moved = Math.abs(word.x - word.ox) > 0.4 || Math.abs(word.y - word.oy) > 0.4;
+    word.w = pdfEdMeasure(word.text, word.fontH);
+    word.h = word.fontH * 1.18;
+    word.deleted = false;
+    pdfEdEnsureColors(word);
+    pdfEdPositionBox(current.el, word);
+    pdfEdRedraw();
+    pdfEdUpdateUndo();
+    pdfEdSelect(word.id);
+    pdfEdSetHint("Word moved. Tap Save when all your changes are done.");
+  };
+  layer.addEventListener("pointerup", event=>finishDrag(event, false));
+  layer.addEventListener("pointercancel", event=>finishDrag(event, true));
+
+  layer.addEventListener("click", event=>{
+    if(!pdfEd.open || pdfEd.busy || pdfEd.saving) return;
+    if(pdfEd.tool === "add"){ pdfEdAddAt(event); return; }
+    if(!event.target.closest(".pe-word")) pdfEdSelect(null);
+  });
+
+  window.addEventListener("resize", ()=>{
+    if(!pdfEd.open || !pdfEd.baseW) return;
+    const scroll = document.getElementById("peScroll");
+    pdfEd.fitScale = Math.min(1.6, Math.max(0.15, (scroll.clientWidth - 30) / Math.max(1, pdfEd.baseW)));
+    pdfEdApplyLayout();
+  });
+}
+
+function pdfEdAddAt(event){
+  const pd = pdfEdCurrentData();
+  if(!pd) return;
+  const page = document.getElementById("pePage");
+  if(!page) return;
+  const rect = page.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / pdfEd.cssScale;
+  const y = (event.clientY - rect.top) / pdfEd.cssScale;
+  if(x < 0 || y < 0 || x > pdfEd.baseW || y > pdfEd.baseH) return;
+  const entered = prompt("Type the text to add:", "");
+  if(entered == null) return;
+  const text = entered.trim();
+  if(!text) return;
+  const selected = pdfEdSelectedWord();
+  const fontH = selected ? selected.fontH : Math.max(10, Math.min(22, pdfEd.baseH * 0.02));
+  let bg = "#ffffff", color = "#111111";
+  if(pdfEd.baseCanvas){
+    const ctx = pdfEd.baseCanvas.getContext("2d");
+    const c = pdfEdSampleColors(ctx, Math.max(0, x - 2), Math.max(0, y - fontH),
+      1, fontH, pdfEd.renderScale);
+    bg = c.bg; color = c.color;
+  }
+  const word = {
+    id:"w" + (++pd.seq), text:text, otext:text,
+    x:x, y:Math.max(0, y - fontH * 0.92),
+    w:pdfEdMeasure(text, fontH), h:fontH * 1.18,
+    ox:null, oy:null, ow:0, oh:0,
+    fontH:fontH, bg:bg, color:color,
+    isNew:true, deleted:false, moved:false, edited:false
+  };
+  pd.words.push(word);
+  pd.history.push({type:"add", id:word.id});
+  pdfEd.tool = "select";
+  pdfEdUpdateTool();
+  pdfEdRenderBoxes();
+  pdfEdRedraw();
+  pdfEdSelect(word.id);
+  pdfEdUpdateUndo();
+  pdfEdSetHint("Text added. Drag it anywhere, or tap Change to rewrite it.");
+}
+
+function pdfEdEditWord(){
+  const word = pdfEdSelectedWord();
+  if(!word || pdfEd.busy || pdfEd.saving) return;
+  const entered = prompt("Change this text:", word.text);
+  if(entered == null) return;
+  const text = entered.trim();
+  if(!text){ pdfEdDeleteWord(); return; }
+  if(text === word.text) return;
+  const pd = pdfEdCurrentData();
+  pdfEdEnsureColors(word);
+  pd.history.push({type:"edit", id:word.id, text:word.text, w:word.w, edited:word.edited});
+  word.text = text;
+  word.edited = true;
+  word.w = pdfEdMeasure(text, word.fontH);
+  word.h = word.fontH * 1.18;
+  pdfEdRenderBoxes();
+  pdfEdRedraw();
+  pdfEdSelect(word.id);
+  pdfEdUpdateUndo();
+  pdfEdSetHint("Text changed. Drag to move it, or tap Delete.");
+}
+
+function pdfEdDeleteWord(){
+  const word = pdfEdSelectedWord();
+  if(!word || pdfEd.busy || pdfEd.saving) return;
+  const pd = pdfEdCurrentData();
+  pdfEdEnsureColors(word);
+  pd.history.push({type:"delete", id:word.id});
+  word.deleted = true;
+  pdfEdSelect(null);
+  pdfEdRenderBoxes();
+  pdfEdRedraw();
+  pdfEdUpdateUndo();
+  pdfEdSetHint("Deleted. Tap Undo to bring it back.");
+}
+
+function pdfEdUndo(){
+  const pd = pdfEdCurrentData();
+  if(!pd || !pd.history.length || pdfEd.busy || pdfEd.saving){
+    if(pd && !pd.history.length) showToast("Nothing to undo on this page");
+    return;
+  }
+  const action = pd.history.pop();
+  if(action.type === "move"){
+    const word = pdfEdWord(action.id);
+    if(word){
+      word.x = action.x; word.y = action.y;
+      word.moved = Math.abs(word.x - word.ox) > 0.4 || Math.abs(word.y - word.oy) > 0.4;
+    }
+  }else if(action.type === "delete"){
+    const word = pdfEdWord(action.id);
+    if(word) word.deleted = false;
+  }else if(action.type === "edit"){
+    const word = pdfEdWord(action.id);
+    if(word){
+      word.text = action.text;
+      word.w = action.w;
+      word.edited = action.edited;
+    }
+  }else if(action.type === "add"){
+    const index = pd.words.findIndex(w=>w.id === action.id);
+    if(index >= 0) pd.words.splice(index, 1);
+  }
+  pdfEd.selectedId = null;
+  pdfEdRenderBoxes();
+  pdfEdRedraw();
+  pdfEdUpdateUndo();
+  pdfEdSetHint("Undone.");
+}
+
+function pdfEdZoom(direction){
+  if(!pdfEd.open || pdfEd.busy) return;
+  const levels = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4];
+  let index = levels.findIndex(v=>v >= pdfEd.zoom - 0.01);
+  if(index < 0) index = levels.length - 1;
+  index = Math.min(levels.length - 1, Math.max(0, index + direction));
+  pdfEd.zoom = levels[index];
+  pdfEdApplyLayout();
+}
+
+function pdfEdGo(delta){
+  if(!pdfEd.open || pdfEd.busy) return;
+  const target = pdfEd.page + delta;
+  if(target < 1){ showToast("Already at the first page"); return; }
+  if(target > pdfEd.total){ showToast("Already at the last page"); return; }
+  pdfEdOpenPage(target);
+}
+function pdfEdGoTo(value){
+  if(!pdfEd.open || pdfEd.busy) return;
+  const n = parseInt(value, 10);
+  if(Number.isNaN(n)){ document.getElementById("pePageInput").value = pdfEd.page; return; }
+  const target = Math.min(Math.max(1, n), pdfEd.total);
+  if(target !== pdfEd.page) pdfEdOpenPage(target);
+}
+
+async function pdfEdOpenPage(n){
+  if(!pdfEd.doc || pdfEd.busy) return;
+  n = Math.min(Math.max(1, n), pdfEd.total);
+  const gen = ++pdfEd.gen;
+  pdfEd.busy = true;
+  pdfEd.page = n;
+  pdfEd.selectedId = null;
+  pdfEd.tool = "select";
+  pdfEdUpdateTool();
+  document.getElementById("peWords").replaceChildren();
+  document.getElementById("pePageInput").value = n;
+  document.getElementById("pePageInput").max = pdfEd.total;
+  document.getElementById("peTotal").textContent = "/ " + pdfEd.total;
+  pdfEdSetHint("Opening page " + n + "…");
+
+  try{
+    const page = await pdfEd.doc.getPage(n);
+    if(gen !== pdfEd.gen) return;
+    const baseVp = page.getViewport({scale:1});
+    const maxDim = Math.max(baseVp.width, baseVp.height) || 1;
+    const renderScale = Math.min(2.5, 2000 / maxDim);
+    const vp = page.getViewport({scale:renderScale});
+
+    const base = document.createElement("canvas");
+    base.width = Math.max(1, Math.round(vp.width));
+    base.height = Math.max(1, Math.round(vp.height));
+    const bctx = base.getContext("2d", {alpha:false});
+    bctx.fillStyle = "#ffffff";
+    bctx.fillRect(0, 0, base.width, base.height);
+
+    const textPromise = page.getTextContent().catch(()=>null);
+    await page.render({canvasContext:bctx, viewport:vp}).promise;
+    const tc = await textPromise;
+    if(gen !== pdfEd.gen) return;
+
+    let pd = pdfEd.pages.get(n);
+    if(!pd){ pd = pdfEdNewPageData(); pdfEd.pages.set(n, pd); }
+    if(!pd.loaded){
+      const specs = tc ? pdfEdWordsFromText(tc, baseVp) : [];
+      pd.words = specs.map(spec=>pdfEdMakeWord(pd, spec));
+      pd.loaded = true;
+    }
+
+    pdfEd.baseCanvas = base;
+    pdfEd.renderScale = renderScale;
+    pdfEd.baseW = baseVp.width;
+    pdfEd.baseH = baseVp.height;
+    const canvas = document.getElementById("peCanvas");
+    canvas.width = base.width;
+    canvas.height = base.height;
+    pdfEd.canvas = canvas;
+
+    const scroll = document.getElementById("peScroll");
+    pdfEd.fitScale = Math.min(1.6, Math.max(0.15, (scroll.clientWidth - 30) / Math.max(1, pdfEd.baseW)));
+    if(!pdfEd.zoom){
+      pdfEd.zoom = Math.max(1, Math.min(3, 760 / Math.max(220, scroll.clientWidth - 30)));
+    }
+    pdfEdApplyLayout();
+    scroll.scrollTop = 0;
+    if(pdfEd.cssScale <= pdfEd.fitScale + 0.01) scroll.scrollLeft = 0;
+    pdfEdRedraw();
+    pdfEdRenderBoxes();
+    pdfEdUpdateUndo();
+    pdfEdSetHint(pd.words.length
+      ? "Tap a word to select it, then drag to move."
+      : "No selectable text on this page. Use Add text to place new text.");
+    page.cleanup();
+  }catch(error){
+    console.error("PDF editor page:", error);
+    if(gen === pdfEd.gen){
+      pdfEdSetHint("Could not open page " + n + ". " + (error && error.message ? error.message : ""), true);
+    }
+  }finally{
+    if(gen === pdfEd.gen) pdfEd.busy = false;
+  }
+}
+
+async function pdfEdResolveId(){
+  if(viewer.pdfId) return viewer.pdfId;
+  if(!viewer.url) return null;
+  try{
+    const {data, error} = await db.from("pdfs")
+      .select("id").eq("file_url", viewer.url).limit(1).maybeSingle();
+    if(error) console.warn("PDF id lookup:", error.message);
+    return data ? data.id : null;
+  }catch(e){ return null; }
+}
+
+async function openPdfEditor(){
+  if(!currentUser || !isCRUser()){ showToast("Only the CR can edit the PDF"); return; }
+  if(pdfEd.open || pdfEd.saving) return;
+  if(!viewer.pdf || !viewer.url){ showToast("Open a PDF first"); return; }
+  const pdfId = await pdfEdResolveId();
+  if(!pdfId){
+    showToast("This PDF is not in the library yet, so it cannot be saved");
+    return;
+  }
+  pdfEdBind();
+  pdfEd.open = true;
+  pdfEd.pdfId = pdfId;
+  pdfEd.doc = viewer.pdf;
+  pdfEd.url = viewer.url;
+  pdfEd.title = viewer.title || "PDF";
+  pdfEd.total = viewer.total;
+  pdfEd.page = reader.on ? reader.page : viewer.page;
+  pdfEd.returnReading = !!reader.on;
+  pdfEd.zoom = 0;
+  pdfEd.pages = new Map();
+  pdfEd.selectedId = null;
+  pdfEd.tool = "select";
+  pdfEd.saving = false;
+  document.getElementById("peTitle").textContent = pdfEd.title;
+  document.getElementById("peTotal").textContent = "/ " + pdfEd.total;
+  document.getElementById("peSaveBtn").disabled = false;
+  document.getElementById("peSaveBtn").textContent = "Save";
+  pdfEdUpdateTool();
+  pdfEdUpdateUndo();
+  const el = document.getElementById("pdfEditor");
+  el.classList.add("open");
+  el.setAttribute("aria-hidden", "false");
+  await pdfEdOpenPage(pdfEd.page);
+}
+
+function closePdfEditor(force){
+  if(!pdfEd.open) return;
+  if(pdfEd.saving && !force){ showToast("Please wait for the save to finish"); return; }
+  if(!force && !pdfEd.saving && pdfEdHasChanges()){
+    if(!confirm("Discard your edits on this PDF?")) return;
+  }
+  pdfEd.gen++;
+  pdfEd.open = false;
+  pdfEd.busy = false;
+  pdfEd.doc = null;
+  pdfEd.baseCanvas = null;
+  pdfEd.canvas = null;
+  pdfEd.pages = new Map();
+  pdfEd.selectedId = null;
+  pdfEd.zoom = 0;
+  pdfEd.tool = "select";
+  const el = document.getElementById("pdfEditor");
+  el.classList.remove("open");
+  el.setAttribute("aria-hidden", "true");
+  document.getElementById("peWords").replaceChildren();
+  document.getElementById("peHint").classList.remove("err");
+}
+
+function pdfEdUpdateCaches(pdfId, newUrl, newText){
+  for(const list of [lastNotePDFs, lastFolderPDFs]){
+    if(!Array.isArray(list)) continue;
+    for(const file of list){
+      if(file && String(file.id) === String(pdfId)){
+        file.file_url = newUrl;
+        file.content_text = newText;
+        file.formatted_pages = null;
+      }
+    }
+  }
+}
+
+function pdfEdPageText(pd){
+  const lines = [];
+  let line = null;
+  for(const word of pd.words){
+    if(word.deleted) continue;
+    if(!line || Math.abs(word.y - line.y) > Math.max(4, word.fontH * 0.7)){
+      line = {y:word.y, parts:[]};
+      lines.push(line);
+    }
+    line.parts.push(word.text);
+  }
+  return lines.map(l=>l.parts.join(" ")).join("\n");
+}
+
+function pdfEdCanvasBlob(canvas){
+  return new Promise((resolve, reject)=>{
+    if(canvas.toBlob){
+      canvas.toBlob(blob=>{
+        if(blob) resolve(blob);
+        else reject(new Error("Could not prepare the edited page."));
+      }, "image/png");
+      return;
+    }
+    try{
+      const data = canvas.toDataURL("image/png").split(",")[1];
+      const bytes = Uint8Array.from(atob(data), ch=>ch.charCodeAt(0));
+      resolve(new Blob([bytes], {type:"image/png"}));
+    }catch(e){ reject(e); }
+  });
+}
+
+async function pdfEdSave(){
+  if(!pdfEd.open || pdfEd.saving || !currentUser || !isCRUser()) return;
+  const dirty = [...pdfEd.pages.entries()]
+    .filter(([, pd])=>pdfEdPageDirty(pd))
+    .sort((a, b)=>a[0] - b[0]);
+  if(!dirty.length){ showToast("No changes to save"); return; }
+
+  pdfEd.saving = true;
+  pdfEd.tool = "select";
+  pdfEdUpdateTool();
+  const saveBtn = document.getElementById("peSaveBtn");
+  saveBtn.disabled = true;
+  saveBtn.textContent = "Saving…";
+  pdfEdSetHint("Preparing the edited pages…");
+
+  try{
+    const PDFLib = await ensurePdfLib();
+    const original = await pdfEd.doc.getData();
+    const doc = await PDFLib.PDFDocument.load(original, {ignoreEncryption:true});
+    let done = 0;
+
+    for(const [number, pd] of dirty){
+      done++;
+      pdfEdSetHint("Rendering page " + number + " (" + done + " of " + dirty.length + ")…");
+      await new Promise(resolve=>setTimeout(resolve, 0));
+
+      const page = await pdfEd.doc.getPage(number);
+      const baseVp = page.getViewport({scale:1});
+      const maxDim = Math.max(baseVp.width, baseVp.height) || 1;
+      const scale = Math.min(2.5, 2200 / maxDim);
+      const vp = page.getViewport({scale});
+
+      const base = document.createElement("canvas");
+      base.width = Math.max(1, Math.round(vp.width));
+      base.height = Math.max(1, Math.round(vp.height));
+      const bctx = base.getContext("2d", {alpha:false});
+      bctx.fillStyle = "#ffffff";
+      bctx.fillRect(0, 0, base.width, base.height);
+      await page.render({canvasContext:bctx, viewport:vp}).promise;
+
+      const edited = document.createElement("canvas");
+      edited.width = base.width;
+      edited.height = base.height;
+      const ectx = edited.getContext("2d", {alpha:false});
+      pdfEdComposite(ectx, base, scale, pd);
+
+      const blob = await pdfEdCanvasBlob(edited);
+      const image = await doc.embedPng(await blob.arrayBuffer());
+      doc.removePage(number - 1);
+      const newPage = doc.insertPage(number - 1, [baseVp.width, baseVp.height]);
+      newPage.drawImage(image, {
+        x:0, y:0, width:baseVp.width, height:baseVp.height
+      });
+      page.cleanup();
+    }
+
+    pdfEdSetHint("Building the new PDF…");
+    await new Promise(resolve=>setTimeout(resolve, 0));
+    const outBytes = await doc.save();
+
+    const {data:row, error:rowError} = await db.from("pdfs")
+      .select("content_text,file_name").eq("id", pdfEd.pdfId).maybeSingle();
+    if(rowError) throw rowError;
+
+    const baseName = String((row && row.file_name) || "PDF")
+      .replace(/\.[^.]+$/, "")
+      .replace(/[^\w .-]+/g, "-")
+      .trim()
+      .slice(0, 60) || "document";
+    const path = `edits/${Date.now()}_${baseName}.pdf`;
+
+    pdfEdSetHint("Uploading the edited PDF…");
+    const {error:uploadError} = await db.storage.from("pdfs").upload(
+      path,
+      new Blob([outBytes], {type:"application/pdf"}),
+      {contentType:"application/pdf", cacheControl:"300", upsert:false}
+    );
+    if(uploadError) throw uploadError;
+
+    const {data:urlData} = db.storage.from("pdfs").getPublicUrl(path);
+    const newUrl = urlData.publicUrl;
+    let rawText = (row && row.content_text) || "";
+    for(const [number, pd] of dirty){
+      rawText = pdfReplacePageText(rawText, number, pdfEdPageText(pd));
+    }
+
+    pdfEdSetHint("Saving the changes…");
+    const {data:updated, error:dbError} = await db.from("pdfs")
+      .update({file_url:newUrl, content_text:rawText, formatted_pages:null})
+      .eq("id", pdfEd.pdfId)
+      .select("id");
+    if(dbError) throw dbError;
+    if(!updated || !updated.length) throw new Error("You do not have permission to save this PDF.");
+
+    pdfEdUpdateCaches(pdfEd.pdfId, newUrl, rawText);
+    const reopen = {
+      url:newUrl, page:pdfEd.page, title:pdfEd.title,
+      pdfId:pdfEd.pdfId, startReading:pdfEd.returnReading
+    };
+    showToast("PDF saved with your edits");
+    closePdfEditor(true);
+    await openPdfViewer(reopen);
+  }catch(error){
+    console.error("Save edited PDF:", error);
+    const message = friendlyError(error, "Could not save the edited PDF.");
+    pdfEdSetHint(message, true);
+    showToast(message);
+  }finally{
+    pdfEd.saving = false;
+    if(pdfEd.open){
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Save";
+    }
+  }
+}
 /* ================= READING MODE ================= */
 /* Text-first reader built on the open PDF's own text layer. The canvas
    viewer is never modified: reading mode is a layer inside #pdfViewer. */
@@ -7535,6 +8439,12 @@ document.addEventListener("visibilitychange", ()=>{
 });
 
 document.addEventListener("keydown", e=>{
+  const editor = document.getElementById("pdfEditor");
+  if(editor && editor.classList.contains("open")){
+    if(e.key === "Escape"){ e.preventDefault(); closePdfEditor(); return; }
+    if(e.key === "Tab"){ trapFocus(e, editor); return; }
+    return;
+  }
   const open = document.getElementById("pdfViewer").classList.contains("open");
   if(!open) return;
   if(e.key === "Escape"){
