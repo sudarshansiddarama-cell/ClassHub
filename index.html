@@ -946,21 +946,56 @@ body.poll-modal-open{overflow:hidden}
 .mcq-gen-stage{font-family:var(--font-mono);font-size:10px;color:var(--muted2);margin:8px 0 0}
 .mcq-gen-cancel{width:100%;margin-top:16px}
 
-/* ---------- PROGRESS TRACKER ---------- */
-.progress-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.progress-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px;min-width:0}
-.progress-stat-label{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2);margin-bottom:4px}
-.progress-stat-value{display:block;font-size:22px;line-height:1.15;font-weight:600;letter-spacing:-.03em}
-.progress-stat-sub{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+/* ---------- PROGRESS TRACKER (home-theme aligned) ---------- */
+.progress-hero{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 14px;flex-wrap:wrap}
+.progress-hero-info{flex:1;min-width:0}
+.progress-hero-greeting{font-size:22px;line-height:1.15;font-weight:600;letter-spacing:-.03em;margin:0 0 2px}
+.progress-hero-sub{font-family:var(--font-mono);font-size:11.5px;color:var(--muted2);margin:0}
+.progress-hero-tone{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface);color:var(--accent);font-size:18px}
+
+.progress-dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.progress-dash-grid-wrap{display:flex;flex-direction:column;gap:12px}
+@media(min-width:620px){.progress-dash-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.progress-dash-card{display:flex;align-items:center;gap:10px;padding:12px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);box-shadow:var(--dash-card-shadow)}
+.progress-dash-card:hover{border-color:var(--border-strong);background:var(--surface-hover)}
+.progress-dash-card-icon{width:34px;height:34px;flex:0 0 34px;border:1px solid var(--border-strong);border-radius:8px;display:grid;place-items:center;background:var(--bg-soft);color:var(--accent);font-size:17px}
+.progress-dash-card-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.progress-dash-card-value{font-size:17px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.progress-dash-card-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2)}
+.progress-dash-card-sub{font-size:11px;color:var(--muted);margin-top:2px}
+
+/* charts */
+.progress-charts{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.progress-chart-panel{border:1px solid var(--border);border-radius:12px;background:var(--surface);box-shadow:var(--dash-card-shadow);overflow:hidden}
+.progress-chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 13px;border-bottom:1px solid var(--border)}
+.progress-chart-title{font-size:12px;font-weight:600;letter-spacing:-.01em}
+.progress-chart-sub{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
+.progress-chart-wrap{position:relative;width:100%;height:124px;padding:8px 13px 14px}
+.progress-chart{width:100%;height:124px;display:block;background:transparent}
+
+/* subject cards */
+.progress-subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(min-width:620px){.progress-subject-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.progress-subject-card{display:flex;flex-direction:column;gap:9px;padding:12px 13px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.progress-subject-card:hover{border-color:var(--border-strong);background:var(--surface-hover)}
+.progress-subject-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.progress-subject-name{flex:1;min-width:0;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-subject-pct{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--text);white-space:nowrap}
+.progress-subject-donut{width:52px;height:52px;position:relative}
+.progress-subject-donut canvas{width:100%;height:100%;display:block}
+.progress-subject-done{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--muted2)}
+.progress-subject-sub{font-size:10.5px;color:var(--muted);line-height:1.3}
+
+/* timeline (refined) */
 .progress-timeline-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
 .progress-timeline-title{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2)}
 .progress-timeline-actions{display:flex;align-items:center;gap:4px}
-.progress-scroll-btn{width:27px;height:27px;display:grid;place-items:center;border:1px solid var(--border);border-radius:5px;color:var(--muted);background:var(--surface);font-size:15px;line-height:1}
+.progress-scroll-btn{width:27px;height:27px;display:grid;place-items:center;border:1px solid var(--border);border-radius:6px;color:var(--muted);background:var(--surface);font-size:15px;line-height:1}
 .progress-scroll-btn:hover{color:var(--text);background:var(--surface-hover);border-color:var(--border-strong)}
-.progress-today-btn{font-family:var(--font-mono);font-size:9.5px;padding:5px 8px;border:1px solid var(--border);border-radius:5px;color:var(--muted);background:var(--surface)}
+.progress-today-btn{font-family:var(--font-mono);font-size:9.5px;padding:5px 8px;border:1px solid var(--border);border-radius:6px;color:var(--muted);background:var(--surface)}
 .progress-today-btn:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
-.progress-timeline{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.progress-day{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 46px;padding:7px 4px 6px;border:1px solid var(--border);border-radius:7px;background:var(--bg-soft);scroll-snap-align:center;color:var(--muted);transition:background-color .12s,border-color .12s,color .12s}
+.progress-timeline{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.progress-day{display:flex;flex-direction:column;align-items:center;gap:3px;flex:0 0 48px;padding:7px 4px 6px;border:1px solid var(--border);border-radius:8px;background:var(--bg-soft);scroll-snap-align:center;color:var(--muted);transition:background-color .12s,border-color .12s,color .12s}
 .progress-day:hover{border-color:var(--border-strong);color:var(--text)}
 .progress-day-week{font-family:var(--font-mono);font-size:8.5px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted2)}
 .progress-day-num{font-size:15px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
@@ -970,32 +1005,34 @@ body.poll-modal-open{overflow:hidden}
 .progress-day.today{box-shadow:inset 0 0 0 1px var(--accent)}
 .progress-day.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
 .progress-day.selected .progress-day-week,.progress-day.selected .progress-day-meta{color:var(--accent)}
-.progress-day-editor{margin-top:10px;padding:10px 11px;border:1px solid var(--border);border-radius:7px;background:var(--bg-soft)}
+.progress-day-editor{margin-top:10px;padding:11px 13px;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
 .progress-day-editor-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
-.progress-day-editor-head strong{font-size:12.5px;font-weight:600}
+.progress-day-editor-head strong{font-size:13px;font-weight:600}
 .progress-day-editor-head span{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);text-align:right}
-.progress-log-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.progress-log-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
 .progress-log-row .field{flex:1;min-width:140px;margin:0}
 .progress-log-row .btn{width:auto}
-.progress-quick-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px}
+.progress-quick-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:7px}
 .progress-quick-label{font-family:var(--font-mono);font-size:8.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2);margin-right:2px}
-.progress-quick{padding:4px 7px;border:1px solid var(--border);border-radius:4px;background:var(--surface);font-family:var(--font-mono);font-size:9.5px;color:var(--muted)}
+.progress-quick{padding:4px 7px;border:1px solid var(--border);border-radius:5px;background:var(--surface);font-family:var(--font-mono);font-size:9.5px;color:var(--muted)}
 .progress-quick:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 .progress-goal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
 .progress-goal-row select{width:auto;min-width:72px;margin:0}
 .progress-goal-bar{margin-top:8px}
 .progress-study-insight{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);margin:3px 0 0}
-.progress-subject{margin-top:16px}
+
+/* syllabus accordion (refined) */
+.progress-subject{margin-top:14px}
 .progress-subject:first-of-type{margin-top:0}
-.progress-accordion{border:1px solid var(--border);border-radius:var(--r-md);margin-top:10px;background:var(--surface);overflow:hidden}
+.progress-accordion{border:1px solid var(--border);border-radius:10px;margin-top:10px;background:var(--surface);overflow:hidden}
 .progress-accordion:first-of-type{margin-top:0}
-.progress-accordion-head{display:block;padding:11px 13px;cursor:pointer;list-style:none;background:var(--surface)}
+.progress-accordion-head{display:block;padding:12px 13px;cursor:pointer;list-style:none;background:var(--surface)}
 .progress-accordion-head::-webkit-details-marker{display:none}
 .progress-accordion-head::marker{content:""}
-.progress-accordion-line{display:flex;align-items:center;gap:7px;min-width:0}
+.progress-accordion-line{display:flex;align-items:center;gap:8px;min-width:0}
 .progress-accordion-line::before{content:"+";width:12px;flex:0 0 12px;font-family:var(--font-mono);font-size:11px;color:var(--muted2)}
 .progress-accordion[open] > .progress-accordion-head .progress-accordion-line::before{content:"−"}
-.progress-accordion-name{flex:1;min-width:0;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-accordion-name{flex:1;min-width:0;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .progress-accordion-count{flex:0 0 auto;font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
 .progress-accordion-head .progress-bar{margin-top:8px;margin-left:19px}
 .progress-accordion-body{padding:0 13px 10px}
@@ -1009,7 +1046,7 @@ body.poll-modal-open{overflow:hidden}
 .progress-filter{flex:0 0 auto;padding:5px 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-family:var(--font-mono);font-size:9.5px;color:var(--muted)}
 .progress-filter.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .progress-filter-count{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);margin:2px 0 8px}
-.progress-section-label{margin:14px 0 2px;font-family:var(--font-mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)}
+.progress-section-label{margin:12px 0 4px;font-family:var(--font-mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)}
 .progress-chapter{border-top:1px solid var(--border)}
 .progress-chapter:first-of-type{border-top:0}
 .progress-chapter-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;cursor:pointer;list-style:none}
@@ -1024,7 +1061,8 @@ body.poll-modal-open{overflow:hidden}
 .progress-bar{height:5px;background:var(--border);border-radius:2px;overflow:hidden}
 .progress-bar-fill{height:100%;background:var(--green);width:0;transition:width .2s ease}
 .progress-topics{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.progress-topic{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--bg-soft)}
+.progress-topic{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:7px;background:var(--bg-soft)}
+.progress-topic:hover{border-color:var(--border-strong);background:var(--surface)}
 .progress-topic-name{flex:1;min-width:0;font-size:12px;line-height:1.4}
 .progress-topic-name-wrap{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
 .progress-topic-name-wrap:hover{background:var(--bg-soft);}
@@ -1033,14 +1071,14 @@ body.poll-modal-open{overflow:hidden}
 .progress-topic-status{flex:0 0 auto;font-family:var(--font-mono);font-size:9.5px;padding:5px 8px;border-radius:4px;border:1px solid var(--border);color:var(--muted);background:var(--surface)}
 .progress-topic-status.done{color:var(--green);border-color:var(--green);background:var(--green-soft)}
 .progress-topic-status.revised{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
-.progress-topic-delete{color:var(--muted2);width:24px;height:24px;display:grid;place-items:center;border-radius:4px;flex:0 0 auto}
+.progress-topic-delete{color:var(--muted2);width:26px;height:26px;display:grid;place-items:center;border-radius:5px;flex:0 0 auto}
 .progress-topic-delete:hover{color:var(--red);background:var(--red-soft)}
 .progress-add-topic{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .progress-add-topic select{width:auto;min-width:150px;margin:0}
 .progress-add-topic input{flex:1;min-width:160px;margin:0}
 .progress-add-topic .btn{width:auto}
 .progress-mcq-stats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
-.progress-mcq-stat{flex:1;min-width:90px;padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg-soft)}
+.progress-mcq-stat{flex:1;min-width:90px;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:var(--bg-soft)}
 .progress-mcq-stat strong{display:block;font-size:17px;font-weight:600}
 .progress-mcq-stat span{font-size:10px;color:var(--muted2);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.03em}
 .progress-weak-list{display:flex;flex-direction:column;gap:0}
@@ -1058,14 +1096,15 @@ body.poll-modal-open{overflow:hidden}
 .progress-map-pdf-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
 .progress-map-pdf-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted2)}
 @media(max-width:600px){
-  .progress-summary{grid-template-columns:1fr 1fr}
-  .progress-summary .progress-stat:first-child{grid-column:1/-1}
-  .progress-stat-value{font-size:20px}
+  .progress-dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .progress-subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .progress-day{flex-basis:44px}
   .progress-day-num{font-size:14px}
   .progress-log-row .btn{flex:1}
   .progress-accordion-head{padding:10px 11px}
   .progress-accordion-body{padding:0 11px 9px}
+  .progress-chart-wrap{height:110px;padding:8px 11px 12px}
+  .progress-chart{height:110px}
 }
 
 /* Notification enable popup — one-time prompt */
@@ -12079,18 +12118,136 @@ function progressTopicVisible(topic,query){
   return [topic.subject,topic.chapter,topic.chapter_section,topic.topic]
     .some(value=>String(value || "").toLowerCase().includes(query));
 }
-function progressStat(label,value,sub){
-  const card = makeElement("div","progress-stat");
-  card.appendChild(makeElement("span","progress-stat-label",label));
-  card.appendChild(makeElement("strong","progress-stat-value",value));
-  card.appendChild(makeElement("small","progress-stat-sub",sub));
+function progressColors(){
+  const cs = getComputedStyle(document.documentElement);
+  const g = (k)=>cs.getPropertyValue(k).trim() || "#000";
+  return { accent:g("--accent"), green:g("--green"), text:g("--text"),
+    muted2:g("--muted2"), border:g("--border"), surface:g("--surface") };
+}
+function progressFont(){
+  return getComputedStyle(document.documentElement).fontFamily;
+}
+/* ---- tiny canvas charts (no external library) ---- */
+function drawBarChart(c, labels, values, todayIndex){
+  const ctx = c.getContext("2d");
+  const {accent,green,muted2,border} = progressColors();
+  const w = c.width, h = c.height;
+  ctx.clearRect(0,0,w,h);
+  if(!values.length) return;
+  const max = Math.max(...values) || 1;
+  const bottom = h - 20, top = 6, gap = 7, n = values.length;
+  const barW = (w - gap*(n-1)) / n;
+  ctx.strokeStyle = border; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, bottom+5); ctx.lineTo(w, bottom+5); ctx.stroke();
+  values.forEach((v,i)=>{
+    const x = i*(barW+gap);
+    const bh = Math.max(2, Math.round((v/max)*(bottom-top)));
+    const by = bottom - bh;
+    ctx.fillStyle = v<=0 ? muted2 : (i===todayIndex ? accent : green);
+    ctx.beginPath(); ctx.rect(x+2, by, barW-4, bh); ctx.fill();
+    ctx.fillStyle = muted2; ctx.font = "9px " + progressFont();
+    ctx.textAlign = "center";
+    ctx.fillText(labels[i], x + barW/2, bottom + 15);
+  });
+}
+function drawDonut(c, pct, color){
+  const ctx = c.getContext("2d");
+  const {muted2} = progressColors();
+  const w = c.width, h = c.height;
+  ctx.clearRect(0,0,w,h);
+  const cx = w/2, cy = h/2, r = Math.min(w,h)/2 - 7;
+  ctx.strokeStyle = muted2; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2*Math.PI); ctx.stroke();
+  if(pct>0){
+    ctx.strokeStyle = color; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI/2, -Math.PI/2 + 2*Math.PI*pct/100); ctx.stroke();
+  }
+}
+function progressSubjectStats(metrics){
+  const map = new Map();
+  metrics.topics.forEach(t=>{
+    const s = t.subject || "Other";
+    if(!map.has(s)) map.set(s,{total:0,done:0});
+    const r = map.get(s); r.total++;
+    const st = progressState.statuses.get(t.id);
+    if(st==="done" || st==="revised") r.done++;
+  });
+  return [...map.entries()].map(([s,r])=>({subject:s,total:r.total,done:r.done,
+    pct: progressPercent(r.done,r.total)})).sort((a,b)=>b.pct-a.pct);
+}
+function progressDashCard(icon,value,label,sub){
+  const card = makeElement("div","progress-dash-card");
+  card.appendChild(makeElement("span","progress-dash-card-icon",icon));
+  const copy = makeElement("div","progress-dash-card-copy");
+  copy.appendChild(makeElement("strong","progress-dash-card-value",value));
+  copy.appendChild(makeElement("span","progress-dash-card-label",label));
+  if(sub) copy.appendChild(makeElement("small","progress-dash-card-sub",sub));
+  card.appendChild(copy);
   return card;
 }
-function progressMcqStat(label,value){
-  const card = makeElement("div","progress-mcq-stat");
-  card.appendChild(makeElement("strong","",value));
-  card.appendChild(makeElement("span","",label));
-  return card;
+function renderProgressSummary(metrics){
+  const hour = new Date().getHours();
+  const greeting = hour<12 ? "Good morning" : hour<17 ? "Good afternoon" : "Good evening";
+  const name = currentUser ? (currentUser.display_name || currentUser.email || "Student").split("@")[0] : "Student";
+  const hero = makeElement("div","progress-hero");
+  const info = makeElement("div","progress-hero-info");
+  info.appendChild(makeElement("h2","progress-hero-greeting",`${greeting}, ${name}`));
+  info.appendChild(makeElement("p","progress-hero-sub",
+    `${metrics.studiedDays30} of last 30 days logged · ${metrics.totalMinutes30||0} min`));
+  hero.appendChild(info);
+  hero.appendChild(makeElement("div","progress-hero-tone","📈"));
+  const grid = makeElement("div","progress-dash-grid");
+  const overall = metrics.topics.length ? progressPercent(metrics.completed,metrics.topics.length) : 0;
+  grid.appendChild(progressDashCard("📘", overall+"%", "Syllabus complete", `${metrics.completed}/${metrics.topics.length} topics`));
+  grid.appendChild(progressDashCard("🔥", metrics.bestStreak, "Best streak", `${metrics.streak} day${metrics.streak===1?"":"s"} current`));
+  grid.appendChild(progressDashCard("✓", metrics.accuracy===null ? "—" : metrics.accuracy+"%", "MCQ accuracy",
+    metrics.attempts.length ? `${metrics.attempts.length} attempts` : "No attempts yet"));
+  grid.appendChild(progressDashCard("⏱", metrics.weekMinutes||0, "Study mins (7d)", `${metrics.weekCount}/${progressWeeklyGoal()} days`));
+  const wrap = makeElement("div","progress-dash-grid-wrap");
+  wrap.appendChild(hero); wrap.appendChild(grid);
+  return wrap;
+}
+function renderProgressCharts(metrics){
+  const panel = makeElement("div","progress-chart-panel");
+  const head = makeElement("div","progress-chart-head");
+  head.appendChild(makeElement("span","progress-chart-title","Study minutes — last 7 days"));
+  head.appendChild(makeElement("span","progress-chart-sub","Tap a day in the timeline to log or edit minutes"));
+  panel.appendChild(head);
+  const wrap = makeElement("div","progress-chart-wrap");
+  const todayIdx = metrics.weekDays.findIndex(d=>d.key===progressDateKey());
+  const labels = metrics.weekDays.map(d=>d.date.toLocaleDateString([],{weekday:"short"}));
+  const values = metrics.weekDays.map(d=>d.minutes||0);
+  const c = makeElement("canvas","progress-week-chart");
+  c.width = 520; c.height = 124;
+  wrap.appendChild(c);
+  panel.appendChild(wrap);
+  drawBarChart(c, labels, values, todayIdx);
+  return panel;
+}
+function renderProgressSubjects(metrics, isCR){
+  const stats = progressSubjectStats(metrics);
+  if(!stats.length) return null;
+  const cs = getComputedStyle(document.documentElement);
+  const green = cs.getPropertyValue("--green").trim();
+  const accent = cs.getPropertyValue("--accent").trim();
+  const grid = makeElement("div","progress-subject-grid");
+  stats.forEach(s=>{
+    const card = makeElement("div","progress-subject-card");
+    const head = makeElement("div","progress-subject-head");
+    head.appendChild(makeElement("span","progress-subject-name",s.subject));
+    head.appendChild(makeElement("span","progress-subject-pct",s.pct+"%"));
+    card.appendChild(head);
+    const donutWrap = makeElement("div","progress-subject-donut");
+    const c = makeElement("canvas"); c.width = 120; c.height = 120;
+    donutWrap.appendChild(c);
+    donutWrap.appendChild(makeElement("span","progress-subject-done",s.done+"/"+s.total));
+    card.appendChild(donutWrap);
+    card.appendChild(makeElement("p","progress-subject-sub",
+      `${s.total} topic${s.total===1?"":"s"} · ${s.pct===100 ? "Fully done" : s.done+" done"}`));
+    grid.appendChild(card);
+    drawDonut(c, s.pct, s.pct===100 ? accent : green);
+  });
+  return grid;
 }
 function renderProgressBody(){
   const root = document.getElementById("progressView");
@@ -12099,14 +12256,11 @@ function renderProgressBody(){
   const previousTimeline = document.getElementById("progressTimeline");
   progressTimelineScrollLeft = previousTimeline ? previousTimeline.scrollLeft : null;
   root.replaceChildren();
-
-  const summary = makeElement("div","progress-summary");
-  summary.append(
-    progressStat("Syllabus", metrics.overall+"%", `${metrics.completed} of ${metrics.topics.length} topics`),
-    progressStat("Study streak", metrics.streak+(metrics.streak===1?" day":" days"), metrics.bestStreak ? `Best streak: ${metrics.bestStreak} day${metrics.bestStreak===1?"":"s"}` : "Log today to start"),
-    progressStat("MCQ accuracy", metrics.accuracy===null ? "—" : metrics.accuracy+"%", metrics.attempts.length ? `${metrics.attempts.length} completed attempt${metrics.attempts.length===1?"":"s"}` : "No attempts yet")
-  );
-  root.appendChild(summary);
+  const isCR = !!currentUser && isCRUser();
+  root.appendChild(renderProgressSummary(metrics));
+  root.appendChild(renderProgressCharts(metrics));
+  const subjects = renderProgressSubjects(metrics, isCR);
+  if(subjects) root.appendChild(subjects);
   root.appendChild(renderProgressStudy(metrics));
   root.appendChild(renderProgressSyllabus(metrics));
   root.appendChild(renderProgressMcq(metrics));
