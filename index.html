@@ -12679,9 +12679,9 @@ function renderProgressMcq(metrics){
   }
   const stats = makeElement("div","progress-mcq-stats");
   stats.append(
-    progressMcqStat("Accuracy",metrics.accuracy===null?"—":metrics.accuracy+"%"),
-    progressMcqStat("Attempts",String(metrics.attempts.length)),
-    progressMcqStat("Questions",String(metrics.totalQuestions))
+    progressStatSmall("🎯",metrics.accuracy===null?"—":metrics.accuracy+"%","Accuracy"),
+    progressStatSmall("📝",String(metrics.attempts.length),"Attempts"),
+    progressStatSmall("❓",String(metrics.totalQuestions),"Questions")
   );
   body.appendChild(stats);
   const last = metrics.attempts[0];
