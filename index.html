@@ -952,23 +952,63 @@ body.poll-modal-open{overflow:hidden}
 .progress-stat-label{display:block;font-family:var(--font-mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2);margin-bottom:4px}
 .progress-stat-value{display:block;font-size:22px;line-height:1.15;font-weight:600;letter-spacing:-.03em}
 .progress-stat-sub{display:block;color:var(--muted);font-size:11px;margin-top:3px}
-.progress-week{display:flex;gap:8px;align-items:flex-end;margin:12px 0}
-.progress-day{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;min-width:0}
-.progress-day-label{font-family:var(--font-mono);font-size:9px;color:var(--muted2)}
-.progress-day-dot{width:100%;max-width:34px;height:26px;border-radius:6px;border:1px solid var(--border);background:var(--bg-soft)}
-.progress-day.on .progress-day-dot{background:var(--green-soft);border-color:var(--green)}
-.progress-day.on .progress-day-label{color:var(--text)}
-.progress-day.today .progress-day-dot{box-shadow:inset 0 0 0 1px var(--accent)}
-.progress-log-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.progress-timeline-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.progress-timeline-title{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2)}
+.progress-timeline-actions{display:flex;align-items:center;gap:4px}
+.progress-scroll-btn{width:27px;height:27px;display:grid;place-items:center;border:1px solid var(--border);border-radius:5px;color:var(--muted);background:var(--surface);font-size:15px;line-height:1}
+.progress-scroll-btn:hover{color:var(--text);background:var(--surface-hover);border-color:var(--border-strong)}
+.progress-today-btn{font-family:var(--font-mono);font-size:9.5px;padding:5px 8px;border:1px solid var(--border);border-radius:5px;color:var(--muted);background:var(--surface)}
+.progress-today-btn:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.progress-timeline{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.progress-day{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 46px;padding:7px 4px 6px;border:1px solid var(--border);border-radius:7px;background:var(--bg-soft);scroll-snap-align:center;color:var(--muted);transition:background-color .12s,border-color .12s,color .12s}
+.progress-day:hover{border-color:var(--border-strong);color:var(--text)}
+.progress-day-week{font-family:var(--font-mono);font-size:8.5px;text-transform:uppercase;letter-spacing:.02em;color:var(--muted2)}
+.progress-day-num{font-size:15px;font-weight:600;line-height:1.2;letter-spacing:-.02em}
+.progress-day-meta{min-height:12px;font-family:var(--font-mono);font-size:8.5px;line-height:12px;color:var(--muted2);white-space:nowrap}
+.progress-day.on{border-color:var(--green);background:var(--green-soft);color:var(--text)}
+.progress-day.on .progress-day-week,.progress-day.on .progress-day-meta{color:var(--green)}
+.progress-day.today{box-shadow:inset 0 0 0 1px var(--accent)}
+.progress-day.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.progress-day.selected .progress-day-week,.progress-day.selected .progress-day-meta{color:var(--accent)}
+.progress-day-editor{margin-top:10px;padding:10px 11px;border:1px solid var(--border);border-radius:7px;background:var(--bg-soft)}
+.progress-day-editor-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.progress-day-editor-head strong{font-size:12.5px;font-weight:600}
+.progress-day-editor-head span{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);text-align:right}
+.progress-log-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .progress-log-row .field{flex:1;min-width:140px;margin:0}
 .progress-log-row .btn{width:auto}
-.progress-goal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;color:var(--muted)}
+.progress-quick-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:8px}
+.progress-quick-label{font-family:var(--font-mono);font-size:8.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2);margin-right:2px}
+.progress-quick{padding:4px 7px;border:1px solid var(--border);border-radius:4px;background:var(--surface);font-family:var(--font-mono);font-size:9.5px;color:var(--muted)}
+.progress-quick:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.progress-goal-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
 .progress-goal-row select{width:auto;min-width:72px;margin:0}
+.progress-goal-bar{margin-top:8px}
+.progress-study-insight{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);margin:3px 0 0}
 .progress-subject{margin-top:16px}
 .progress-subject:first-of-type{margin-top:0}
-.progress-subject-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:6px}
-.progress-subject-head strong{font-size:13px;font-weight:500}
-.progress-subject-head small{font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
+.progress-accordion{border:1px solid var(--border);border-radius:var(--r-md);margin-top:10px;background:var(--surface);overflow:hidden}
+.progress-accordion:first-of-type{margin-top:0}
+.progress-accordion-head{display:block;padding:11px 13px;cursor:pointer;list-style:none;background:var(--surface)}
+.progress-accordion-head::-webkit-details-marker{display:none}
+.progress-accordion-head::marker{content:""}
+.progress-accordion-line{display:flex;align-items:center;gap:7px;min-width:0}
+.progress-accordion-line::before{content:"+";width:12px;flex:0 0 12px;font-family:var(--font-mono);font-size:11px;color:var(--muted2)}
+.progress-accordion[open] > .progress-accordion-head .progress-accordion-line::before{content:"−"}
+.progress-accordion-name{flex:1;min-width:0;font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-accordion-count{flex:0 0 auto;font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
+.progress-accordion-head .progress-bar{margin-top:8px;margin-left:19px}
+.progress-accordion-body{padding:0 13px 10px}
+.progress-accordion-body .progress-chapter:first-child{border-top:1px solid var(--border)}
+.progress-tools{display:flex;flex-direction:column;gap:8px;margin:2px 0 8px}
+.progress-search{position:relative;display:flex;align-items:center}
+.progress-search .ic{position:absolute;left:10px;width:15px;height:15px;color:var(--muted2);pointer-events:none}
+.progress-search .field{margin:0;padding-left:32px}
+.progress-filters{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.progress-filters::-webkit-scrollbar{display:none}
+.progress-filter{flex:0 0 auto;padding:5px 9px;border:1px solid var(--border);border-radius:999px;background:var(--surface);font-family:var(--font-mono);font-size:9.5px;color:var(--muted)}
+.progress-filter.active{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.progress-filter-count{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);margin:2px 0 8px}
 .progress-section-label{margin:14px 0 2px;font-family:var(--font-mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2)}
 .progress-chapter{border-top:1px solid var(--border)}
 .progress-chapter:first-of-type{border-top:0}
@@ -1021,9 +1061,11 @@ body.poll-modal-open{overflow:hidden}
   .progress-summary{grid-template-columns:1fr 1fr}
   .progress-summary .progress-stat:first-child{grid-column:1/-1}
   .progress-stat-value{font-size:20px}
-  .progress-week{gap:5px}
-  .progress-day-dot{height:22px}
+  .progress-day{flex-basis:44px}
+  .progress-day-num{font-size:14px}
   .progress-log-row .btn{flex:1}
+  .progress-accordion-head{padding:10px 11px}
+  .progress-accordion-body{padding:0 11px 9px}
 }
 
 /* Notification enable popup — one-time prompt */
@@ -11791,6 +11833,13 @@ let progressState = null;
 let progressLoadVersion = 0;
 const progressPdfUrls = new Map(); /* pdfId -> {fileUrl, fileName} */
 const PROGRESS_GOAL_KEY = "classhub_progress_weekly_goal";
+let progressSelectedDate = null; /* null = today */
+let progressOpenSubjects = new Set();
+let progressSubjectsInitialised = false;
+let progressTopicFilter = "";
+let progressStatusFilter = "all";
+let progressSearchTimer = null;
+let progressTimelineScrollLeft = null;
 
 function progressDateKey(date=new Date()){
   const d = date instanceof Date ? date : new Date(date);
@@ -11834,6 +11883,14 @@ function renderProgressView(){
 async function loadProgressData({silent=false}={}){
   if(!currentUser) return;
   const userId = currentUser.id;
+  if(!progressState || progressState.userId !== userId){
+    progressSelectedDate = null;
+    progressOpenSubjects = new Set();
+    progressSubjectsInitialised = false;
+    progressTopicFilter = "";
+    progressStatusFilter = "all";
+    clearTimeout(progressSearchTimer);
+  }
   const version = ++progressLoadVersion;
   if(!silent){
     const root = document.getElementById("progressView");
@@ -11928,27 +11985,49 @@ function progressMetrics(){
   const completed = done + revised;
   const overall = progressPercent(completed,topics.length);
   const logsByDate = new Map(progressState.logs.map(log=>[log.log_date,log]));
-  const days = [];
-  for(let i=6;i>=0;i--){
-    const d = new Date();
-    d.setHours(12,0,0,0);
+  const today = new Date();
+  today.setHours(12,0,0,0);
+  const timelineDays = [];
+  for(let i=29;i>=0;i--){
+    const d = new Date(today);
     d.setDate(d.getDate()-i);
     const key = progressDateKey(d);
-    days.push({key,date:d,logged:logsByDate.has(key)});
+    const log = logsByDate.get(key);
+    timelineDays.push({
+      key,
+      date:d,
+      logged:!!log,
+      minutes:log && Number(log.minutes) ? Number(log.minutes) : 0
+    });
   }
-  const weekCount = days.filter(day=>day.logged).length;
+  const weekDays = timelineDays.slice(-7);
+  const weekCount = weekDays.filter(day=>day.logged).length;
   let streak = 0;
-  const cursor = new Date();
-  cursor.setHours(12,0,0,0);
+  const cursor = new Date(today);
   if(!logsByDate.has(progressDateKey(cursor))) cursor.setDate(cursor.getDate()-1);
   while(logsByDate.has(progressDateKey(cursor))){
     streak++;
     cursor.setDate(cursor.getDate()-1);
   }
-  const weekMinutes = days.reduce((sum,day)=>{
-    const log = logsByDate.get(day.key);
-    return sum + (log && Number(log.minutes) ? Number(log.minutes) : 0);
-  },0);
+  /* Best streak across every logged day we have loaded. */
+  let bestStreak = 0;
+  let run = 0;
+  let previous = null;
+  [...logsByDate.keys()].sort().forEach(key=>{
+    const date = new Date(key+"T12:00:00");
+    if(!previous){
+      run = 1;
+    }else{
+      const gap = Math.round((date - previous) / 86400000);
+      run = gap === 1 ? run + 1 : 1;
+    }
+    bestStreak = Math.max(bestStreak,run);
+    previous = date;
+  });
+  bestStreak = Math.max(bestStreak,streak);
+  const weekMinutes = weekDays.reduce((sum,day)=>sum+day.minutes,0);
+  const totalMinutes30 = timelineDays.reduce((sum,day)=>sum+day.minutes,0);
+  const studiedDays30 = timelineDays.filter(day=>day.logged).length;
   const attempts = progressState.attempts || [];
   const totalQuestions = attempts.reduce((sum,a)=>sum+(Number(a.total)||0),0);
   const totalScore = attempts.reduce((sum,a)=>sum+(Number(a.score)||0),0);
@@ -11968,10 +12047,37 @@ function progressMetrics(){
   }
   return {
     topics, done, revised, completed, overall,
-    days, weekCount, streak, weekMinutes,
+    timelineDays, weekDays, weekCount, weekMinutes, totalMinutes30, studiedDays30,
+    streak, bestStreak,
     attempts, totalQuestions, accuracy, topicStats,
+    logsByDate,
     todayLog: logsByDate.get(progressDateKey()) || null
   };
+}
+function progressSelectedKey(){
+  return progressSelectedDate || progressDateKey();
+}
+function progressDayTitle(key){
+  const todayKey = progressDateKey();
+  if(key === todayKey) return "Today";
+  const yesterday = new Date();
+  yesterday.setHours(12,0,0,0);
+  yesterday.setDate(yesterday.getDate()-1);
+  if(key === progressDateKey(yesterday)) return "Yesterday";
+  return new Date(key+"T12:00:00").toLocaleDateString([], {weekday:"long",day:"numeric",month:"short"});
+}
+function progressStatusMatches(topic){
+  const status = progressState.statuses.get(topic.id) || "";
+  if(progressStatusFilter === "unread") return status === "";
+  if(progressStatusFilter === "read") return status === "done";
+  if(progressStatusFilter === "completed") return status === "revised";
+  return true;
+}
+function progressTopicVisible(topic,query){
+  if(!progressStatusMatches(topic)) return false;
+  if(!query) return true;
+  return [topic.subject,topic.chapter,topic.chapter_section,topic.topic]
+    .some(value=>String(value || "").toLowerCase().includes(query));
 }
 function progressStat(label,value,sub){
   const card = makeElement("div","progress-stat");
@@ -11990,12 +12096,14 @@ function renderProgressBody(){
   const root = document.getElementById("progressView");
   if(!root || !progressState) return;
   const metrics = progressMetrics();
+  const previousTimeline = document.getElementById("progressTimeline");
+  progressTimelineScrollLeft = previousTimeline ? previousTimeline.scrollLeft : null;
   root.replaceChildren();
 
   const summary = makeElement("div","progress-summary");
   summary.append(
     progressStat("Syllabus", metrics.overall+"%", `${metrics.completed} of ${metrics.topics.length} topics`),
-    progressStat("Study streak", metrics.streak+(metrics.streak===1?" day":" days"), metrics.streak ? "Consecutive study days" : "Log today to start"),
+    progressStat("Study streak", metrics.streak+(metrics.streak===1?" day":" days"), metrics.bestStreak ? `Best streak: ${metrics.bestStreak} day${metrics.bestStreak===1?"":"s"}` : "Log today to start"),
     progressStat("MCQ accuracy", metrics.accuracy===null ? "—" : metrics.accuracy+"%", metrics.attempts.length ? `${metrics.attempts.length} completed attempt${metrics.attempts.length===1?"":"s"}` : "No attempts yet")
   );
   root.appendChild(summary);
@@ -12003,24 +12111,121 @@ function renderProgressBody(){
   root.appendChild(renderProgressSyllabus(metrics));
   root.appendChild(renderProgressMcq(metrics));
 }
+function renderProgressDayEditor(metrics, editor, dateKey){
+  editor.replaceChildren();
+  const log = progressState.logs.find(row=>row.log_date === dateKey);
+  const date = new Date(dateKey+"T12:00:00");
+  const dateLabel = date.toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"});
+  const head = makeElement("div","progress-day-editor-head");
+  head.appendChild(makeElement("strong","",progressDayTitle(dateKey)));
+  head.appendChild(makeElement("span","",date.toLocaleDateString([], {day:"numeric",month:"short",year:"numeric"})));
+  editor.appendChild(head);
+
+  const row = makeElement("div","progress-log-row");
+  const minutes = document.createElement("input");
+  minutes.type = "number"; minutes.className = "field";
+  minutes.min = "1"; minutes.max = "1440";
+  minutes.placeholder = "Minutes (optional)";
+  minutes.setAttribute("aria-label",`Minutes studied on ${dateLabel}`);
+  if(log && log.minutes != null) minutes.value = String(log.minutes);
+  const saveLabel = log ? "Update day" : (dateKey === progressDateKey() ? "Mark today studied" : "Mark day studied");
+  const save = makeButton(saveLabel,()=>saveStudyLog(minutes,save,dateKey),"btn");
+  row.append(minutes,save);
+  if(log) row.appendChild(makeButton("Remove",()=>removeStudyLog(dateKey),"btn ghost"));
+  editor.appendChild(row);
+
+  const quick = makeElement("div","progress-quick-row");
+  quick.appendChild(makeElement("span","progress-quick-label","Quick add"));
+  [15,30,45,60].forEach(n=>{
+    const chip = makeElement("button","progress-quick","+"+n);
+    chip.type = "button";
+    chip.setAttribute("aria-label",`Add ${n} minutes`);
+    chip.addEventListener("click",()=>{
+      const value = Math.min(1440,(Number(minutes.value)||0)+n);
+      minutes.value = String(value);
+      minutes.focus();
+    });
+    quick.appendChild(chip);
+  });
+  editor.appendChild(quick);
+}
 function renderProgressStudy(metrics){
   const panel = makeElement("div","panel");
   panel.appendChild(makeElement("h2","panel-title","Study streak"));
   panel.appendChild(makeElement("p","muted", metrics.todayLog ? "Today is logged. Keep the streak alive." : (metrics.streak ? "Log today to keep your streak going." : "Log a study day to start your streak.")));
-  const week = makeElement("div","progress-week");
+  panel.appendChild(makeElement("p","progress-study-insight",
+    `Best streak: ${metrics.bestStreak} day${metrics.bestStreak===1?"":"s"} · ${metrics.studiedDays30} of the last 30 days logged${metrics.totalMinutes30?` · ${metrics.totalMinutes30} min`:""}`));
+
   const todayKey = progressDateKey();
-  metrics.days.forEach(day=>{
-    const cell = makeElement("div","progress-day"+(day.logged?" on":"")+(day.key===todayKey?" today":""));
-    cell.title = day.date.toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"}) + (day.logged ? " — studied" : " — not logged");
-    cell.appendChild(makeElement("span","progress-day-label",day.date.toLocaleDateString([], {weekday:"narrow"})));
-    cell.appendChild(makeElement("span","progress-day-dot"));
-    week.appendChild(cell);
+  const selectedKey = progressSelectedKey();
+  const head = makeElement("div","progress-timeline-head");
+  head.appendChild(makeElement("span","progress-timeline-title","Last 30 days"));
+  const actions = makeElement("div","progress-timeline-actions");
+  const scroll = makeElement("div","progress-timeline");
+  scroll.id = "progressTimeline";
+  scroll.setAttribute("role","group");
+  scroll.setAttribute("aria-label","Study days for the last 30 days");
+  const previousScroll = progressTimelineScrollLeft;
+  progressTimelineScrollLeft = null;
+
+  const editor = makeElement("div","progress-day-editor");
+  editor.id = "progressDayEditor";
+  const selectDay = (key)=>{
+    progressSelectedDate = key === todayKey ? null : key;
+    scroll.querySelectorAll(".progress-day").forEach(button=>{
+      const active = button.dataset.date === key;
+      button.classList.toggle("selected",active);
+      button.setAttribute("aria-pressed",active ? "true" : "false");
+    });
+    renderProgressDayEditor(metrics, editor, key);
+  };
+
+  const earlier = makeButton("‹",()=>scroll.scrollBy({left:-220,behavior:"smooth"}),"progress-scroll-btn");
+  earlier.setAttribute("aria-label","Scroll to earlier study days");
+  const later = makeButton("›",()=>scroll.scrollBy({left:220,behavior:"smooth"}),"progress-scroll-btn");
+  later.setAttribute("aria-label","Scroll to later study days");
+  const todayBtn = makeButton("Today",()=>{
+    selectDay(todayKey);
+    scroll.scrollTo({left:scroll.scrollWidth,behavior:"smooth"});
+  },"progress-today-btn");
+  actions.append(earlier,later,todayBtn);
+  head.appendChild(actions);
+  panel.appendChild(head);
+
+  metrics.timelineDays.forEach(day=>{
+    const selected = day.key === selectedKey;
+    const cell = makeElement("button","progress-day"+(day.logged?" on":"")+(day.key===todayKey?" today":"")+(selected?" selected":""));
+    cell.type = "button";
+    cell.dataset.date = day.key;
+    cell.setAttribute("aria-pressed",selected ? "true" : "false");
+    const fullDate = day.date.toLocaleDateString([], {weekday:"long",day:"numeric",month:"long"});
+    const status = day.logged ? (day.minutes ? `${day.minutes} minutes studied` : "studied") : "not logged";
+    cell.setAttribute("aria-label",`${fullDate}: ${status}`);
+    cell.title = `${fullDate} — ${status}`;
+    cell.appendChild(makeElement("span","progress-day-week",day.date.toLocaleDateString([], {weekday:"short"})));
+    cell.appendChild(makeElement("span","progress-day-num",String(day.date.getDate())));
+    cell.appendChild(makeElement("span","progress-day-meta",day.logged ? (day.minutes ? day.minutes+"m" : "✓") : ""));
+    cell.addEventListener("click",()=>selectDay(day.key));
+    scroll.appendChild(cell);
   });
-  panel.appendChild(week);
+  panel.appendChild(scroll);
+  renderProgressDayEditor(metrics, editor, selectedKey);
+  panel.appendChild(editor);
+
+  requestAnimationFrame(()=>{
+    if(previousScroll !== null){
+      scroll.scrollLeft = previousScroll;
+      return;
+    }
+    const target = scroll.querySelector(".progress-day.selected") || scroll.querySelector(".progress-day.today");
+    if(target){
+      scroll.scrollLeft = Math.max(0, target.offsetLeft - (scroll.clientWidth - target.offsetWidth)/2);
+    }
+  });
 
   const goal = progressWeeklyGoal();
   const goalRow = makeElement("div","progress-goal-row");
-  const goalText = makeElement("span","",`${metrics.weekCount} of ${goal} days this week${metrics.weekMinutes?` · ${metrics.weekMinutes} min`:""}`);
+  const goalText = makeElement("span","",`${metrics.weekCount} of ${goal} days in the last 7${metrics.weekMinutes?` · ${metrics.weekMinutes} min`:""}`);
   const goalSelect = document.createElement("select");
   goalSelect.className = "field";
   goalSelect.setAttribute("aria-label","Weekly study goal");
@@ -12037,18 +12242,11 @@ function renderProgressStudy(metrics){
   });
   goalRow.append(goalText,goalSelect);
   panel.appendChild(goalRow);
-
-  const row = makeElement("div","progress-log-row");
-  const minutes = document.createElement("input");
-  minutes.type = "number"; minutes.className = "field";
-  minutes.min = "1"; minutes.max = "1440";
-  minutes.placeholder = "Minutes (optional)";
-  minutes.setAttribute("aria-label","Minutes studied today");
-  if(metrics.todayLog && metrics.todayLog.minutes != null) minutes.value = String(metrics.todayLog.minutes);
-  const save = makeButton(metrics.todayLog ? "Update today" : "Mark today studied",()=>saveStudyLog(minutes,save),"btn");
-  row.append(minutes,save);
-  if(metrics.todayLog) row.appendChild(makeButton("Remove",()=>removeStudyLog(),"btn ghost"));
-  panel.appendChild(row);
+  const goalBar = makeElement("div","progress-bar progress-goal-bar");
+  const goalFill = makeElement("div","progress-bar-fill");
+  goalFill.style.width = progressPercent(Math.min(metrics.weekCount,goal),goal)+"%";
+  goalBar.appendChild(goalFill);
+  panel.appendChild(goalBar);
   return panel;
 }
 let progressOpenChapters = new Set();
@@ -12102,10 +12300,10 @@ function renderProgressTopicList(topics,isCR){
   });
   return list;
 }
-function renderProgressChapter(subjectName,chapter,isCR){
+function renderProgressChapter(subjectName,chapter,isCR,visibleTopics=chapter.topics,forceOpen=false){
   const key = subjectName+"\u0000"+chapter.name;
   const details = makeElement("details","progress-chapter");
-  if(progressOpenChapters.has(key)) details.open = true;
+  if(forceOpen || progressOpenChapters.has(key)) details.open = true;
   details.addEventListener("toggle",()=>{
     if(details.open) progressOpenChapters.add(key);
     else progressOpenChapters.delete(key);
@@ -12140,7 +12338,7 @@ function renderProgressChapter(subjectName,chapter,isCR){
   const done = chapter.topics.filter(topic=>progressState.statuses.has(topic.id)).length;
   head.appendChild(makeElement("small","progress-chapter-count",`${done}/${chapter.topics.length}`));
   details.appendChild(head);
-  details.appendChild(renderProgressTopicList(chapter.topics,isCR));
+  details.appendChild(renderProgressTopicList(visibleTopics,isCR));
   return details;
 }
 function renderProgressSyllabus(metrics){
@@ -12171,61 +12369,133 @@ function renderProgressSyllabus(metrics){
     panel.appendChild(makeEmptyState(isCR ? "No topics yet. Add the first one above." : "No syllabus topics yet. The CR can add them.","i-grad"));
     return panel;
   }
-  const groups = new Map();
-  progressState.topics.forEach(topic=>{
-    const key = topic.subject || "Other";
-    if(!groups.has(key)) groups.set(key,[]);
-    groups.get(key).push(topic);
-  });
-  const subjects = [...new Set([...noteSubjects.map(item=>item.name),...groups.keys()])];
-  subjects.forEach(subjectName=>{
-    const topics = groups.get(subjectName);
-    if(!topics || !topics.length) return;
-    const completed = topics.filter(topic=>progressState.statuses.has(topic.id)).length;
-    const revised = topics.filter(topic=>progressState.statuses.get(topic.id) === "revised").length;
-    const block = makeElement("div","progress-subject");
-    const head = makeElement("div","progress-subject-head");
-    head.appendChild(makeElement("strong","",subjectName));
-    head.appendChild(makeElement("small","",`${completed}/${topics.length}${revised?` · ${revised} completed`:""}`));
-    block.appendChild(head);
-    const bar = makeElement("div","progress-bar");
-    const fill = makeElement("div","progress-bar-fill");
-    fill.style.width = progressPercent(completed,topics.length)+"%";
-    bar.appendChild(fill);
-    block.appendChild(bar);
-    const chapterMap = new Map();
-    const loose = [];
-    topics.forEach(topic=>{
-      const name = String(topic.chapter || "").trim();
-      if(!name){ loose.push(topic); return; }
-      if(!chapterMap.has(name)){
-        chapterMap.set(name,{name,section:topic.chapter_section || "",position:Number(topic.chapter_position)||0,topics:[]});
+  const query = progressTopicFilter.trim().toLowerCase();
+  const filtering = !!query || progressStatusFilter !== "all";
+
+  const tools = makeElement("div","progress-tools");
+  const searchWrap = makeElement("div","progress-search");
+  searchWrap.innerHTML = '<svg class="ic"><use href="#i-search"/></svg>';
+  const searchInput = document.createElement("input");
+  searchInput.type = "search";
+  searchInput.className = "field";
+  searchInput.id = "progressTopicSearch";
+  searchInput.placeholder = "Search topics, chapters or subjects…";
+  searchInput.value = progressTopicFilter;
+  searchInput.setAttribute("aria-label","Search syllabus topics");
+  searchInput.addEventListener("input",()=>{
+    progressTopicFilter = searchInput.value;
+    clearTimeout(progressSearchTimer);
+    progressSearchTimer = setTimeout(()=>{
+      renderProgressBody();
+      const next = document.getElementById("progressTopicSearch");
+      if(next){
+        next.focus();
+        try{ next.setSelectionRange(next.value.length,next.value.length); }catch(e){}
       }
-      chapterMap.get(name).topics.push(topic);
-    });
-    const chapters = [...chapterMap.values()].sort((a,b)=>a.position-b.position || a.name.localeCompare(b.name));
-    let lastSection = "";
-    chapters.forEach(chapter=>{
-      if(chapter.section && chapter.section !== lastSection){
-        lastSection = chapter.section;
-        block.appendChild(makeElement("div","progress-section-label",chapter.section));
-      }
-      block.appendChild(renderProgressChapter(subjectName,chapter,isCR));
-    });
-    if(loose.length){
-      const looseSections = new Map();
-      loose.forEach(topic=>{
-        const section = String(topic.chapter_section || "").trim();
-        if(!looseSections.has(section)) looseSections.set(section,[]);
-        looseSections.get(section).push(topic);
-      });
-      looseSections.forEach((items,section)=>{
-        if(section) block.appendChild(makeElement("div","progress-section-label",section));
-        block.appendChild(renderProgressTopicList(items,isCR));
-      });
-    }
-    panel.appendChild(block);
+    },140);
   });
+  searchWrap.appendChild(searchInput);
+  tools.appendChild(searchWrap);
+
+  const filterRow = makeElement("div","progress-filters");
+  filterRow.setAttribute("role","group");
+  filterRow.setAttribute("aria-label","Filter topics by status");
+  [["all","All"],["unread","Unread"],["read","Read"],["completed","Completed"]].forEach(([key,label])=>{
+    const chip = makeElement("button","progress-filter"+(progressStatusFilter===key?" active":""),label);
+    chip.type = "button";
+    chip.setAttribute("aria-pressed",progressStatusFilter===key ? "true" : "false");
+    chip.addEventListener("click",()=>{
+      progressStatusFilter = key;
+      renderProgressBody();
+    });
+    filterRow.appendChild(chip);
+  });
+  tools.appendChild(filterRow);
+  panel.appendChild(tools);
+
+  const visibleCount = progressState.topics.filter(topic=>progressTopicVisible(topic,query)).length;
+  if(filtering){
+    panel.appendChild(makeElement("p","progress-filter-count",
+      visibleCount ? `Showing ${visibleCount} of ${progressState.topics.length} topics` : "No topics match these filters."));
+  }
+  if(!visibleCount){
+    panel.appendChild(makeEmptyState("Try a different search or filter.","i-search"));
+  }else{
+    const groups = new Map();
+    progressState.topics.forEach(topic=>{
+      const key = topic.subject || "Other";
+      if(!groups.has(key)) groups.set(key,[]);
+      groups.get(key).push(topic);
+    });
+    const subjects = [...new Set([...noteSubjects.map(item=>item.name),...groups.keys()])];
+    subjects.forEach(subjectName=>{
+      const topics = groups.get(subjectName);
+      if(!topics || !topics.length) return;
+      const visibleTopics = topics.filter(topic=>progressTopicVisible(topic,query));
+      if(!visibleTopics.length) return;
+      if(!progressSubjectsInitialised){
+        progressOpenSubjects.add(subjectName);
+        progressSubjectsInitialised = true;
+      }
+      const completed = topics.filter(topic=>progressState.statuses.has(topic.id)).length;
+      const pct = progressPercent(completed,topics.length);
+      const block = makeElement("details","progress-accordion");
+      block.open = filtering || progressOpenSubjects.has(subjectName);
+      block.addEventListener("toggle",()=>{
+        if(block.open) progressOpenSubjects.add(subjectName);
+        else progressOpenSubjects.delete(subjectName);
+      });
+      const head = makeElement("summary","progress-accordion-head");
+      const line = makeElement("div","progress-accordion-line");
+      line.appendChild(makeElement("span","progress-accordion-name",subjectName));
+      line.appendChild(makeElement("span","progress-accordion-count",`${completed}/${topics.length} · ${pct}%`));
+      head.appendChild(line);
+      const bar = makeElement("div","progress-bar");
+      const fill = makeElement("div","progress-bar-fill");
+      fill.style.width = pct+"%";
+      bar.appendChild(fill);
+      head.appendChild(bar);
+      block.appendChild(head);
+
+      const body = makeElement("div","progress-accordion-body");
+      const visibleIds = new Set(visibleTopics.map(topic=>topic.id));
+      const chapterMap = new Map();
+      const loose = [];
+      topics.forEach(topic=>{
+        const name = String(topic.chapter || "").trim();
+        if(!name){ loose.push(topic); return; }
+        if(!chapterMap.has(name)){
+          chapterMap.set(name,{name,section:topic.chapter_section || "",position:Number(topic.chapter_position)||0,topics:[]});
+        }
+        chapterMap.get(name).topics.push(topic);
+      });
+      const chapters = [...chapterMap.values()].sort((a,b)=>a.position-b.position || a.name.localeCompare(b.name));
+      let lastSection = "";
+      chapters.forEach(chapter=>{
+        const shownTopics = chapter.topics.filter(topic=>visibleIds.has(topic.id));
+        if(!shownTopics.length) return;
+        if(chapter.section && chapter.section !== lastSection){
+          lastSection = chapter.section;
+          body.appendChild(makeElement("div","progress-section-label",chapter.section));
+        }
+        body.appendChild(renderProgressChapter(subjectName,chapter,isCR,shownTopics,filtering));
+      });
+      if(loose.length){
+        const looseSections = new Map();
+        loose.filter(topic=>visibleIds.has(topic.id)).forEach(topic=>{
+          const section = String(topic.chapter_section || "").trim();
+          if(!looseSections.has(section)) looseSections.set(section,[]);
+          looseSections.get(section).push(topic);
+        });
+        looseSections.forEach((items,section)=>{
+          if(section) body.appendChild(makeElement("div","progress-section-label",section));
+          body.appendChild(renderProgressTopicList(items,isCR));
+        });
+      }
+      block.appendChild(body);
+      panel.appendChild(block);
+    });
+  }
 
   /* ---- CR-only: map notes PDFs to syllabus topics (central dashboard) ---- */
   if(isCR){
@@ -12366,7 +12636,7 @@ function renderProgressMcq(metrics){
   panel.appendChild(makeButton("Practice more MCQs",()=>openSection("mcq-practice"),"btn secondary"));
   return panel;
 }
-async function saveStudyLog(input,button){
+async function saveStudyLog(input,button,logDate=progressDateKey()){
   if(!currentUser) return;
   const raw = String(input.value || "").trim();
   let minutes = null;
@@ -12379,7 +12649,7 @@ async function saveStudyLog(input,button){
     }
   }
   button.disabled = true;
-  const logDate = progressDateKey();
+  const wasLogged = progressState.logs.some(log=>log.log_date === logDate);
   try{
     const {error} = await db.from("study_logs").upsert({
       user_id:currentUser.id, log_date:logDate, minutes
@@ -12388,18 +12658,21 @@ async function saveStudyLog(input,button){
     const index = progressState.logs.findIndex(log=>log.log_date === logDate);
     if(index >= 0) progressState.logs[index] = {log_date:logDate,minutes};
     else progressState.logs.push({log_date:logDate,minutes});
+    const dateLabel = new Date(logDate+"T12:00:00").toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"});
     renderProgressBody();
-    showToast("Study day logged");
+    showToast(wasLogged ? "Study day updated" : `Study day logged${logDate===progressDateKey()?"":" · "+dateLabel}`);
   }catch(error){
     console.error("Study log:",error);
     showToast(friendlyError(error,"Could not save your study day."));
     button.disabled = false;
   }
 }
-async function removeStudyLog(){
+async function removeStudyLog(logDate=progressDateKey()){
   if(!currentUser) return;
-  if(!confirm("Remove today's study log?")) return;
-  const logDate = progressDateKey();
+  const label = logDate === progressDateKey()
+    ? "today"
+    : new Date(logDate+"T12:00:00").toLocaleDateString([], {weekday:"long",day:"numeric",month:"short"});
+  if(!confirm(`Remove the study log for ${label}?`)) return;
   try{
     const {error} = await db.from("study_logs").delete().eq("user_id",currentUser.id).eq("log_date",logDate);
     if(error) throw error;
