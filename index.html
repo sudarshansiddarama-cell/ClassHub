@@ -964,6 +964,23 @@ body.poll-modal-open{overflow:hidden}
 .progress-stat-label{font-family:var(--font-mono);font-size:8px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted2);white-space:nowrap}
 .progress-stat-sub{font-size:9px;color:var(--muted);white-space:nowrap}
 
+/* today card (one next action) */
+.progress-today{border:1px solid var(--border);border-radius:10px;background:var(--surface);padding:10px 12px;margin-bottom:10px}
+.progress-today-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+.progress-today-label,.progress-today-date{font-family:var(--font-mono);font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
+.progress-today-date{letter-spacing:.04em}
+.progress-today-action{display:flex;align-items:center;gap:10px;width:100%;padding:0;border:0;background:transparent;text-align:left;color:var(--text);cursor:pointer}
+.progress-today-copy{flex:1;min-width:0}
+.progress-today-title{display:block;font-size:13px;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-today-sub{display:block;margin-top:2px;font-size:10.5px;color:var(--muted2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-today-go{flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;border:1px solid var(--border);border-radius:6px;color:var(--muted)}
+.progress-today-action:hover .progress-today-go{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.progress-today-meta{display:flex;align-items:center;gap:8px;margin-top:9px}
+.progress-today-min{font-family:var(--font-mono);font-size:9.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.progress-today-bar{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden;min-width:40px}
+.progress-today-fill{height:100%;background:var(--accent);width:0;transition:width .2s ease}
+.progress-today-goal{width:auto;min-width:58px;margin:0;padding:2px 4px;font-family:var(--font-mono);font-size:9px}
+
 /* charts (single compact bar chart) */
 .progress-chart-panel{border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow:hidden}
 .progress-chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:9px 11px;border-bottom:1px solid var(--border)}
@@ -11855,6 +11872,7 @@ let progressState = null;
 let progressLoadVersion = 0;
 const progressPdfUrls = new Map(); /* pdfId -> {fileUrl, fileName} */
 const PROGRESS_GOAL_KEY = "classhub_progress_weekly_goal";
+const PROGRESS_MIN_GOAL_KEY = "classhub_progress_daily_min_goal";
 let progressSelectedDate = null; /* null = today */
 let progressOpenSubjects = new Set();
 let progressSubjectsInitialised = false;
@@ -12159,6 +12177,107 @@ function progressStatSmall(icon,value,label){
   card.appendChild(makeElement("span","progress-stat-label",label));
   return card;
 }
+function progressDailyGoal(){
+  const value = Number(localStorage.getItem(PROGRESS_MIN_GOAL_KEY));
+  return [15,30,45,60,90].includes(value) ? value : 30;
+}
+function progressNextTopic(){
+  const order = new Map(noteSubjects.map((item,index)=>[item.name,index]));
+  return progressState.topics
+    .filter(topic=>!progressState.statuses.has(topic.id))
+    .sort((a,b)=>
+      ((order.has(a.subject) ? order.get(a.subject) : 999) - (order.has(b.subject) ? order.get(b.subject) : 999)) ||
+      ((Number(a.chapter_position)||0) - (Number(b.chapter_position)||0)) ||
+      ((Number(a.position)||0) - (Number(b.position)||0))
+    )[0] || null;
+}
+function renderProgressToday(){
+  const card = makeElement("div","progress-today");
+  const head = makeElement("div","progress-today-head");
+  head.appendChild(makeElement("span","progress-today-label","Today"));
+  head.appendChild(makeElement("span","progress-today-date",
+    new Date().toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"})));
+  card.appendChild(head);
+
+  const action = makeElement("button","progress-today-action");
+  action.type = "button";
+  const copy = makeElement("div","progress-today-copy");
+  const go = makeElement("span","progress-today-go");
+  go.innerHTML = '<svg class="ic ic-sm"><use href="#i-arrow-right"/></svg>';
+  let title, sub, onClick;
+  const positions = readerPositions();
+  const latest = Object.entries(positions)
+    .sort((a,b)=>(Number(b[1] && b[1].at)||0) - (Number(a[1] && a[1].at)||0))[0];
+  const next = progressNextTopic();
+  if(latest && latest[1] && Number(latest[1].page) >= 1){
+    const url = latest[0];
+    const page = Number(latest[1].page) || 1;
+    let name = url.split("?")[0].split("/").pop() || "Last note";
+    try{ name = decodeURIComponent(name); }catch(e){}
+    title = "Continue reading";
+    sub = `${name} · p.${page}`;
+    onClick = ()=>openPdfViewer({ url, page, title:name, resumeReading:true });
+  } else if(next){
+    title = "Start: "+next.topic;
+    sub = (next.subject || "Syllabus")+(next.chapter ? " · "+next.chapter : "");
+    onClick = ()=>{
+      const pdf = next.linked_pdf_id ? progressPdfUrls.get(next.linked_pdf_id) : null;
+      if(pdf){
+        openPdfViewer({
+          url: pdf.fileUrl,
+          page: next.linked_page || 1,
+          title: `${next.topic} · ${pdf.fileName}`,
+          focusHeading: next.linked_heading || "",
+          startReading: true,
+          resumeReading: true,
+          pdfId: next.linked_pdf_id,
+        });
+        return;
+      }
+      progressOpenSubjects.add(next.subject || "Other");
+      renderProgressBody();
+      const target = document.getElementById("progressTopicSearch");
+      if(target) target.scrollIntoView({behavior:"smooth",block:"center"});
+    };
+  } else {
+    title = "Syllabus complete";
+    sub = "Every topic is marked. Keep it fresh with MCQs.";
+    onClick = ()=>openSection("mcq-practice");
+  }
+  copy.appendChild(makeElement("span","progress-today-title",title));
+  copy.appendChild(makeElement("span","progress-today-sub",sub));
+  action.append(copy, go);
+  action.addEventListener("click",onClick);
+  card.appendChild(action);
+
+  const log = progressState.logs.find(row=>row.log_date === progressDateKey());
+  const minutes = log ? (Number(log.minutes)||0) : 0;
+  const goal = progressDailyGoal();
+  const meta = makeElement("div","progress-today-meta");
+  meta.appendChild(makeElement("span","progress-today-min",minutes+"m"));
+  const bar = makeElement("div","progress-today-bar");
+  const fill = makeElement("div","progress-today-fill");
+  fill.style.width = progressPercent(Math.min(minutes,goal),goal)+"%";
+  bar.appendChild(fill);
+  meta.appendChild(bar);
+  const goalSelect = document.createElement("select");
+  goalSelect.className = "field progress-today-goal";
+  goalSelect.setAttribute("aria-label","Daily study goal in minutes");
+  [15,30,45,60,90].forEach(n=>{
+    const option = document.createElement("option");
+    option.value = String(n);
+    option.textContent = n+"m";
+    if(n === goal) option.selected = true;
+    goalSelect.appendChild(option);
+  });
+  goalSelect.addEventListener("change",()=>{
+    localStorage.setItem(PROGRESS_MIN_GOAL_KEY, goalSelect.value);
+    renderProgressBody();
+  });
+  meta.appendChild(goalSelect);
+  card.appendChild(meta);
+  return card;
+}
 function renderProgressBody(){
   const root = document.getElementById("progressView");
   if(!root || !progressState) return;
@@ -12167,6 +12286,8 @@ function renderProgressBody(){
   progressTimelineScrollLeft = previousTimeline ? previousTimeline.scrollLeft : null;
   root.replaceChildren();
   const overall = metrics.topics.length ? progressPercent(metrics.completed,metrics.topics.length) : 0;
+
+  root.appendChild(renderProgressToday());
 
   const strip = makeElement("div","progress-strip");
   strip.appendChild(progressStatSmall("",overall+"%","Syllabus"));
