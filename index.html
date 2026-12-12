@@ -1074,7 +1074,7 @@ body.poll-modal-open{overflow:hidden}
 .progress-topic-status{flex:0 0 auto;font-family:var(--font-mono);font-size:8.5px;padding:3px 6px;border-radius:4px;border:1px solid var(--border);color:var(--muted);background:var(--surface)}
 .progress-topic-status.done{color:var(--green);border-color:var(--green);background:var(--green-soft)}
 .progress-topic-status.revised{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
-.progress-topic-delete{color:var(--muted2);width:24px;height:24px;display:grid;place-items:center;border-radius:4px;flex:0 0 auto}
+.progress-review-due{flex:0 0 auto;font-family:var(--font-mono);font-size:8.5px;color:var(--amber);font-weight:600;margin-left:8px;white-space:nowrap}
 .progress-topic-delete:hover{color:var(--red);background:var(--red-soft)}
 .progress-add-topic{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .progress-add-topic select{width:auto;min-width:150px;margin:0}
@@ -11944,7 +11944,7 @@ async function loadProgressData({silent=false}={}){
   try{
     const [topics,statuses,logs] = await Promise.all([
       db.from("syllabus_topics").select("id,subject,chapter,chapter_section,chapter_position,topic,position,linked_pdf_id,linked_page,linked_heading").order("chapter_position",{ascending:true}).order("position",{ascending:true}).order("created_at",{ascending:true}),
-      db.from("progress_topic_status").select("topic_id,status").eq("user_id",userId),
+      db.from("progress_topic_status").select("topic_id,status,updated_at").eq("user_id",userId),
       db.from("study_logs").select("log_date,minutes").eq("user_id",userId).order("log_date",{ascending:false}).limit(120)
     ]);
     [topics,statuses,logs].forEach(result=>{ if(result.error) throw result.error; });
@@ -11967,7 +11967,7 @@ async function loadProgressData({silent=false}={}){
     progressState = {
       userId,
       topics:topics.data || [],
-      statuses:new Map((statuses.data || []).map(row=>[row.topic_id,row.status])),
+      statuses:new Map((statuses.data || []).map(row=>[row.topic_id,{status:row.status,updated_at:row.updated_at}])),
       logs:logs.data || [],
       attempts,
       responses,
@@ -12039,8 +12039,8 @@ function progressMetrics(){
   let done = 0, revised = 0;
   topics.forEach(topic=>{
     const status = progressState.statuses.get(topic.id);
-    if(status === "done") done++;
-    else if(status === "revised") revised++;
+    if(status && status.status === "done") done++;
+    else if(status && status.status === "revised") revised++;
   });
   const completed = done + revised;
   const overall = progressPercent(completed,topics.length);
@@ -12127,10 +12127,11 @@ function progressDayTitle(key){
   return new Date(key+"T12:00:00").toLocaleDateString([], {weekday:"long",day:"numeric",month:"short"});
 }
 function progressStatusMatches(topic){
-  const status = progressState.statuses.get(topic.id) || "";
-  if(progressStatusFilter === "unread") return status === "";
-  if(progressStatusFilter === "read") return status === "done";
-  if(progressStatusFilter === "completed") return status === "revised";
+  const status = progressState.statuses.get(topic.id);
+  const value = status ? status.status : "";
+  if(progressStatusFilter === "unread") return value === "";
+  if(progressStatusFilter === "read") return value === "done";
+  if(progressStatusFilter === "completed") return value === "revised";
   return true;
 }
 function progressTopicVisible(topic,query){
@@ -12294,6 +12295,7 @@ function renderProgressBody(){
   const overall = metrics.topics.length ? progressPercent(metrics.completed,metrics.topics.length) : 0;
 
   root.appendChild(renderProgressToday());
+  root.appendChild(renderProgressReview());
 
   const strip = makeElement("div","progress-strip");
   strip.appendChild(progressStatSmall("",overall+"%","Syllabus"));
@@ -12305,6 +12307,77 @@ function renderProgressBody(){
   root.appendChild(renderProgressStudy(metrics));
   root.appendChild(renderProgressSyllabus(metrics));
   root.appendChild(renderProgressMcq(metrics));
+}
+function progressDaysAgo(iso){
+  if(!iso) return null;
+  const d = new Date(iso); d.setHours(12,0,0,0);
+  const today = new Date(); today.setHours(12,0,0,0);
+  return Math.round((today - d) / 86400000);
+}
+function renderProgressReview(){
+  const due = progressState.topics
+    .filter(topic=>{
+      const status = progressState.statuses.get(topic.id);
+      if(!status || status.status !== "done") return false;
+      const days = progressDaysAgo(status.updated_at);
+      return days !== null && days >= 2;
+    })
+    .sort((a,b)=>{
+      const sa = progressState.statuses.get(a.id).updated_at;
+      const sb = progressState.statuses.get(b.id).updated_at;
+      return new Date(sa) - new Date(sb);
+    });
+  const panel = makeElement("div","panel");
+  panel.appendChild(makeElement("h2","panel-title","Due for review"));
+  panel.appendChild(makeElement("p","muted","Tap a topic to revise it and mark it Completed."));
+  if(!due.length){
+    panel.appendChild(makeElement("p","muted","Nothing due yet. Topics marked Read appear here after 2 days."));
+    return panel;
+  }
+  const list = makeElement("div","progress-topics");
+  due.forEach(topic=>{
+    const status = progressState.statuses.get(topic.id);
+    const days = progressDaysAgo(status.updated_at);
+    const row = makeElement("div","progress-topic");
+    const nameWrap = makeElement("div","progress-topic-name-wrap");
+    const name = makeElement("span","progress-topic-name",topic.topic);
+    if(topic.linked_pdf_id){
+      const book = makeElement("span","progress-topic-book");
+      book.innerHTML = '<svg class="ic ic-sm"><use href="#i-book-open"/></svg>';
+      book.title = "Open this topic in the notes PDF";
+      nameWrap.appendChild(book);
+    }
+    nameWrap.appendChild(name);
+    nameWrap.style.cursor = topic.linked_pdf_id ? "pointer" : "default";
+    nameWrap.title = topic.linked_pdf_id ? "Open PDF at this topic's page" : "No PDF linked yet";
+    nameWrap.addEventListener("click",(e)=>{
+      e.stopPropagation();
+      if(!topic.linked_pdf_id) return;
+      const pdf = progressPdfUrls.get(topic.linked_pdf_id);
+      if(!pdf){ showToast("PDF link not yet loaded"); return; }
+      openPdfViewer({
+        url: pdf.fileUrl,
+        page: topic.linked_page || 1,
+        title: `${topic.topic} · ${pdf.fileName}`,
+        focusHeading: topic.linked_heading || "",
+        startReading: true,
+        resumeReading: true,
+        pdfId: topic.linked_pdf_id,
+      });
+    });
+    row.appendChild(nameWrap);
+    const dueChip = makeElement("span","progress-review-due",days+"d ago");
+    row.appendChild(dueChip);
+    const statusButton = makeElement("button","progress-topic-status revised");
+    statusButton.type = "button";
+    statusButton.textContent = "Mark completed";
+    statusButton.title = "Mark this topic as Completed";
+    statusButton.addEventListener("click",()=>cycleTopicStatus(topic,statusButton));
+    row.appendChild(statusButton);
+    list.appendChild(row);
+  });
+  panel.appendChild(list);
+  return panel;
 }
 function renderProgressStudy(metrics){
   const panel = makeElement("div","panel");
@@ -12447,7 +12520,8 @@ let progressOpenChapters = new Set();
 function renderProgressTopicList(topics,isCR){
   const list = makeElement("div","progress-topics");
   topics.slice().sort((a,b)=>(Number(a.position)||0)-(Number(b.position)||0) || String(a.topic).localeCompare(String(b.topic))).forEach(topic=>{
-    const status = progressState.statuses.get(topic.id) || "";
+    const status = progressState.statuses.get(topic.id);
+    const statusValue = status ? status.status : "";
     const row = makeElement("div","progress-topic");
     /* ---- Topic name: tap to open linked PDF content (or just read) ---- */
     const nameWrap = makeElement("div","progress-topic-name-wrap");
@@ -12477,9 +12551,9 @@ function renderProgressTopicList(topics,isCR){
       });
     });
     row.appendChild(nameWrap);
-    const statusButton = makeElement("button","progress-topic-status "+(status||"todo"));
+    const statusButton = makeElement("button","progress-topic-status "+(statusValue||"todo"));
     statusButton.type = "button";
-    statusButton.textContent = status === "revised" ? "Completed" : status === "done" ? "Read" : "Unread";
+    statusButton.textContent = statusValue === "revised" ? "Completed" : statusValue === "done" ? "Read" : "Unread";
     statusButton.title = "Tap to cycle: Unread → Read → Completed";
     statusButton.addEventListener("click",()=>cycleTopicStatus(topic,statusButton));
     row.appendChild(statusButton);
@@ -12887,8 +12961,10 @@ async function removeStudyLog(logDate=progressDateKey()){
 }
 async function cycleTopicStatus(topic,button){
   if(!currentUser) return;
-  const current = progressState.statuses.get(topic.id) || "";
-  const next = current === "" ? "done" : current === "done" ? "revised" : "";
+  const current = progressState.statuses.get(topic.id);
+  const currentStatus = current ? current.status : "";
+  const next = currentStatus === "" ? "done" : currentStatus === "done" ? "revised" : "";
+  const now = new Date().toISOString();
   button.disabled = true;
   try{
     if(next === ""){
@@ -12896,15 +12972,15 @@ async function cycleTopicStatus(topic,button){
       if(error) throw error;
       progressState.statuses.delete(topic.id);
       showToast("Marked unread");
-    }else if(current === ""){
+    }else if(currentStatus === ""){
       const {error} = await db.from("progress_topic_status").insert({user_id:currentUser.id,topic_id:topic.id,status:next});
       if(error) throw error;
-      progressState.statuses.set(topic.id,next);
+      progressState.statuses.set(topic.id,{status:next,updated_at:now});
       showToast("Marked read");
     }else{
-      const {error} = await db.from("progress_topic_status").update({status:next,updated_at:new Date().toISOString()}).eq("user_id",currentUser.id).eq("topic_id",topic.id);
+      const {error} = await db.from("progress_topic_status").update({status:next,updated_at:now}).eq("user_id",currentUser.id).eq("topic_id",topic.id);
       if(error) throw error;
-      progressState.statuses.set(topic.id,next);
+      progressState.statuses.set(topic.id,{status:next,updated_at:now});
       showToast("Marked completed");
     }
     renderProgressBody();
