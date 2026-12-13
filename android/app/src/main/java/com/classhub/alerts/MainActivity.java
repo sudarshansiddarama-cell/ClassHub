@@ -236,7 +236,12 @@ public class MainActivity extends Activity {
         introPlaying = false;
         introBox.setVisibility(View.GONE);
         introPoster.setVisibility(View.GONE);
-        render();
+        if (store.isLoggedIn()) {
+            // Signed in: go straight into ClassHub after the intro.
+            startLaunchFlow();
+        } else {
+            render();
+        }
     }
 
     @Override
