@@ -221,8 +221,7 @@ public class MainActivity extends Activity {
         introPlaying = true;
         introBox.setVisibility(View.VISIBLE);
         introVideo.setVisibility(View.VISIBLE);
-        String path = "android.resource://" + getPackageName() + "/raw/classhub_intro";
-        introVideo.setVideoURI(android.net.Uri.parse(path));
+        introVideo.setVideoURI(android.net.Uri.parse("file:///android_asset/classhub_intro.mp4"));
         introVideo.setOnCompletionListener(mp -> hideIntro());
         // Fallback so the app always opens after the video (~4 s).
         ui.postDelayed(() -> hideIntro(), 4200);
