@@ -17,12 +17,9 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.InputType;
-import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -77,11 +74,6 @@ public class MainActivity extends Activity {
     private File pendingUpdateApk;
     private boolean installerLaunched;
 
-    /* Opening screen: shows the ClassHub intro for a few seconds,
-       then opens the app directly. */
-    private FrameLayout introBox;
-    private boolean introPlaying;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -89,55 +81,15 @@ public class MainActivity extends Activity {
         buildUi();
         handleAuthIntent(getIntent());
         applyHomeStatus(getIntent());
-        startIntro();
     }
 
     private void buildUi() {
-        FrameLayout frame = new FrameLayout(this);
-
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(22), dp(26), dp(22), dp(32));
         scroll.addView(root);
-        frame.addView(scroll, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        // Opening screen overlay (full screen). Hidden once the intro finishes,
-        // then the app opens directly.
-        introBox = new FrameLayout(this);
-        introBox.setBackgroundColor(Color.rgb(1, 0, 6));
-        FrameLayout.LayoutParams introLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-
-        LinearLayout introContent = new LinearLayout(this);
-        introContent.setOrientation(LinearLayout.VERTICAL);
-        introContent.setGravity(Gravity.CENTER);
-        introContent.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        TextView introLogo = new TextView(this);
-        introLogo.setText("ClassHub");
-        introLogo.setTextSize(40);
-        introLogo.setTextColor(Color.WHITE);
-        introLogo.setTypeface(introLogo.getTypeface(), android.graphics.Typeface.BOLD);
-        introLogo.setGravity(Gravity.CENTER);
-        introContent.addView(introLogo);
-
-        TextView introTagline = new TextView(this);
-        introTagline.setText("Your class in one place.");
-        introTagline.setTextSize(18);
-        introTagline.setTextColor(Color.rgb(200, 210, 225));
-        introTagline.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams taglineLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        taglineLp.topMargin = dp(10);
-        introContent.addView(introTagline, taglineLp);
-
-        introBox.addView(introContent);
-
-        frame.addView(introBox, introLp);
 
         root.addView(text("ClassHub", 28, COLOR_TEXT, true));
         root.addView(text("Notes, PDFs, timetable and class alerts — all in one app.", 15, COLOR_MUTED, false));
@@ -235,33 +187,12 @@ public class MainActivity extends Activity {
 
         root.addView(text("For reliable alerts on Vivo/Android: allow notifications, allow DND override (so alerts can come through Do Not Disturb), exempt battery use, and enable Autostart for ClassHub. Keep notification volume up.", 12, COLOR_MUTED, false));
 
-        setContentView(frame);
-    }
-
-    /* Opening screen: show the ClassHub intro poster, then open the app directly. */
-    private void startIntro() {
-        introPlaying = true;
-        introBox.setVisibility(View.VISIBLE);
-        // Fallback so the app always opens after the intro (~4 s).
-        ui.postDelayed(() -> hideIntro(), 4200);
-    }
-
-    private void hideIntro() {
-        if (isFinishing()) return;
-        introPlaying = false;
-        introBox.setVisibility(View.GONE);
-        if (store.isLoggedIn()) {
-            // Signed in: go straight into ClassHub after the intro.
-            startLaunchFlow();
-        } else {
-            render();
-        }
+        setContentView(scroll);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        if (introPlaying) return;
         render();
 
         if (installerLaunched) {
