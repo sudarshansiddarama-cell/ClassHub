@@ -1090,6 +1090,125 @@ body.poll-modal-open{overflow:hidden}
 .progress-weak-row:first-child{border-top:0}
 .progress-weak-row small{font-family:var(--font-mono);font-size:10px;color:var(--muted2);white-space:nowrap}
 
+/* ---------- PROGRESS TRACKER · DASHBOARD CARDS ---------- */
+.progress-hero{border:1px solid var(--border);border-radius:18px;background:var(--surface);padding:16px;margin-bottom:12px}
+.progress-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.progress-pill{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;background:var(--bg-soft);font-family:var(--font-mono);font-size:9px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
+.progress-hero-date{font-family:var(--font-mono);font-size:9px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2)}
+.progress-hero-main{display:flex;align-items:center;gap:12px}
+.progress-hero-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:13px;background:var(--bg-soft);color:var(--text)}
+.progress-hero-icon .ic{width:24px;height:24px;stroke-width:1.7}
+.progress-hero-copy{flex:1;min-width:0}
+.progress-hero-title{display:block;font-size:19px;font-weight:600;letter-spacing:-.035em;line-height:1.15}
+.progress-hero-sub{display:block;margin-top:4px;font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-ring-wrap{position:relative;width:82px;height:82px;flex:0 0 82px}
+.progress-ring{display:block;width:82px;height:82px}
+.progress-ring circle{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.progress-ring-bg{stroke:var(--border)}
+.progress-ring-value{stroke:var(--text);transition:stroke-dashoffset .35s ease}
+.progress-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.05}
+.progress-ring-text strong{font-size:14.5px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.progress-ring-text span{margin-top:3px;font-family:var(--font-mono);font-size:7.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2)}
+.progress-hero-bar{height:8px;border-radius:999px;background:var(--border);overflow:hidden;margin:14px 0}
+.progress-hero-fill{height:100%;border-radius:999px;background:var(--text);width:0;transition:width .35s ease}
+.progress-hero-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:13px 18px;border-radius:999px;background:var(--text);color:var(--bg);font-size:13.5px;font-weight:600;letter-spacing:-.01em}
+.progress-hero-btn:hover{opacity:.9}
+.progress-hero-btn .ic{width:17px;height:17px}
+
+.progress-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.progress-mini{display:flex;align-items:center;gap:12px;padding:15px 16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);min-width:0}
+.progress-mini-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;color:var(--text)}
+.progress-mini-icon .ic{width:25px;height:25px;stroke-width:1.7}
+.progress-mini-copy{min-width:0}
+.progress-mini-value{display:block;font-size:18px;font-weight:600;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.progress-mini-label{display:block;margin-top:2px;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.progress-card{border:1px solid var(--border);border-radius:16px;background:var(--surface);padding:14px;margin-bottom:12px}
+.progress-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.progress-card-title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.progress-card-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:8px;background:var(--bg-soft);color:var(--text)}
+.progress-card-icon .ic{width:18px;height:18px;stroke-width:1.7}
+.progress-card-title{font-size:16px;font-weight:600;letter-spacing:-.025em;line-height:1.2}
+.progress-card-sub{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.progress-card-link{display:inline-flex;align-items:center;gap:4px;padding:4px 0;font-size:11.5px;font-weight:500;color:var(--text);white-space:nowrap;flex:0 0 auto}
+.progress-card-link:hover{color:var(--accent)}
+.progress-card .progress-card-head + .progress-card-sub{margin:-6px 0 12px}
+
+.progress-week-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0}
+.progress-week-day{display:flex;flex-direction:column;align-items:center;gap:5px;padding:5px 2px 3px;border-right:1px solid var(--border);border-radius:8px;min-width:0}
+.progress-week-day:last-child{border-right:0}
+.progress-week-circle{width:34px;height:34px;max-width:100%;border-radius:50%;display:grid;place-items:center;border:1px solid var(--border);background:var(--bg-soft);color:var(--muted2);font-family:var(--font-mono);font-size:10px}
+.progress-week-circle .ic{width:16px;height:16px;stroke-width:2}
+.progress-week-day.on .progress-week-circle{background:var(--text);border-color:var(--text);color:var(--bg)}
+.progress-week-day.today .progress-week-circle{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.progress-week-name{font-size:10px;color:var(--muted);line-height:1.2}
+.progress-week-date{font-family:var(--font-mono);font-size:8px;color:var(--muted2);white-space:nowrap;line-height:1.2}
+.progress-week-day.on .progress-week-name{color:var(--text);font-weight:600}
+.progress-week-day:hover .progress-week-circle{border-color:var(--border-strong)}
+
+.progress-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.progress-chip{display:inline-flex;align-items:center;padding:7px 11px;border:1px solid var(--border);border-radius:999px;background:var(--bg-soft);font-size:11px;color:var(--text);line-height:1.2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.progress-chip.muted{color:var(--muted);font-family:var(--font-mono);font-size:10px}
+.progress-chip.more{font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
+.progress-detail{margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+.progress-detail[hidden]{display:none}
+.progress-detail-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.progress-detail-stats .progress-mcq-stat{padding:9px 10px}
+.progress-detail-stats .progress-mcq-stat strong{font-size:16px}
+.progress-detail-stats .progress-mcq-stat span{font-size:8px}
+
+.progress-timer-card{padding:14px}
+.progress-timer-status{font-family:var(--font-mono);font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);white-space:nowrap;padding-top:3px}
+.progress-timer-status.running{color:var(--green)}
+.progress-timer-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.progress-timer-display{font-family:var(--font-mono);font-size:34px;font-weight:500;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums}
+.progress-timer-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.progress-timer-start{padding:10px 17px;border-radius:999px;background:var(--text);color:var(--bg);font-size:12px;font-weight:600;letter-spacing:-.01em}
+.progress-timer-start:hover{opacity:.9}
+.progress-timer-ghost{padding:9px 12px;border:1px solid var(--border);border-radius:999px;font-size:11.5px;color:var(--muted);background:var(--surface)}
+.progress-timer-ghost:hover{color:var(--text);border-color:var(--border-strong)}
+.progress-timer-ghost:disabled{opacity:.4}
+.progress-timer-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:11px;border-top:1px solid var(--border);font-size:10.5px;color:var(--muted)}
+.progress-timer-foot strong{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.progress-timer-goal{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.progress-timer-goal select{width:auto;min-width:58px;margin:0;padding:3px 5px;font-family:var(--font-mono);font-size:9.5px}
+.progress-timer-hint{font-family:var(--font-mono);font-size:8.5px;color:var(--muted2);margin-top:8px;line-height:1.4}
+
+.progress-subjects-card .progress-accordion{border-radius:12px;margin-top:8px;background:var(--bg-soft)}
+.progress-subjects-card .progress-accordion:first-of-type{margin-top:0}
+.progress-subjects-card .progress-accordion-head{padding:11px 12px}
+.progress-subjects-card .progress-accordion-line::before{width:13px;flex-basis:13px;font-size:11px}
+.progress-subjects-card .progress-accordion-name{font-size:13px;letter-spacing:-.015em}
+.progress-subjects-card .progress-accordion-count{font-size:10px}
+.progress-subjects-card .progress-accordion-head .progress-bar{margin-top:8px;margin-left:0;height:5px}
+.progress-subjects-card .progress-accordion-body{padding:0 12px 8px}
+.progress-subjects-card .progress-tools{margin-bottom:10px}
+.progress-subjects-card .progress-add-topic{margin-bottom:12px}
+.progress-review-card{padding:14px}
+.progress-review-card .progress-card-head{margin-bottom:6px}
+.progress-review-card .progress-card-sub{margin:0 0 10px}
+.progress-review-card .progress-topics{margin-top:8px}
+
+@media(max-width:380px){
+  .progress-hero{padding:14px;border-radius:16px}
+  .progress-hero-icon{width:42px;height:42px;flex-basis:42px;border-radius:11px}
+  .progress-hero-title{font-size:17.5px}
+  .progress-ring-wrap,.progress-ring{width:72px;height:72px}
+  .progress-ring-wrap{flex-basis:72px}
+  .progress-ring-text strong{font-size:13px}
+  .progress-ring-text span{font-size:6.5px}
+  .progress-mini{padding:12px;gap:9px;border-radius:14px}
+  .progress-mini-icon{width:26px;height:26px;flex-basis:26px}
+  .progress-mini-icon .ic{width:21px;height:21px}
+  .progress-mini-value{font-size:15.5px}
+  .progress-mini-label{font-size:9.5px}
+  .progress-week-circle{width:29px;height:29px}
+  .progress-week-name{font-size:9px}
+  .progress-timer-display{font-size:28px}
+  .progress-timer-start{padding:9px 14px}
+  .progress-timer-ghost{padding:8px 10px}
+}
+
 /* ---------- PROGRESS PDF MAPPING DASHBOARD ---------- */
 .progress-map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:10px}
 .progress-map-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:12px 14px}
@@ -2937,6 +3056,8 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
   <symbol id="i-notebook" viewBox="0 0 24 24"><rect x="6" y="3" width="14" height="18" rx="2.5"/><path d="M6 8H4M6 12H4M6 16H4"/><path d="M10 8h6M10 12h6M10 16h4"/></symbol>
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="11" cy="13" r="7"/><circle cx="11" cy="13" r="3"/><path d="m14 10 6-6"/><path d="M16 4h4v4"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4.4 0 7.5-2.7 7.5-6.5 0-2.5-1.4-4.8-3.2-6.6-.9-.9-1.8-1.6-2.4-2.7-.4-.7-1.3-.8-1.8-.2-1.1 1.2-1.7 2.6-1.9 4.1-.5-.4-1-1-1.4-1.7-.3-.6-1.1-.7-1.5-.1C6.4 10.1 4.5 13 4.5 15.5 4.5 19.3 7.6 22 12 22z"/><path d="M9.5 17.5c0-1.4.8-2.7 1.8-3.7.3-.3.8-.3 1.1 0 1 1 1.8 2.3 1.8 3.7 0 1.4-1 2.5-2.4 2.5s-2.3-1.1-2.3-2.5z"/></symbol>
   <symbol id="i-chat-dots" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M8 11.5h.01M12 11.5h.01M16 11.5h.01" stroke-width="2.4"/></symbol>
   <symbol id="i-community" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20v-.8C3 16.6 5.7 14.5 9 14.5s6 2.1 6 4.7v.8"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 14.7c.5-.1 1-.2 1.5-.2 2.8 0 5 1.7 5 4v.5"/></symbol>
 </svg>
@@ -3503,7 +3624,7 @@ Q: Next question... Ans: A
     <!-- PROGRESS TRACKER -->
     <section id="progress" class="page">
       <div class="section-head">
-        <p class="page-sub">Your syllabus, study streak and MCQ performance — private to your account.</p>
+        <p class="page-sub">Your syllabus, study timer, streak and MCQ performance — private to your account.</p>
       </div>
       <div id="progressView"></div>
       <div id="progressStatus" class="status" aria-live="polite"></div>
@@ -12182,6 +12303,140 @@ function progressDailyGoal(){
   const value = Number(localStorage.getItem(PROGRESS_MIN_GOAL_KEY));
   return [15,30,45,60,90].includes(value) ? value : 30;
 }
+function progressDurationLabel(minutes){
+  const total = Math.max(0, Number(minutes) || 0);
+  if(total < 60) return total+"m";
+  const h = Math.floor(total/60);
+  const m = total%60;
+  return m ? `${h}h ${m}m` : `${h}h`;
+}
+
+/* ---- study timer (persists across navigation and reloads) ---- */
+const PROGRESS_TIMER_KEY = "classhub_progress_timer";
+function progressTimerLoadState(){
+  const today = progressDateKey();
+  let state = {running:false, startedAt:0, accumulatedMs:0, dateKey:today, userId:null};
+  try{
+    const raw = JSON.parse(localStorage.getItem(PROGRESS_TIMER_KEY) || "null");
+    if(raw && typeof raw === "object"){
+      state.running = !!raw.running;
+      state.startedAt = Number(raw.startedAt) || 0;
+      state.accumulatedMs = Math.max(0, Number(raw.accumulatedMs) || 0);
+      state.dateKey = /^\d{4}-\d{2}-\d{2}$/.test(raw.dateKey || "") ? raw.dateKey : today;
+      state.userId = typeof raw.userId === "string" ? raw.userId : null;
+    }
+  }catch(e){}
+  if(!state.running && state.dateKey !== today){
+    state = {running:false, startedAt:0, accumulatedMs:0, dateKey:today, userId:null};
+  }
+  if(state.running && (!state.startedAt || state.startedAt > Date.now())){
+    state.running = false;
+    state.startedAt = 0;
+  }
+  return state;
+}
+let progressTimerState = progressTimerLoadState();
+let progressTimerTickHandle = null;
+function progressTimerElapsedMs(){
+  const state = progressTimerState;
+  return Math.max(0, state.accumulatedMs + (state.running ? Date.now() - state.startedAt : 0));
+}
+function progressTimerFormat(ms){
+  const total = Math.max(0, Math.floor(ms/1000));
+  const h = Math.floor(total/3600);
+  const m = Math.floor((total%3600)/60);
+  const s = total%60;
+  if(h) return `${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  return `${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+function progressTimerPersist(){
+  try{ localStorage.setItem(PROGRESS_TIMER_KEY, JSON.stringify(progressTimerState)); }catch(e){}
+}
+function progressTimerSyncUI(){
+  const elapsed = progressTimerElapsedMs();
+  const display = document.getElementById("progressTimerDisplay");
+  if(display) display.textContent = progressTimerFormat(elapsed);
+  const status = document.getElementById("progressTimerStatus");
+  if(status){
+    status.textContent = progressTimerState.running ? "Running" : (elapsed ? "Paused" : "Ready");
+    status.classList.toggle("running", progressTimerState.running);
+  }
+  const toggle = document.getElementById("progressTimerToggleBtn");
+  if(toggle) toggle.textContent = progressTimerState.running ? "Pause" : (elapsed ? "Resume" : "Start");
+  const finish = document.getElementById("progressTimerFinishBtn");
+  if(finish) finish.disabled = elapsed < 1000;
+  const reset = document.getElementById("progressTimerResetBtn");
+  if(reset) reset.disabled = !progressTimerState.running && elapsed < 1000;
+}
+function progressTimerStartTicking(){
+  if(progressTimerTickHandle) return;
+  progressTimerTickHandle = setInterval(()=>{
+    if(!progressTimerState.running) return;
+    if(document.getElementById("progressTimerDisplay")) progressTimerSyncUI();
+  },1000);
+}
+function progressTimerToggle(){
+  const state = progressTimerState;
+  if(state.running){
+    state.accumulatedMs = progressTimerElapsedMs();
+    state.running = false;
+    state.startedAt = 0;
+  }else{
+    if(state.dateKey !== progressDateKey() && state.accumulatedMs === 0) state.dateKey = progressDateKey();
+    state.userId = currentUser ? currentUser.id : null;
+    state.running = true;
+    state.startedAt = Date.now();
+  }
+  progressTimerPersist();
+  progressTimerSyncUI();
+  progressTimerStartTicking();
+}
+async function saveProgressMinutes(minutes, dateKey){
+  if(!currentUser || !progressState) throw new Error("Sign in to save study time");
+  const existing = progressState.logs.find(row=>row.log_date === dateKey);
+  const total = Math.min(1440, (Number(existing && existing.minutes) || 0) + minutes);
+  const {error} = await db.from("study_logs").upsert({
+    user_id: currentUser.id, log_date: dateKey, minutes: total
+  },{onConflict:"user_id,log_date"});
+  if(error) throw error;
+  const index = progressState.logs.findIndex(row=>row.log_date === dateKey);
+  if(index >= 0) progressState.logs[index] = {log_date:dateKey, minutes:total};
+  else progressState.logs.push({log_date:dateKey, minutes:total});
+  return total;
+}
+async function progressTimerFinish(){
+  const state = progressTimerState;
+  const elapsed = progressTimerElapsedMs();
+  if(elapsed < 1000) return;
+  state.accumulatedMs = elapsed;
+  state.running = false;
+  state.startedAt = 0;
+  progressTimerPersist();
+  progressTimerSyncUI();
+  const button = document.getElementById("progressTimerFinishBtn");
+  if(button){ button.disabled = true; button.textContent = "Saving…"; }
+  const minutes = Math.max(1, Math.round(elapsed/60000));
+  const dateKey = state.dateKey;
+  try{
+    const total = await saveProgressMinutes(minutes, dateKey);
+    progressTimerState = {running:false, startedAt:0, accumulatedMs:0, dateKey:progressDateKey(), userId:currentUser ? currentUser.id : null};
+    progressTimerPersist();
+    renderProgressBody();
+    showToast(`${minutes} min added${dateKey === progressDateKey() ? " to today" : ""} · ${total} min logged`);
+  }catch(error){
+    console.error("Save timer:", error);
+    showToast(friendlyError(error,"Could not save your study time."));
+    progressTimerSyncUI();
+    if(button) button.textContent = "Save";
+  }
+}
+function progressTimerReset(){
+  const elapsed = progressTimerElapsedMs();
+  if(elapsed >= 1000 && !confirm("Discard this timer without saving?")) return;
+  progressTimerState = {running:false, startedAt:0, accumulatedMs:0, dateKey:progressDateKey(), userId:currentUser ? currentUser.id : null};
+  progressTimerPersist();
+  progressTimerSyncUI();
+}
 function progressNextTopic(){
   const order = new Map(noteSubjects.map((item,index)=>[item.name,index]));
   return progressState.topics
@@ -12193,23 +12448,22 @@ function progressNextTopic(){
     )[0] || null;
 }
 function renderProgressToday(){
-  const card = makeElement("div","progress-today");
-  const head = makeElement("div","progress-today-head");
-  head.appendChild(makeElement("span","progress-today-label","Today"));
-  head.appendChild(makeElement("span","progress-today-date",
+  const card = makeElement("div","progress-hero");
+  const head = makeElement("div","progress-hero-top");
+  head.appendChild(makeElement("span","progress-pill","Today"));
+  head.appendChild(makeElement("span","progress-hero-date",
     new Date().toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"})));
   card.appendChild(head);
 
-  const action = makeElement("button","progress-today-action");
-  action.type = "button";
-  const copy = makeElement("div","progress-today-copy");
-  const go = makeElement("span","progress-today-go");
-  go.innerHTML = '<svg class="ic ic-sm"><use href="#i-arrow-right"/></svg>';
-  let title, sub, onClick;
   const positions = readerPositions();
   const latest = Object.entries(positions)
     .sort((a,b)=>(Number(b[1] && b[1].at)||0) - (Number(a[1] && a[1].at)||0))[0];
   const next = progressNextTopic();
+  let title = "Continue studying";
+  let sub = "Pick up where you left off.";
+  let buttonLabel = "Continue Reading";
+  let icon = "i-book-open";
+  let onClick = ()=>openSection("notes");
   if(latest && latest[1] && Number(latest[1].page) >= 1){
     const url = latest[0];
     const page = Number(latest[1].page) || 1;
@@ -12221,12 +12475,18 @@ function renderProgressToday(){
       .replace(/[_-]+/g," ")
       .replace(/\s+/g," ")
       .trim() || "Last note";
-    title = "Continue reading";
-    sub = `${name} · p.${page}`;
+    let latestTopic = null;
+    for(const topic of progressState.topics){
+      if(!topic.linked_pdf_id) continue;
+      const info = progressPdfUrls.get(topic.linked_pdf_id);
+      if(info && safeUrl(info.fileUrl) === safeUrl(url)){ latestTopic = topic; break; }
+    }
+    sub = latestTopic
+      ? `${latestTopic.subject || "Syllabus"} · ${latestTopic.chapter || latestTopic.topic}`
+      : `${name} · p.${page}`;
     onClick = ()=>openPdfViewer({ url, page, title:name, resumeReading:true });
   } else if(next){
-    title = "Start: "+next.topic;
-    sub = (next.subject || "Syllabus")+(next.chapter ? " · "+next.chapter : "");
+    sub = `${next.subject || "Syllabus"} · ${next.chapter || next.topic}`;
     onClick = ()=>{
       const pdf = next.linked_pdf_id ? progressPdfUrls.get(next.linked_pdf_id) : null;
       if(pdf){
@@ -12243,32 +12503,120 @@ function renderProgressToday(){
       }
       progressOpenSubjects.add(next.subject || "Other");
       renderProgressBody();
-      const target = document.getElementById("progressTopicSearch");
+      const target = document.getElementById("progressSubjectList");
+      if(target) target.scrollIntoView({behavior:"smooth",block:"center"});
+    };
+  } else if(!progressState.topics.length){
+    title = "No syllabus topics yet";
+    sub = "Add subjects and topics to start tracking.";
+    buttonLabel = "Open Subjects";
+    onClick = ()=>{
+      const target = document.getElementById("progressSubjectList");
       if(target) target.scrollIntoView({behavior:"smooth",block:"center"});
     };
   } else {
     title = "Syllabus complete";
-    sub = "Every topic is marked. Keep it fresh with MCQs.";
+    sub = "Every topic is marked — keep it fresh with MCQs.";
+    buttonLabel = "Practice MCQs";
+    icon = "i-target";
     onClick = ()=>openSection("mcq-practice");
   }
-  copy.appendChild(makeElement("span","progress-today-title",title));
-  copy.appendChild(makeElement("span","progress-today-sub",sub));
-  action.append(copy, go);
-  action.addEventListener("click",onClick);
-  card.appendChild(action);
 
   const log = progressState.logs.find(row=>row.log_date === progressDateKey());
   const minutes = log ? (Number(log.minutes)||0) : 0;
   const goal = progressDailyGoal();
-  const meta = makeElement("div","progress-today-meta");
-  meta.appendChild(makeElement("span","progress-today-min",minutes+"m"));
-  const bar = makeElement("div","progress-today-bar");
-  const fill = makeElement("div","progress-today-fill");
+  const ratio = goal ? Math.min(1, minutes/goal) : 0;
+  const circumference = 2 * Math.PI * 42;
+  const dashOffset = circumference * (1 - ratio);
+
+  const main = makeElement("div","progress-hero-main");
+  const iconEl = makeElement("span","progress-hero-icon");
+  iconEl.innerHTML = `<svg class="ic"><use href="#${icon}"/></svg>`;
+  const copy = makeElement("div","progress-hero-copy");
+  copy.appendChild(makeElement("span","progress-hero-title",title));
+  copy.appendChild(makeElement("span","progress-hero-sub",sub));
+  const ring = makeElement("div","progress-ring-wrap");
+  ring.setAttribute("role","img");
+  ring.setAttribute("aria-label",`${minutes} of ${goal} minutes studied today`);
+  ring.innerHTML =
+    `<svg class="progress-ring" viewBox="0 0 100 100" aria-hidden="true">`+
+      `<circle class="progress-ring-bg" cx="50" cy="50" r="42"></circle>`+
+      `<circle class="progress-ring-value" cx="50" cy="50" r="42" stroke-dasharray="${circumference.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"></circle>`+
+    `</svg>`+
+    `<span class="progress-ring-text"><strong>${minutes} / ${goal}</strong><span>min today</span></span>`;
+  main.append(iconEl,copy,ring);
+  card.appendChild(main);
+
+  const bar = makeElement("div","progress-hero-bar");
+  const fill = makeElement("div","progress-hero-fill");
   fill.style.width = progressPercent(Math.min(minutes,goal),goal)+"%";
   bar.appendChild(fill);
-  meta.appendChild(bar);
+  card.appendChild(bar);
+
+  const action = makeElement("button","progress-hero-btn",buttonLabel);
+  action.type = "button";
+  const arrow = makeElement("span");
+  arrow.innerHTML = '<svg class="ic"><use href="#i-arrow-right"/></svg>';
+  action.appendChild(arrow);
+  action.addEventListener("click",onClick);
+  card.appendChild(action);
+  return card;
+}
+function renderProgressTimer(){
+  if(progressTimerState.userId && currentUser && progressTimerState.userId !== currentUser.id){
+    progressTimerState = {running:false, startedAt:0, accumulatedMs:0, dateKey:progressDateKey(), userId:currentUser.id};
+    progressTimerPersist();
+  }
+  const card = makeElement("div","progress-card progress-timer-card");
+  const head = makeElement("div","progress-card-head");
+  const titleWrap = makeElement("div","progress-card-title-wrap");
+  const icon = makeElement("span","progress-card-icon");
+  icon.innerHTML = '<svg class="ic"><use href="#i-clock"/></svg>';
+  const copy = makeElement("div");
+  copy.appendChild(makeElement("div","progress-card-title","Study timer"));
+  copy.appendChild(makeElement("div","progress-card-sub","Focus time saved to today"));
+  titleWrap.append(icon,copy);
+  const status = makeElement("span","progress-timer-status","Ready");
+  status.id = "progressTimerStatus";
+  head.append(titleWrap,status);
+  card.appendChild(head);
+
+  const main = makeElement("div","progress-timer-main");
+  const display = makeElement("span","progress-timer-display","00:00");
+  display.id = "progressTimerDisplay";
+  display.setAttribute("aria-live","off");
+  const actions = makeElement("div","progress-timer-actions");
+  const toggle = makeElement("button","progress-timer-start","Start");
+  toggle.type = "button";
+  toggle.id = "progressTimerToggleBtn";
+  toggle.setAttribute("aria-label","Start or pause the study timer");
+  toggle.addEventListener("click",progressTimerToggle);
+  const finish = makeElement("button","progress-timer-ghost","Save");
+  finish.type = "button";
+  finish.id = "progressTimerFinishBtn";
+  finish.title = "Stop the timer and add these minutes to your study log";
+  finish.addEventListener("click",progressTimerFinish);
+  const reset = makeElement("button","progress-timer-ghost","Reset");
+  reset.type = "button";
+  reset.id = "progressTimerResetBtn";
+  reset.title = "Discard the timer without saving";
+  reset.addEventListener("click",progressTimerReset);
+  actions.append(toggle,finish,reset);
+  main.append(display,actions);
+  card.appendChild(main);
+
+  const log = progressState.logs.find(row=>row.log_date === progressDateKey());
+  const minutes = log ? (Number(log.minutes)||0) : 0;
+  const goal = progressDailyGoal();
+  const foot = makeElement("div","progress-timer-foot");
+  const today = makeElement("span");
+  today.append("Today: ");
+  const todayValue = makeElement("strong","",minutes+" min");
+  today.appendChild(todayValue);
+  const goalWrap = makeElement("label","progress-timer-goal");
+  goalWrap.appendChild(makeElement("span","","Goal"));
   const goalSelect = document.createElement("select");
-  goalSelect.className = "field progress-today-goal";
+  goalSelect.className = "field";
   goalSelect.setAttribute("aria-label","Daily study goal in minutes");
   [15,30,45,60,90].forEach(n=>{
     const option = document.createElement("option");
@@ -12281,9 +12629,32 @@ function renderProgressToday(){
     localStorage.setItem(PROGRESS_MIN_GOAL_KEY, goalSelect.value);
     renderProgressBody();
   });
-  meta.appendChild(goalSelect);
-  card.appendChild(meta);
+  goalWrap.appendChild(goalSelect);
+  foot.append(today,goalWrap);
+  card.appendChild(foot);
+  card.appendChild(makeElement("p","progress-timer-hint","Start when you begin studying. Save adds the minutes to today's log."));
+
+  requestAnimationFrame(()=>{
+    progressTimerSyncUI();
+    progressTimerStartTicking();
+  });
   return card;
+}
+function progressMiniCard(icon,value,label){
+  const card = makeElement("div","progress-mini");
+  const iconEl = makeElement("span","progress-mini-icon");
+  iconEl.innerHTML = `<svg class="ic"><use href="#${icon}"/></svg>`;
+  const copy = makeElement("div","progress-mini-copy");
+  copy.appendChild(makeElement("span","progress-mini-value",value));
+  copy.appendChild(makeElement("span","progress-mini-label",label));
+  card.append(iconEl,copy);
+  return card;
+}
+function renderProgressPair(metrics){
+  const pair = makeElement("div","progress-pair");
+  pair.appendChild(progressMiniCard("i-flame",`${metrics.streak} Day${metrics.streak === 1 ? "" : "s"}`,"Current Streak"));
+  pair.appendChild(progressMiniCard("i-clock",progressDurationLabel(metrics.weekMinutes),"Study This Week"));
+  return pair;
 }
 function renderProgressBody(){
   const root = document.getElementById("progressView");
@@ -12292,21 +12663,14 @@ function renderProgressBody(){
   const previousTimeline = document.getElementById("progressTimeline");
   progressTimelineScrollLeft = previousTimeline ? previousTimeline.scrollLeft : null;
   root.replaceChildren();
-  const overall = metrics.topics.length ? progressPercent(metrics.completed,metrics.topics.length) : 0;
 
   root.appendChild(renderProgressToday());
-  root.appendChild(renderProgressReview());
-
-  const strip = makeElement("div","progress-strip");
-  strip.appendChild(progressStatSmall("",overall+"%","Syllabus"));
-  strip.appendChild(progressStatSmall("",metrics.streak,"Streak"));
-  strip.appendChild(progressStatSmall("",metrics.accuracy===null?"—":metrics.accuracy+"%","MCQ"));
-  strip.appendChild(progressStatSmall("",((metrics.weekMinutes||0)+"m"),"This week"));
-  root.appendChild(strip);
-
+  root.appendChild(renderProgressTimer());
+  root.appendChild(renderProgressPair(metrics));
   root.appendChild(renderProgressStudy(metrics));
-  root.appendChild(renderProgressSyllabus(metrics));
   root.appendChild(renderProgressMcq(metrics));
+  root.appendChild(renderProgressReview());
+  root.appendChild(renderProgressSyllabus(metrics));
 }
 function progressDaysAgo(iso){
   if(!iso) return null;
@@ -12327,9 +12691,17 @@ function renderProgressReview(){
       const sb = progressState.statuses.get(b.id).updated_at;
       return new Date(sa) - new Date(sb);
     });
-  const panel = makeElement("div","panel");
-  panel.appendChild(makeElement("h2","panel-title","Due for review"));
-  panel.appendChild(makeElement("p","muted","Tap a topic to revise it and mark it Completed."));
+  const panel = makeElement("div","progress-card progress-review-card");
+  const head = makeElement("div","progress-card-head");
+  const titleWrap = makeElement("div","progress-card-title-wrap");
+  const icon = makeElement("span","progress-card-icon");
+  icon.innerHTML = '<svg class="ic"><use href="#i-target"/></svg>';
+  const copy = makeElement("div");
+  copy.appendChild(makeElement("div","progress-card-title","Due for review"));
+  copy.appendChild(makeElement("div","progress-card-sub","Tap a topic to revise it and mark it Completed."));
+  titleWrap.append(icon,copy);
+  head.appendChild(titleWrap);
+  panel.appendChild(head);
   if(!due.length){
     panel.appendChild(makeElement("p","muted","Nothing due yet. Topics marked Read appear here after 2 days."));
     return panel;
@@ -12380,15 +12752,36 @@ function renderProgressReview(){
   return panel;
 }
 function renderProgressStudy(metrics){
-  const panel = makeElement("div","panel");
-  panel.appendChild(makeElement("h2","panel-title","Study streak"));
-  panel.appendChild(makeElement("p","progress-study-insight",
-    `Best ${metrics.bestStreak}d · ${metrics.studiedDays30}/30 logged`));
+  const card = makeElement("div","progress-card progress-weekly-card");
+  const head = makeElement("div","progress-card-head");
+  const titleWrap = makeElement("div","progress-card-title-wrap");
+  const icon = makeElement("span","progress-card-icon");
+  icon.innerHTML = '<svg class="ic"><use href="#i-poll"/></svg>';
+  const copy = makeElement("div");
+  copy.appendChild(makeElement("div","progress-card-title","Weekly Activity"));
+  copy.appendChild(makeElement("div","progress-card-sub","Your last seven study days"));
+  titleWrap.append(icon,copy);
+  const viewAll = makeElement("button","progress-card-link","View All →");
+  viewAll.type = "button";
+  viewAll.setAttribute("aria-expanded","false");
+  viewAll.setAttribute("aria-controls","progressWeeklyDetails");
+  head.append(titleWrap,viewAll);
+  card.appendChild(head);
 
   const todayKey = progressDateKey();
   const selectedKey = progressSelectedKey();
-  const head = makeElement("div","progress-timeline-head");
-  head.appendChild(makeElement("span","progress-timeline-title","Last 30 days"));
+  const week = makeElement("div","progress-week-grid");
+  week.setAttribute("role","group");
+  week.setAttribute("aria-label","This week's study days");
+
+  const details = makeElement("div","progress-detail");
+  details.id = "progressWeeklyDetails";
+  details.hidden = true;
+  details.appendChild(makeElement("p","progress-study-insight",
+    `Best ${metrics.bestStreak}d · ${metrics.studiedDays30}/30 logged`));
+
+  const timelineHead = makeElement("div","progress-timeline-head");
+  timelineHead.appendChild(makeElement("span","progress-timeline-title","Last 30 days"));
   const actions = makeElement("div","progress-timeline-actions");
   const scroll = makeElement("div","progress-timeline");
   scroll.id = "progressTimeline";
@@ -12399,12 +12792,20 @@ function renderProgressStudy(metrics){
 
   const editor = makeElement("div","progress-day-editor");
   editor.id = "progressDayEditor";
+  const syncViewAll = ()=>{
+    const open = !details.hidden;
+    viewAll.textContent = open ? "Hide ↑" : "View All →";
+    viewAll.setAttribute("aria-expanded",open ? "true" : "false");
+  };
   const selectDay = (key)=>{
     progressSelectedDate = key === todayKey ? null : key;
     scroll.querySelectorAll(".progress-day").forEach(button=>{
       const active = button.dataset.date === key;
       button.classList.toggle("selected",active);
       button.setAttribute("aria-pressed",active ? "true" : "false");
+    });
+    week.querySelectorAll(".progress-week-day").forEach(button=>{
+      button.classList.toggle("selected",button.dataset.date === key);
     });
     renderProgressDayEditor(metrics, editor, key);
   };
@@ -12418,8 +12819,8 @@ function renderProgressStudy(metrics){
     scroll.scrollTo({left:scroll.scrollWidth,behavior:"smooth"});
   },"progress-today-btn");
   actions.append(earlier,later,todayBtn);
-  head.appendChild(actions);
-  panel.appendChild(head);
+  timelineHead.appendChild(actions);
+  details.appendChild(timelineHead);
 
   metrics.timelineDays.forEach(day=>{
     const selected = day.key === selectedKey;
@@ -12437,20 +12838,33 @@ function renderProgressStudy(metrics){
     cell.addEventListener("click",()=>selectDay(day.key));
     scroll.appendChild(cell);
   });
-  panel.appendChild(scroll);
-  renderProgressDayEditor(metrics, editor, selectedKey);
-  panel.appendChild(editor);
 
-  requestAnimationFrame(()=>{
-    if(previousScroll !== null){
-      scroll.scrollLeft = previousScroll;
-      return;
-    }
-    const target = scroll.querySelector(".progress-day.selected") || scroll.querySelector(".progress-day.today");
-    if(target){
-      scroll.scrollLeft = Math.max(0, target.offsetLeft - (scroll.clientWidth - target.offsetWidth)/2);
-    }
+  metrics.weekDays.forEach(day=>{
+    const selected = day.key === selectedKey;
+    const cell = makeElement("button","progress-week-day"+(day.logged?" on":"")+(day.key===todayKey?" today":"")+(selected?" selected":""));
+    cell.type = "button";
+    cell.dataset.date = day.key;
+    const fullDate = day.date.toLocaleDateString([], {weekday:"long",day:"numeric",month:"long"});
+    const status = day.logged ? (day.minutes ? `${day.minutes} minutes studied` : "studied") : "not logged";
+    cell.setAttribute("aria-label",`${fullDate}: ${status}`);
+    cell.title = `${fullDate} — ${status}`;
+    const circle = makeElement("span","progress-week-circle");
+    if(day.logged) circle.innerHTML = '<svg class="ic"><use href="#i-check"/></svg>';
+    cell.appendChild(circle);
+    cell.appendChild(makeElement("span","progress-week-name",day.date.toLocaleDateString([], {weekday:"short"})));
+    cell.appendChild(makeElement("span","progress-week-date",day.date.toLocaleDateString([], {day:"numeric",month:"short"})));
+    cell.addEventListener("click",()=>{
+      details.hidden = false;
+      syncViewAll();
+      selectDay(day.key);
+      requestAnimationFrame(()=>editor.scrollIntoView({behavior:reduceMotion ? "auto" : "smooth",block:"nearest"}));
+    });
+    week.appendChild(cell);
   });
+
+  details.appendChild(scroll);
+  renderProgressDayEditor(metrics, editor, selectedKey);
+  details.appendChild(editor);
 
   const goal = progressWeeklyGoal();
   const goalRow = makeElement("div","progress-goal-row");
@@ -12470,13 +12884,37 @@ function renderProgressStudy(metrics){
     renderProgressBody();
   });
   goalRow.append(goalText,goalSelect);
-  panel.appendChild(goalRow);
+  details.appendChild(goalRow);
   const goalBar = makeElement("div","progress-bar progress-goal-bar");
   const goalFill = makeElement("div","progress-bar-fill");
   goalFill.style.width = progressPercent(Math.min(metrics.weekCount,goal),goal)+"%";
   goalBar.appendChild(goalFill);
-  panel.appendChild(goalBar);
-  return panel;
+  details.appendChild(goalBar);
+
+  viewAll.addEventListener("click",()=>{
+    details.hidden = !details.hidden;
+    syncViewAll();
+    if(details.hidden) return;
+    requestAnimationFrame(()=>{
+      const target = scroll.querySelector(".progress-day.selected") || scroll.querySelector(".progress-day.today");
+      if(target) scroll.scrollLeft = Math.max(0, target.offsetLeft - (scroll.clientWidth - target.offsetWidth)/2);
+      details.scrollIntoView({behavior:reduceMotion ? "auto" : "smooth",block:"nearest"});
+    });
+  });
+
+  card.append(week,details);
+
+  requestAnimationFrame(()=>{
+    if(previousScroll !== null){
+      scroll.scrollLeft = previousScroll;
+      return;
+    }
+    const target = scroll.querySelector(".progress-day.selected") || scroll.querySelector(".progress-day.today");
+    if(target){
+      scroll.scrollLeft = Math.max(0, target.offsetLeft - (scroll.clientWidth - target.offsetWidth)/2);
+    }
+  });
+  return card;
 }
 function renderProgressDayEditor(metrics, editor, dateKey){
   editor.replaceChildren();
@@ -12612,8 +13050,19 @@ function renderProgressChapter(subjectName,chapter,isCR,visibleTopics=chapter.to
   return details;
 }
 function renderProgressSyllabus(metrics){
-  const panel = makeElement("div","panel");
-  panel.appendChild(makeElement("h2","panel-title","Syllabus"));
+  const panel = makeElement("div","progress-card progress-subjects-card");
+  panel.id = "progressSubjectList";
+  const head = makeElement("div","progress-card-head");
+  const titleWrap = makeElement("div","progress-card-title-wrap");
+  const icon = makeElement("span","progress-card-icon");
+  icon.innerHTML = '<svg class="ic"><use href="#i-book-open"/></svg>';
+  const copy = makeElement("div");
+  copy.appendChild(makeElement("div","progress-card-title","Subjects"));
+  copy.appendChild(makeElement("div","progress-card-sub","Tap a subject to open its chapters and topics"));
+  titleWrap.append(icon,copy);
+  head.appendChild(titleWrap);
+  head.appendChild(makeElement("span","progress-card-link",`${metrics.completed}/${metrics.topics.length} done`));
+  panel.appendChild(head);
   const isCR = !!currentUser && isCRUser();
   if(isCR){
     const form = makeElement("div","progress-add-topic");
@@ -12865,51 +13314,86 @@ function renderProgressSyllabus(metrics){
   return panel;
 }
 function renderProgressMcq(metrics){
-  const details = makeElement("details","progress-mcq-details");
-  const summary = makeElement("summary","progress-mcq-summary");
-  summary.appendChild(makeElement("span","progress-mcq-summary-title","MCQ performance"));
-  summary.appendChild(makeElement("span","progress-mcq-summary-meta",
-    metrics.accuracy===null ? "No attempts yet" : metrics.accuracy+"% accuracy"));
-  details.appendChild(summary);
-  const body = makeElement("div","progress-mcq-body");
-  if(!metrics.attempts.length){
-    body.appendChild(makeElement("p","muted","No attempts yet."));
-    body.appendChild(makeButton("Open MCQ Practice",()=>openSection("mcq-practice"),"btn secondary"));
-    details.appendChild(body);
-    return details;
-  }
-  const stats = makeElement("div","progress-mcq-stats");
-  stats.append(
-    progressStatSmall("",metrics.accuracy===null?"—":metrics.accuracy+"%","Accuracy"),
-    progressStatSmall("",String(metrics.attempts.length),"Attempts"),
-    progressStatSmall("",String(metrics.totalQuestions),"Questions")
-  );
-  body.appendChild(stats);
-  const last = metrics.attempts[0];
-  if(last && last.completed_at){
-    body.appendChild(makeElement("p","muted",`Last attempt: ${last.score}/${last.total} on ${formatDate(last.completed_at)}.`));
-  }
+  const card = makeElement("div","progress-card progress-mcq-card");
+  const head = makeElement("div","progress-card-head");
+  const titleWrap = makeElement("div","progress-card-title-wrap");
+  const icon = makeElement("span","progress-card-icon");
+  icon.innerHTML = '<svg class="ic"><use href="#i-target"/></svg>';
+  const copy = makeElement("div");
+  copy.appendChild(makeElement("div","progress-card-title","MCQ Performance"));
+  copy.appendChild(makeElement("div","progress-card-sub","Topics needing more practice"));
+  titleWrap.append(icon,copy);
+  const viewDetails = makeElement("button","progress-card-link","View Details →");
+  viewDetails.type = "button";
+  viewDetails.setAttribute("aria-expanded","false");
+  viewDetails.setAttribute("aria-controls","progressMcqDetails");
+  head.append(titleWrap,viewDetails);
+  card.appendChild(head);
+
   const weak = [...metrics.topicStats.entries()]
     .map(([topic,row])=>({topic,...row,accuracy:progressPercent(row.correct,row.total)}))
     .filter(row=>row.total >= 2)
     .sort((a,b)=>a.accuracy-b.accuracy)
     .slice(0,4);
+  const chips = makeElement("div","progress-chips");
   if(weak.length){
-    body.appendChild(makeElement("h3","panel-title","Weak topics"));
-    const list = makeElement("div","progress-weak-list");
-    weak.forEach(item=>{
-      const row = makeElement("div","progress-weak-row");
-      row.appendChild(makeElement("span","",item.topic));
-      row.appendChild(makeElement("small","",`${item.accuracy}% · ${item.total} questions`));
-      list.appendChild(row);
-    });
-    body.appendChild(list);
+    weak.forEach(item=>chips.appendChild(makeElement("span","progress-chip",item.topic)));
+    const extra = Math.max(0, metrics.topicStats.size - weak.length);
+    if(extra) chips.appendChild(makeElement("span","progress-chip more",`+${extra} more`));
+  }else if(metrics.attempts.length){
+    chips.appendChild(makeElement("span","progress-chip muted","No weak topics yet"));
   }else{
-    body.appendChild(makeElement("p","muted","Answer at least two questions per topic to see weak areas."));
+    chips.appendChild(makeElement("span","progress-chip muted","No attempts yet"));
   }
-  body.appendChild(makeButton("Practice more MCQs",()=>openSection("mcq-practice"),"btn secondary"));
-  details.appendChild(body);
-  return details;
+  card.appendChild(chips);
+
+  const details = makeElement("div","progress-detail");
+  details.id = "progressMcqDetails";
+  details.hidden = true;
+  const stats = makeElement("div","progress-detail-stats");
+  [
+    [metrics.accuracy===null?"—":metrics.accuracy+"%","Accuracy"],
+    [String(metrics.attempts.length),"Attempts"],
+    [String(metrics.totalQuestions),"Questions"]
+  ].forEach(([value,label])=>{
+    const stat = makeElement("div","progress-mcq-stat");
+    stat.appendChild(makeElement("strong","",value));
+    stat.appendChild(makeElement("span","",label));
+    stats.appendChild(stat);
+  });
+  details.appendChild(stats);
+  if(!metrics.attempts.length){
+    details.appendChild(makeElement("p","muted","Answer a few questions to see your accuracy and weak topics."));
+  }else{
+    const last = metrics.attempts[0];
+    if(last && last.completed_at){
+      details.appendChild(makeElement("p","muted",`Last attempt: ${last.score}/${last.total} on ${formatDate(last.completed_at)}.`));
+    }
+    if(weak.length){
+      details.appendChild(makeElement("h3","panel-title","Weak topics"));
+      const list = makeElement("div","progress-weak-list");
+      weak.forEach(item=>{
+        const row = makeElement("div","progress-weak-row");
+        row.appendChild(makeElement("span","",item.topic));
+        row.appendChild(makeElement("small","",`${item.accuracy}% · ${item.total} questions`));
+        list.appendChild(row);
+      });
+      details.appendChild(list);
+    }else{
+      details.appendChild(makeElement("p","muted","Answer at least two questions per topic to see weak areas."));
+    }
+  }
+  const practice = makeButton("Practice more MCQs",()=>openSection("mcq-practice"),"btn full");
+  practice.style.marginTop = "10px";
+  details.appendChild(practice);
+  card.appendChild(details);
+
+  viewDetails.addEventListener("click",()=>{
+    details.hidden = !details.hidden;
+    viewDetails.textContent = details.hidden ? "View Details →" : "Hide ↑";
+    viewDetails.setAttribute("aria-expanded",details.hidden ? "false" : "true");
+  });
+  return card;
 }
 async function saveStudyLog(input,button,logDate=progressDateKey()){
   if(!currentUser) return;
