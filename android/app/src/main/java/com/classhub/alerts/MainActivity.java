@@ -26,7 +26,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.VideoView;
 
 import java.io.File;
 import java.net.URLDecoder;
@@ -79,7 +78,6 @@ public class MainActivity extends Activity {
 
     /* Opening video: plays the ClassHub intro animation, then the app opens. */
     private FrameLayout introBox;
-    private VideoView introVideo;
     private ImageView introPoster;
     private ScrollView scroll;
     private boolean introShown;
@@ -120,11 +118,6 @@ public class MainActivity extends Activity {
         introPoster.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         introBox.addView(introPoster);
-
-        introVideo = new VideoView(this);
-        introVideo.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        introBox.addView(introVideo);
 
         frame.addView(introBox, introLp);
 
@@ -233,15 +226,7 @@ public class MainActivity extends Activity {
         introPlaying = true;
         introBox.setVisibility(View.VISIBLE);
         introPoster.setVisibility(View.VISIBLE);
-        introVideo.setVisibility(View.VISIBLE);
-        String path = "android.resource://" + getPackageName() + "/raw/classhub_intro";
-        introVideo.setVideoURI(android.net.Uri.parse(path));
-        introVideo.setOnPreparedListener(mp -> {
-            introPoster.setVisibility(View.GONE);
-            introVideo.start();
-        });
-        introVideo.setOnCompletionListener(mp -> hideIntro());
-        // Fallback so the app always opens after the video (~4 s).
+        // Fallback so the app always opens after the intro (~4 s).
         ui.postDelayed(() -> hideIntro(), 4200);
     }
 
@@ -250,10 +235,6 @@ public class MainActivity extends Activity {
         introPlaying = false;
         introBox.setVisibility(View.GONE);
         introPoster.setVisibility(View.GONE);
-        if (introVideo != null) {
-            introVideo.stopPlayback();
-            introVideo = null;
-        }
         render();
     }
 
