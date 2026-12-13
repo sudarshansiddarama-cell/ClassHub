@@ -26,8 +26,8 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -65,6 +65,7 @@ public class WebActivity extends Activity {
     private boolean pageReady;
     private boolean loadFailed;
     private boolean leaving;
+    private boolean splashHidden;
     private long lastBackAt;
 
     private ValueCallback<Uri[]> fileCallback;
@@ -79,6 +80,8 @@ public class WebActivity extends Activity {
             return;
         }
 
+        getWindow().setStatusBarColor(Color.rgb(1, 0, 6));
+        getWindow().setNavigationBarColor(Color.rgb(1, 0, 6));
         buildUi();
         startAlerts();
         pendingUrl = normalizeUrl(getIntent().getStringExtra(EXTRA_URL));
@@ -99,19 +102,26 @@ public class WebActivity extends Activity {
         splash = new LinearLayout(this);
         splash.setOrientation(LinearLayout.VERTICAL);
         splash.setGravity(Gravity.CENTER);
-        splash.setBackgroundColor(Color.WHITE);
+        splash.setBackgroundColor(Color.rgb(1, 0, 6));
         splash.setClickable(true);
-        ProgressBar bar = new ProgressBar(this);
-        splash.addView(bar);
+
+        // The intro clip ends on this frame, so the splash continues it while the page loads.
+        ImageView introStill = new ImageView(this);
+        introStill.setImageResource(R.drawable.classhub_intro_end);
+        introStill.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        splash.addView(introStill, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
         TextView opening = new TextView(this);
         opening.setText("Opening ClassHub…");
-        opening.setTextSize(16);
-        opening.setTextColor(Color.rgb(21, 32, 45));
+        opening.setTextSize(14);
+        opening.setTextColor(Color.rgb(154, 163, 188));
         opening.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams openingLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        openingLp.topMargin = dp(14);
+        openingLp.bottomMargin = dp(26);
         splash.addView(opening, openingLp);
+
         root.addView(splash, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -296,13 +306,24 @@ public class WebActivity extends Activity {
     }
 
     private void hideSplash() {
-        if (splash != null) splash.setVisibility(View.GONE);
+        if (splash == null || splashHidden) return;
+        splashHidden = true;
         if (webView != null) webView.setVisibility(View.VISIBLE);
+        splash.animate().alpha(0f).setDuration(220).withEndAction(() -> {
+            if (splash != null) {
+                splash.setVisibility(View.GONE);
+                splash.setAlpha(1f);
+            }
+        }).start();
+        getWindow().setStatusBarColor(Color.rgb(11, 107, 203));
+        getWindow().setNavigationBarColor(Color.WHITE);
     }
 
     private void showError(String message, boolean retry) {
         if (isFinishing()) return;
         if (splash != null) splash.setVisibility(View.GONE);
+        getWindow().setStatusBarColor(Color.rgb(11, 107, 203));
+        getWindow().setNavigationBarColor(Color.WHITE);
         errorText.setText(message);
         retryBtn.setVisibility(retry ? View.VISIBLE : View.GONE);
         errorBox.setVisibility(View.VISIBLE);
@@ -311,8 +332,12 @@ public class WebActivity extends Activity {
     private void retry() {
         if (webView == null) return;
         errorBox.setVisibility(View.GONE);
+        splashHidden = false;
+        splash.setAlpha(1f);
         splash.setVisibility(View.VISIBLE);
         webView.setVisibility(View.INVISIBLE);
+        getWindow().setStatusBarColor(Color.rgb(1, 0, 6));
+        getWindow().setNavigationBarColor(Color.rgb(1, 0, 6));
         injected = false;
         postInjectionLoaded = false;
         pageReady = false;

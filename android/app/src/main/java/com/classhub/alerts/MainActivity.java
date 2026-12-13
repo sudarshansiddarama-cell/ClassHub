@@ -18,12 +18,17 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.InputType;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.VideoView;
 
 import java.io.File;
 import java.net.URLDecoder;
@@ -61,8 +66,6 @@ public class MainActivity extends Activity {
 
     private boolean launching;
     private boolean autoOpened;
-    private boolean awaitingNotif;
-    private boolean pumpQueued;
     private boolean profileFetched;
     private long profileAt;
     private boolean hasClass;
@@ -74,18 +77,29 @@ public class MainActivity extends Activity {
     private File pendingUpdateApk;
     private boolean installerLaunched;
 
+    /* Opening screen: plays the ClassHub intro, then opens the app. */
+    private FrameLayout introBox;
+    private VideoView introVideo;
+    private boolean introPlaying;
+    private UpdateManager.UpdateInfo pendingUpdate;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         store = new SessionStore(this);
         buildUi();
+        if (savedInstanceState == null) startIntro();
         handleAuthIntent(getIntent());
         applyHomeStatus(getIntent());
     }
 
     private void buildUi() {
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(Color.WHITE);
+
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Color.WHITE);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(22), dp(26), dp(22), dp(32));
@@ -187,7 +201,107 @@ public class MainActivity extends Activity {
 
         root.addView(text("For reliable alerts on Vivo/Android: allow notifications, allow DND override (so alerts can come through Do Not Disturb), exempt battery use, and enable Autostart for ClassHub. Keep notification volume up.", 12, COLOR_MUTED, false));
 
-        setContentView(scroll);
+        frame.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        introBox = new FrameLayout(this);
+        introBox.setBackgroundColor(Color.rgb(1, 0, 6));
+        introBox.setClickable(true);
+        introBox.setOnClickListener(v -> finishIntro());
+        introBox.setVisibility(View.GONE);
+
+        introVideo = new VideoView(this);
+        introVideo.setBackgroundColor(Color.rgb(1, 0, 6));
+        introBox.addView(introVideo, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        frame.addView(introBox, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        setContentView(frame);
+    }
+
+    /* Opening screen: play the ClassHub intro clip, then open the app. */
+    private void startIntro() {
+        introPlaying = true;
+        introBox.setVisibility(View.VISIBLE);
+        setIntroBarsHidden(true);
+        try {
+            Uri uri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.classhub_intro);
+            introVideo.setVideoURI(uri);
+            introVideo.setOnPreparedListener(mp -> {
+                mp.setVolume(0f, 0f);
+                introVideo.start();
+            });
+            introVideo.setOnCompletionListener(mp -> finishIntro());
+            introVideo.setOnErrorListener((mp, what, extra) -> {
+                finishIntro();
+                return true;
+            });
+        } catch (Exception e) {
+            finishIntro();
+            return;
+        }
+        // Safety net in case the decoder never reports completion.
+        ui.postDelayed(this::finishIntro, 6500);
+    }
+
+    private void finishIntro() {
+        if (!introPlaying) return;
+        introPlaying = false;
+
+        if (!store.isLoggedIn()) {
+            hideIntro();
+            render();
+            return;
+        }
+
+        if (pendingUpdate != null) {
+            UpdateManager.UpdateInfo info = pendingUpdate;
+            pendingUpdate = null;
+            showUpdateDialog(info);
+            return;
+        }
+
+        // Keep the logo on screen while the version check started with the intro finishes.
+        if (updateChecking) return;
+
+        maybeAutoLaunch();
+    }
+
+    private void hideIntro() {
+        setIntroBarsHidden(false);
+        if (introBox != null) introBox.setVisibility(View.GONE);
+        if (introVideo != null) {
+            try {
+                introVideo.stopPlayback();
+            } catch (Exception ignored) {
+                // The clip already finished.
+            }
+        }
+    }
+
+    private void setIntroBarsHidden(boolean hidden) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller == null) return;
+            if (hidden) {
+                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                controller.setSystemBarsBehavior(
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            } else {
+                controller.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+            }
+        } else {
+            View decor = getWindow().getDecorView();
+            if (hidden) {
+                decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+            } else {
+                decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            }
+        }
     }
 
     @Override
@@ -226,11 +340,7 @@ public class MainActivity extends Activity {
         if (!profileFetched || System.currentTimeMillis() - profileAt > 60_000L) {
             fetchProfile();
         }
-        if (launching) {
-            schedulePermissions();
-        } else if (!autoOpened) {
-            maybeAutoLaunch();
-        }
+        if (!autoOpened) maybeAutoLaunch();
     }
 
     private void checkForUpdates() {
@@ -249,6 +359,9 @@ public class MainActivity extends Activity {
                 updateChecked = true;
                 if (info == null) {
                     maybeAutoLaunch();
+                } else if (introPlaying) {
+                    // Do not cover the intro with the update prompt; show it after the clip.
+                    pendingUpdate = info;
                 } else {
                     showUpdateDialog(info);
                 }
@@ -257,7 +370,7 @@ public class MainActivity extends Activity {
     }
 
     private void maybeAutoLaunch() {
-        if (!store.isLoggedIn() || autoOpened || launching) return;
+        if (!store.isLoggedIn() || autoOpened || launching || introPlaying) return;
         if (!updateChecked || updateChecking || updatePromptShowing) return;
         startLaunchFlow();
     }
@@ -403,9 +516,7 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQ_NOTIF) {
-            awaitingNotif = false;
             render();
-            if (launching) schedulePermissions();
         }
     }
 
@@ -554,7 +665,7 @@ public class MainActivity extends Activity {
         store.initBaseline();
         store.clearVerifier();
         profileFetched = false;
-        setStatus("Signed in. Setting up alerts…", false);
+        setStatus("Signed in. Opening ClassHub…", false);
         render();
         startAlerts();
         fetchProfile();
@@ -570,51 +681,13 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Already signed in: ask for the alert permissions, then go straight into ClassHub. */
+    /** Already signed in: open ClassHub directly — no permission screens on launch. */
     private void startLaunchFlow() {
-        if (launching || autoOpened || !store.isLoggedIn()) return;
+        if (launching || autoOpened || !store.isLoggedIn() || introPlaying) return;
         launching = true;
         authBox.setVisibility(View.GONE);
         signedBox.setVisibility(View.GONE);
-        setStatus("Setting up ClassHub — allow the prompts to keep alerts working.", false);
-        advancePermissions();
-    }
-
-    private void schedulePermissions() {
-        if (pumpQueued) return;
-        pumpQueued = true;
-        ui.postDelayed(() -> {
-            pumpQueued = false;
-            advancePermissions();
-        }, 400);
-    }
-
-    private void advancePermissions() {
-        if (!launching || autoOpened || awaitingNotif || isFinishing()) return;
-
-        if (Build.VERSION.SDK_INT >= 33
-                && !permAsked("notifications")
-                && !notificationsAllowed()) {
-            markPermAsked("notifications");
-            awaitingNotif = true;
-            setStatus("Allow notifications so ClassHub alerts can ring.", false);
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
-            return;
-        }
-
-        if (!permAsked("dnd") && !dndAllowed()) {
-            markPermAsked("dnd");
-            setStatus("Allow ClassHub under Do Not Disturb access.", false);
-            if (openDndSettings()) return;
-        }
-
-        if (!permAsked("battery") && !batteryAllowed()) {
-            markPermAsked("battery");
-            setStatus("Allow ClassHub to keep running in the background.", false);
-            if (requestBatteryExemption()) return;
-        }
-
-        launching = false;
+        setStatus("Opening ClassHub…", false);
         openClassHub();
     }
 
@@ -730,6 +803,7 @@ public class MainActivity extends Activity {
             return;
         }
         autoOpened = true;
+        hideIntro();
         startActivity(new Intent(this, WebActivity.class));
         finish();
     }
