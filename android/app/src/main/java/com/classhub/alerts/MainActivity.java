@@ -235,7 +235,7 @@ public class MainActivity extends Activity {
         introPoster.setVisibility(View.VISIBLE);
         introVideo.setVisibility(View.VISIBLE);
         String path = "android.resource://" + getPackageName() + "/raw/classhub_intro";
-        introVideo.setVideoUri(android.net.Uri.parse(path));
+        introVideo.setVideoURI(android.net.Uri.parse(path));
         introVideo.setOnPreparedListener(mp -> {
             introPoster.setVisibility(View.GONE);
             introVideo.start();
