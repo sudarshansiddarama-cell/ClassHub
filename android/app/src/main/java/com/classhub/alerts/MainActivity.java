@@ -8,7 +8,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -18,17 +17,15 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.InputType;
-import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.widget.VideoView;
 
 import java.io.File;
 import java.net.URLDecoder;
@@ -79,10 +76,9 @@ public class MainActivity extends Activity {
     private File pendingUpdateApk;
     private boolean installerLaunched;
 
-    /* Opening screen: shows the ClassHub intro poster for a few seconds,
-       then opens the app directly. */
+    /* Opening screen: plays the ClassHub intro video, then opens the app directly. */
     private FrameLayout introBox;
-    private ImageView introPoster;
+    private VideoView introVideo;
     private boolean introPlaying;
 
     @Override
@@ -114,12 +110,10 @@ public class MainActivity extends Activity {
         FrameLayout.LayoutParams introLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
 
-        introPoster = new ImageView(this);
-        introPoster.setBackground(new ColorDrawable(Color.rgb(1, 0, 6)));
-        introPoster.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        introPoster.setLayoutParams(new FrameLayout.LayoutParams(
+        introVideo = new VideoView(this);
+        introVideo.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        introBox.addView(introPoster);
+        introBox.addView(introVideo);
 
         frame.addView(introBox, introLp);
 
@@ -222,12 +216,15 @@ public class MainActivity extends Activity {
         setContentView(frame);
     }
 
-    /* Opening screen: show the ClassHub intro poster, then open the app directly. */
+    /* Opening screen: play the ClassHub intro video, then open the app directly. */
     private void startIntro() {
         introPlaying = true;
         introBox.setVisibility(View.VISIBLE);
-        introPoster.setVisibility(View.VISIBLE);
-        // Fallback so the app always opens after the intro (~4 s).
+        introVideo.setVisibility(View.VISIBLE);
+        String path = "android.resource://" + getPackageName() + "/raw/classhub_intro";
+        introVideo.setVideoURI(android.net.Uri.parse(path));
+        introVideo.setOnCompletionListener(mp -> hideIntro());
+        // Fallback so the app always opens after the video (~4 s).
         ui.postDelayed(() -> hideIntro(), 4200);
     }
 
@@ -235,7 +232,11 @@ public class MainActivity extends Activity {
         if (isFinishing()) return;
         introPlaying = false;
         introBox.setVisibility(View.GONE);
-        introPoster.setVisibility(View.GONE);
+        introVideo.setVisibility(View.GONE);
+        if (introVideo != null) {
+            introVideo.stopPlayback();
+            introVideo = null;
+        }
         if (store.isLoggedIn()) {
             // Signed in: go straight into ClassHub after the intro.
             startLaunchFlow();
