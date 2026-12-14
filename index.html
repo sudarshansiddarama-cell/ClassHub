@@ -2002,6 +2002,47 @@ body.sheet-open{overflow:hidden}
   .more-panel{border:1px solid var(--border);border-radius:12px}
 }
 
+/* ---------- TOPIC SEARCH SUBJECT PICKER ---------- */
+.topic-sheet{
+  position:fixed;inset:0;z-index:96;display:none;align-items:flex-end;justify-content:center;
+  background:rgba(0,0,0,.6);
+}
+.topic-sheet.open{display:flex}
+.topic-panel{
+  width:100%;max-width:520px;background:var(--surface);border:1px solid var(--border);border-bottom:0;
+  border-radius:12px 12px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));
+  box-shadow:none;animation:fadeIn .12s ease;
+}
+.topic-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.topic-title{font-size:14px;font-weight:500;margin:0}
+.topic-sub{font-size:11.5px;color:var(--muted2);margin:0 0 12px;line-height:1.4}
+.topic-quick{display:flex;gap:6px;margin-bottom:10px}
+.topic-quick-btn{flex:1;min-height:34px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text);font-size:10.5px;font-weight:500;cursor:pointer}
+.topic-quick-btn:hover{background:var(--surface-hover);border-color:var(--border-strong)}
+.topic-quick-btn.topic-quick-btn-clear{color:var(--red)}
+.topic-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.topic-subject{
+  display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:8px 10px;
+  border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text);
+  font-size:12px;cursor:pointer;text-align:left;
+}
+.topic-subject:hover{border-color:var(--border-strong);background:var(--surface-hover)}
+.topic-subject.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.topic-subject .ic{color:var(--muted);flex-shrink:0;width:16px;height:16px}
+.topic-subject.selected .ic{color:var(--accent)}
+.topic-foot{display:flex;align-items:center;justify-content:space-between}
+.topic-count{font-size:11px;color:var(--muted2);font-family:var(--font-mono)}
+.topic-filter-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 0}
+.topic-filter-label{font-size:10px;color:var(--muted2);font-family:var(--font-mono)}
+.topic-filter-chip{display:flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--border);border-radius:999px;background:var(--surface-hover);font-size:10.5px;color:var(--text)}
+.topic-filter-chip-name{white-space:nowrap}
+.topic-filter-chip-rm{width:18px;height:18px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted2);font-size:12px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.topic-filter-chip-rm:hover{color:var(--red);border-color:var(--red)}
+@media(min-width:700px){
+  .topic-sheet{align-items:center;padding:20px}
+  .topic-panel{border:1px solid var(--border);border-radius:12px}
+}
+
 /* ---------- UPLOAD PROGRESS ---------- */
 #uploadProgress{
   position:fixed;left:12px;right:12px;bottom:calc(var(--nav-h) + 12px + env(safe-area-inset-bottom));
@@ -2769,10 +2810,22 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
   transition:background-color .15s,border-color .15s;
 }
 .dash-search:hover{background:var(--dash-hover);border-color:var(--dash-border-strong)}
-.dash-search-ic,
-.dash-search-filter{display:grid;place-items:center;flex:0 0 auto;color:var(--dash-ink)}
+.dash-search-ic{display:grid;place-items:center;flex:0 0 auto;color:var(--dash-ink)}
 .dash-search-ic .ic{width:clamp(20px,5.2vw,24px);height:clamp(20px,5.2vw,24px);stroke-width:1.7}
-.dash-search-filter .ic{width:clamp(19px,5vw,22px);height:clamp(19px,5vw,22px)}
+.dash-search-filter-btn{
+  display:grid;place-items:center;flex:0 0 auto;
+  width:clamp(48px,14vw,60px);
+  min-height:clamp(50px,13vw,62px);
+  border:1px solid var(--dash-border);
+  border-radius:999px;
+  background:var(--dash-surface);
+  color:var(--dash-ink);
+  cursor:pointer;
+}
+.dash-search-filter-btn:hover{background:var(--dash-hover);border-color:var(--dash-border-strong)}
+.dash-search-filter-btn .ic{width:clamp(19px,5vw,22px);height:clamp(19px,5vw,22px)}
+.dash-search-row{display:flex;gap:clamp(8px,2vw,12px);align-items:center}
+.dash-search-row .dash-search{width:auto;flex:1;min-width:0}
 .dash-search-text{
   flex:1;
   min-width:0;
@@ -3196,12 +3249,16 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
           </div>
         </section>
 
-        <!-- Search -->
-        <button class="dash-search" type="button" onclick="openSection('search')" aria-label="Search notes, papers and topics">
-          <span class="dash-search-ic" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
-          <span class="dash-search-text">Search notes, papers, topics&hellip;</span>
-          <span class="dash-search-filter" aria-hidden="true"><svg class="ic"><use href="#i-sliders"/></svg></span>
-        </button>
+        <!-- Search + subject filter (opens Topic Search) -->
+        <div class="dash-search-row">
+          <button class="dash-search" type="button" onclick="openSection('search')" aria-label="Search notes, papers and topics">
+            <span class="dash-search-ic" aria-hidden="true"><svg class="ic"><use href="#i-search"/></svg></span>
+            <span class="dash-search-text">Search notes, papers, topics&hellip;</span>
+          </button>
+          <button class="dash-search-filter-btn" type="button" onclick="openTopicSubjectPicker()" aria-label="Filter topic search by subject" aria-haspopup="dialog" aria-expanded="false" aria-controls="topicSubjectSheet">
+            <svg class="ic"><use href="#i-sliders"/></svg>
+          </button>
+        </div>
 
         <!-- Today at a glance -->
         <button class="dash-card dash-card-wide tone-timetable" type="button" onclick="openSection('timetable')" aria-labelledby="homeTodayLabel">
@@ -3313,10 +3370,31 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
           <input id="topicSearchInput" class="field" aria-label="Search all books and test papers" placeholder="e.g. rasa, tridosha, charaka samhita…" onkeydown="if(event.key==='Enter')runTopicSearch()">
         </div>
         <button class="btn full" onclick="runTopicSearch()"><svg class="ic ic-sm"><use href="#i-search"/></svg>Search all books</button>
+        <div id="topicSearchFilters" class="topic-filter-bar" aria-label="Active subject filters"></div>
         <div id="topicSearchStatus" class="status" aria-live="polite"></div>
       </div>
       <div id="topicSearchResults"></div>
     </section>
+
+    <!-- TOPIC SEARCH SUBJECT PICKER -->
+    <div id="topicSubjectSheet" class="topic-sheet" role="dialog" aria-modal="true" aria-labelledby="topicSubjectTitle" aria-hidden="true">
+      <div class="topic-panel">
+        <div class="topic-head">
+          <h2 class="topic-title" id="topicSubjectTitle">Filter by subject</h2>
+          <button class="icon-btn" type="button" onclick="closeTopicSubjectPicker()" aria-label="Close filter"><svg class="ic"><use href="#i-close"/></svg></button>
+        </div>
+        <p class="topic-sub">Choose one or more subjects. Results match any selected subject; test papers without a subject are hidden while a filter is active.</p>
+        <div class="topic-quick">
+          <button class="topic-quick-btn" type="button" onclick="selectAllTopicSubjects()">All</button>
+          <button class="topic-quick-btn topic-quick-btn-clear" type="button" onclick="clearTopicSubjects()">Clear</button>
+        </div>
+        <div id="topicSubjectList" class="topic-list"></div>
+        <div class="topic-foot">
+          <span id="topicSubjectCount" class="topic-count">0 selected</span>
+          <button class="btn secondary" type="button" onclick="closeTopicSubjectPicker()">Done</button>
+        </div>
+      </div>
+    </div>
 
     <!-- NOTES -->
     <section id="notes" class="page">
@@ -4013,6 +4091,8 @@ let accountsRequestVersion = 0;
 let topicSearchRequestVersion = 0;
 let selectedNoteSubject = null;
 let selectedNoteSubcategory = null;
+/* Subject names currently selected in the Topic Search filter (empty = no filter). */
+let topicSubjectFilters = new Set();
 let selectedTestCategory = null;
 let selectedTestFolder = null;
 let selectedTestPath = [];
@@ -4267,6 +4347,106 @@ document.addEventListener("keydown", event=>{
   const sheet = document.getElementById("moreSheet");
   if(!sheet || !sheet.classList.contains("open")) return;
   if(event.key === "Escape"){ event.preventDefault(); closeMoreSheet(); }
+  if(event.key === "Tab") trapFocus(event, sheet);
+});
+
+/* ================= TOPIC SEARCH SUBJECT FILTER ================= */
+let topicSheetLastFocus = null;
+function openTopicSubjectPicker(){
+  openSection("search");
+  const sheet = document.getElementById("topicSubjectSheet");
+  if(!sheet) return;
+  topicSheetLastFocus = document.activeElement;
+  sheet.classList.add("open");
+  sheet.setAttribute("aria-hidden","false");
+  document.body.classList.add("sheet-open");
+  document.querySelector('[aria-controls="topicSubjectSheet"]')?.setAttribute("aria-expanded","true");
+  renderTopicSubjectPicker();
+  renderTopicSearchFilters();
+  setTimeout(()=>sheet.querySelector(".topic-subject")?.focus() || sheet.querySelector(".icon-btn")?.focus(), 0);
+}
+function closeTopicSubjectPicker(restoreFocus=true){
+  const sheet = document.getElementById("topicSubjectSheet");
+  if(!sheet || !sheet.classList.contains("open")) return;
+  sheet.classList.remove("open");
+  sheet.setAttribute("aria-hidden","true");
+  document.body.classList.remove("sheet-open");
+  document.querySelector('[aria-controls="topicSubjectSheet"]')?.setAttribute("aria-expanded","false");
+  if(restoreFocus && topicSheetLastFocus && topicSheetLastFocus.focus) topicSheetLastFocus.focus();
+}
+function renderTopicSubjectPicker(){
+  const list = document.getElementById("topicSubjectList");
+  const countEl = document.getElementById("topicSubjectCount");
+  if(!list) return;
+  list.replaceChildren();
+  noteSubjects.forEach(subject=>{
+    const sel = topicSubjectFilters.has(subject.name);
+    const btn = makeElement("button","topic-subject" + (sel?" selected":""));
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", sel?"true":"false");
+    btn.setAttribute("aria-label", escapeHtml(subject.name) + (sel?", selected. Tap to remove":"") + ". Tap to toggle");
+    const label = makeElement("span","", subject.name);
+    const tick = makeElement("svg","ic");
+    tick.innerHTML = '<use href="#i-check"/>';
+    btn.append(label, tick);
+    btn.addEventListener("click",()=>toggleTopicSubject(subject.name));
+    list.appendChild(btn);
+  });
+  countEl.textContent = topicSubjectFilters.size + " selected";
+}
+function toggleTopicSubject(name){
+  if(topicSubjectFilters.has(name)) topicSubjectFilters.delete(name);
+  else topicSubjectFilters.add(name);
+  renderTopicSubjectPicker();
+  renderTopicSearchFilters();
+  maybeRunFilteredTopicSearch();
+}
+function selectAllTopicSubjects(){
+  noteSubjects.forEach(s=>topicSubjectFilters.add(s.name));
+  renderTopicSubjectPicker();
+  renderTopicSearchFilters();
+  maybeRunFilteredTopicSearch();
+}
+function clearTopicSubjects(){
+  topicSubjectFilters.clear();
+  renderTopicSubjectPicker();
+  renderTopicSearchFilters();
+  maybeRunFilteredTopicSearch();
+}
+function maybeRunFilteredTopicSearch(){
+  const input = document.getElementById("topicSearchInput");
+  if(input && input.value && input.value.trim().length >= 2) runTopicSearch();
+}
+function renderTopicSearchFilters(){
+  const bar = document.getElementById("topicSearchFilters");
+  if(!bar) return;
+  if(!topicSubjectFilters.size){ bar.style.display="none"; bar.replaceChildren(); return; }
+  bar.style.display="flex";
+  bar.replaceChildren();
+  bar.appendChild(makeElement("span","topic-filter-label","Filtering by:"));
+  [...topicSubjectFilters].sort().forEach(name=>{
+    const chip = makeElement("span","topic-filter-chip");
+    chip.appendChild(makeElement("span","topic-filter-chip-name", name));
+    const rm = makeElement("button","topic-filter-chip-rm","×");
+    rm.type = "button";
+    rm.setAttribute("aria-label","Remove "+escapeHtml(name));
+    rm.addEventListener("click",()=>{
+      topicSubjectFilters.delete(name);
+      renderTopicSubjectPicker();
+      renderTopicSearchFilters();
+      runTopicSearch();
+    });
+    chip.appendChild(rm);
+    bar.appendChild(chip);
+  });
+}
+document.getElementById("topicSubjectSheet")?.addEventListener("click", event=>{
+  if(event.target && event.target.id === "topicSubjectSheet") closeTopicSubjectPicker();
+});
+document.addEventListener("keydown", event=>{
+  const sheet = document.getElementById("topicSubjectSheet");
+  if(!sheet || !sheet.classList.contains("open")) return;
+  if(event.key === "Escape"){ event.preventDefault(); closeTopicSubjectPicker(); }
   if(event.key === "Tab") trapFocus(event, sheet);
 });
 
@@ -5881,6 +6061,14 @@ async function runTopicSearch(){
     if(requestVersion !== topicSearchRequestVersion) return;
   }
 
+  /* apply subject filter — hide unselected subjects; subject-less rows
+     (test papers) are excluded while a subject filter is active. */
+  if(topicSubjectFilters.size){
+    for(const [id,row] of found){
+      if(!row.subject || !topicSubjectFilters.has(row.subject)) found.delete(id);
+    }
+  }
+
   resultsBox.replaceChildren();
   if(!anyOk){
     console.error("Topic search:", lastError);
@@ -5903,8 +6091,9 @@ async function runTopicSearch(){
     return;
   }
 
+  const filterNote = topicSubjectFilters.size ? ` · filtered by ${topicSubjectFilters.size} subject${topicSubjectFilters.size===1?"":"s"}` : "";
   setStatus("topicSearchStatus",
-    `${totalHits} match${totalHits===1?"":"es"} for “${query}” in ${books.length} book${books.length===1?"":"s"}. Tap a result to open that page.`,
+    `${totalHits} match${totalHits===1?"":"es"} for “${query}” in ${books.length} book${books.length===1?"":"s"}. Tap a result to open that page.${filterNote}`,
     "success");
 
   books.forEach(book=>resultsBox.appendChild(buildBookResultCard(book, query)));
