@@ -110,7 +110,7 @@ public class WebActivity extends Activity {
 
         // Freeze the intro animation on its last frame so the logo does not
         // move, resize, or switch to a different image while the page loads.
-        splash.addView(new IntroGifView(this, R.raw.classhub_intro),
+        splash.addView(new IntroAnimationView(this),
                 new FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 

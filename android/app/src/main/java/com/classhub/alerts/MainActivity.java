@@ -18,6 +18,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.InputType;
 import android.view.View;
@@ -84,9 +85,11 @@ public class MainActivity extends Activity {
     /* Opening screen: plays the ClassHub intro, then opens the app. */
     private FrameLayout introBox;
     private ScrollView homeScroll;
-    private IntroGifView introAnimation;
+    private IntroAnimationView introAnimation;
     private MediaPlayer introSound;
     private boolean introPlaying;
+    private boolean introAnimationDone;
+    private boolean introSoundDone;
     private UpdateManager.UpdateInfo pendingUpdate;
 
     @Override
@@ -227,23 +230,35 @@ public class MainActivity extends Activity {
     /* Opening screen: play the ClassHub intro animation, then open the app. */
     private void startIntro() {
         introPlaying = true;
+        introAnimationDone = false;
+        introSoundDone = true;
         introBox.setVisibility(View.VISIBLE);
         // Signed-in launches never need the sign-in / permission page behind the intro.
         if (store.isLoggedIn() && homeScroll != null) {
             homeScroll.setVisibility(View.INVISIBLE);
         }
         setIntroBarsHidden(true);
-        introAnimation = new IntroGifView(this, R.raw.classhub_intro, this::finishIntro);
+
+        // Prepare the sound before the first frame so playback and animation
+        // start together and the clip is never cut off by the hand-off.
+        prepareIntroSound();
+        introAnimation = new IntroAnimationView(this, this::onIntroAnimationFinished);
         introBox.addView(introAnimation, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        playIntroSound();
-        // Safety net in case the animation never reports completion.
-        ui.postDelayed(this::finishIntro, 6500);
+
+        // The sound is already prepared, so both can start from one timestamp.
+        long startAt = SystemClock.uptimeMillis();
+        introAnimation.startAt(startAt);
+        startIntroSound();
+
+        // Safety net in case the animation or the sound never reports completion.
+        ui.postDelayed(this::finishIntro, 9000);
     }
 
-    /** Soft neon shimmer + chime that lands when the logo locks in. */
-    private void playIntroSound() {
+    /** Preloads the intro sound so it can start with the first animation frame. */
+    private void prepareIntroSound() {
         releaseIntroSound();
+        introSoundDone = true;
         // Like a notification, stay quiet while the phone is silenced.
         AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
         if (audio != null && audio.getRingerMode() == AudioManager.RINGER_MODE_SILENT) return;
@@ -255,11 +270,43 @@ public class MainActivity extends Activity {
             introSound = MediaPlayer.create(this, R.raw.classhub_intro_sound, attrs, 0);
             if (introSound == null) return;
             introSound.setVolume(0.6f, 0.6f);
-            introSound.setOnCompletionListener(mp -> releaseIntroSound());
-            introSound.start();
+            introSound.setOnCompletionListener(mp -> {
+                introSoundDone = true;
+                maybeFinishIntro();
+            });
+            introSound.setOnErrorListener((mp, what, extra) -> {
+                introSoundDone = true;
+                maybeFinishIntro();
+                return true;
+            });
+            introSoundDone = false;
         } catch (Exception e) {
             releaseIntroSound();
+            introSoundDone = true;
         }
+    }
+
+    private void startIntroSound() {
+        if (introSound == null) {
+            introSoundDone = true;
+            return;
+        }
+        try {
+            introSound.start();
+        } catch (Exception e) {
+            introSoundDone = true;
+            releaseIntroSound();
+        }
+    }
+
+    private void onIntroAnimationFinished() {
+        introAnimationDone = true;
+        maybeFinishIntro();
+    }
+
+    private void maybeFinishIntro() {
+        if (!introPlaying || !introAnimationDone || !introSoundDone) return;
+        finishIntro();
     }
 
     private void releaseIntroSound() {
