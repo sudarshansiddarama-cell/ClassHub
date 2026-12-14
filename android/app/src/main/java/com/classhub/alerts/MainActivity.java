@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
 
     private void buildUi() {
         FrameLayout frame = new FrameLayout(this);
-        frame.setBackgroundColor(Color.rgb(1, 0, 6));
+        frame.setBackgroundColor(Color.rgb(0, 1, 8));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -209,7 +209,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         introBox = new FrameLayout(this);
-        introBox.setBackgroundColor(Color.rgb(1, 0, 6));
+        introBox.setBackgroundColor(Color.rgb(0, 1, 8));
         introBox.setClickable(true);
         introBox.setOnClickListener(v -> finishIntro());
         introBox.setVisibility(View.GONE);

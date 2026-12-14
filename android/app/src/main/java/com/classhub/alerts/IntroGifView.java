@@ -3,7 +3,10 @@ package com.classhub.alerts;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.LinearGradient;
 import android.graphics.Movie;
+import android.graphics.Paint;
+import android.graphics.Shader;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -23,14 +26,27 @@ final class IntroGifView extends View {
 
     private static final long FRAME_MS = 16L;
     private static final long HOLD_MS = 500L;
-    private static final int BACKGROUND = Color.rgb(1, 0, 6);
+    /* Exact background colour of the GIF's border. */
+    private static final int BACKGROUND = Color.rgb(0, 1, 8);
+    private static final int TRANSPARENT = Color.argb(0, 0, 1, 8);
 
     private final Movie movie;
     private final long durationMs;
     private final long startedAt;
     private final Listener listener;
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Paint featherPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private boolean finished;
+
+    /* Cached geometry so the edge feather does not allocate every frame. */
+    private float left;
+    private float top;
+    private float scale;
+    private float feather;
+    private Shader fadeTop;
+    private Shader fadeBottom;
+    private Shader fadeLeft;
+    private Shader fadeRight;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -89,26 +105,68 @@ final class IntroGifView extends View {
     }
 
     @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        updateGeometry();
+    }
+
+    /**
+     * Matches the old splash image: the GIF is drawn at its native pixel size
+     * (no upscaling) and centred on the screen. The outer edge is feathered so
+     * the GIF's rectangular boundary blends into the background instead of
+     * looking like a small video.
+     */
+    private void updateGeometry() {
+        if (movie == null || getWidth() <= 0 || getHeight() <= 0) return;
+
+        scale = Math.min(1f, Math.min(getWidth() / (float) movie.width(),
+                getHeight() / (float) movie.height()));
+        left = (getWidth() - movie.width() * scale) / 2f;
+        top = (getHeight() - movie.height() * scale) / 2f;
+
+        float right = left + movie.width() * scale;
+        float bottom = top + movie.height() * scale;
+        float density = getResources().getDisplayMetrics().density;
+        float size = Math.round(22 * density);
+        feather = Math.min(size, Math.min(right - left, bottom - top) / 5f);
+
+        fadeTop = new LinearGradient(left, top, left, top + feather,
+                BACKGROUND, TRANSPARENT, Shader.TileMode.CLAMP);
+        fadeBottom = new LinearGradient(left, bottom, left, bottom - feather,
+                BACKGROUND, TRANSPARENT, Shader.TileMode.CLAMP);
+        fadeLeft = new LinearGradient(left, top, left + feather, top,
+                BACKGROUND, TRANSPARENT, Shader.TileMode.CLAMP);
+        fadeRight = new LinearGradient(right, top, right - feather, top,
+                BACKGROUND, TRANSPARENT, Shader.TileMode.CLAMP);
+    }
+
+    @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         canvas.drawColor(BACKGROUND);
         if (movie == null) return;
+        if (fadeTop == null) updateGeometry();
 
         long elapsed = SystemClock.uptimeMillis() - startedAt;
         movie.setTime((int) Math.min(elapsed, durationMs));
 
-        // Match the old splash image exactly: ImageView CENTER_INSIDE keeps
-        // the GIF at its native pixel size instead of stretching it to fill
-        // the screen width. Centre it on the black background.
-        float scale = Math.min(1f, Math.min(getWidth() / (float) movie.width(),
-                getHeight() / (float) movie.height()));
-        float left = (getWidth() - movie.width() * scale) / 2f;
-        float top = (getHeight() - movie.height() * scale) / 2f;
         canvas.save();
         canvas.translate(left, top);
         canvas.scale(scale, scale);
         movie.draw(canvas, 0, 0);
         canvas.restore();
+
+        // Fade the animation's rectangle into the black background.
+        float right = left + movie.width() * scale;
+        float bottom = top + movie.height() * scale;
+        featherPaint.setShader(fadeTop);
+        canvas.drawRect(left, top, right, top + feather, featherPaint);
+        featherPaint.setShader(fadeBottom);
+        canvas.drawRect(left, bottom - feather, right, bottom, featherPaint);
+        featherPaint.setShader(fadeLeft);
+        canvas.drawRect(left, top, left + feather, bottom, featherPaint);
+        featherPaint.setShader(fadeRight);
+        canvas.drawRect(right - feather, top, right, bottom, featherPaint);
     }
 
     void stop() {

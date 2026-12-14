@@ -84,8 +84,8 @@ public class WebActivity extends Activity {
             return;
         }
 
-        getWindow().setStatusBarColor(Color.rgb(1, 0, 6));
-        getWindow().setNavigationBarColor(Color.rgb(1, 0, 6));
+        getWindow().setStatusBarColor(Color.rgb(0, 1, 8));
+        getWindow().setNavigationBarColor(Color.rgb(0, 1, 8));
         buildUi();
         setBarsHidden(true);
         startAlerts();
@@ -105,7 +105,7 @@ public class WebActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         splash = new FrameLayout(this);
-        splash.setBackgroundColor(Color.rgb(1, 0, 6));
+        splash.setBackgroundColor(Color.rgb(0, 1, 8));
         splash.setClickable(true);
 
         // Freeze the intro animation on its last frame so the logo does not
@@ -332,8 +332,8 @@ public class WebActivity extends Activity {
         splash.setVisibility(View.VISIBLE);
         webView.setVisibility(View.INVISIBLE);
         setBarsHidden(true);
-        getWindow().setStatusBarColor(Color.rgb(1, 0, 6));
-        getWindow().setNavigationBarColor(Color.rgb(1, 0, 6));
+        getWindow().setStatusBarColor(Color.rgb(0, 1, 8));
+        getWindow().setNavigationBarColor(Color.rgb(0, 1, 8));
         injected = false;
         postInjectionLoaded = false;
         pageReady = false;

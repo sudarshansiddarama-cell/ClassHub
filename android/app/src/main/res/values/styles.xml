@@ -3,6 +3,6 @@
         <item name="android:colorAccent">#0B6BCB</item>
         <item name="android:statusBarColor">#0B6BCB</item>
         <item name="android:navigationBarColor">#FFFFFF</item>
-        <item name="android:windowBackground">#010006</item>
+        <item name="android:windowBackground">#000108</item>
     </style>
 </resources>
