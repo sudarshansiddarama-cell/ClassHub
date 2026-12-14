@@ -28,7 +28,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.widget.VideoView;
 
 import java.io.File;
 import java.net.URLDecoder;
@@ -79,7 +78,7 @@ public class MainActivity extends Activity {
 
     /* Opening screen: plays the ClassHub intro, then opens the app. */
     private FrameLayout introBox;
-    private VideoView introVideo;
+    private IntroGifView introAnimation;
     private boolean introPlaying;
     private UpdateManager.UpdateInfo pendingUpdate;
 
@@ -210,39 +209,21 @@ public class MainActivity extends Activity {
         introBox.setOnClickListener(v -> finishIntro());
         introBox.setVisibility(View.GONE);
 
-        introVideo = new VideoView(this);
-        introVideo.setBackgroundColor(Color.rgb(1, 0, 6));
-        introBox.addView(introVideo, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
         frame.addView(introBox, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(frame);
     }
 
-    /* Opening screen: play the ClassHub intro clip, then open the app. */
+    /* Opening screen: play the ClassHub intro animation, then open the app. */
     private void startIntro() {
         introPlaying = true;
         introBox.setVisibility(View.VISIBLE);
         setIntroBarsHidden(true);
-        try {
-            Uri uri = Uri.parse("android.resource://" + getPackageName() + "/" + R.raw.classhub_intro);
-            introVideo.setVideoURI(uri);
-            introVideo.setOnPreparedListener(mp -> {
-                mp.setVolume(0f, 0f);
-                introVideo.start();
-            });
-            introVideo.setOnCompletionListener(mp -> finishIntro());
-            introVideo.setOnErrorListener((mp, what, extra) -> {
-                finishIntro();
-                return true;
-            });
-        } catch (Exception e) {
-            finishIntro();
-            return;
-        }
-        // Safety net in case the decoder never reports completion.
+        introAnimation = new IntroGifView(this, R.raw.classhub_intro, this::finishIntro);
+        introBox.addView(introAnimation, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // Safety net in case the animation never reports completion.
         ui.postDelayed(this::finishIntro, 6500);
     }
 
@@ -272,13 +253,7 @@ public class MainActivity extends Activity {
     private void hideIntro() {
         setIntroBarsHidden(false);
         if (introBox != null) introBox.setVisibility(View.GONE);
-        if (introVideo != null) {
-            try {
-                introVideo.stopPlayback();
-            } catch (Exception ignored) {
-                // The clip already finished.
-            }
-        }
+        if (introAnimation != null) introAnimation.stop();
     }
 
     private void setIntroBarsHidden(boolean hidden) {

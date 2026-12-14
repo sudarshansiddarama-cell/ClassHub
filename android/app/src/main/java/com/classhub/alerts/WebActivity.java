@@ -53,7 +53,7 @@ public class WebActivity extends Activity {
     private SessionStore store;
     private WebView webView;
     private FrameLayout root;
-    private LinearLayout splash;
+    private FrameLayout splash;
     private LinearLayout errorBox;
     private TextView errorText;
     private Button retryBtn;
@@ -99,27 +99,26 @@ public class WebActivity extends Activity {
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        splash = new LinearLayout(this);
-        splash.setOrientation(LinearLayout.VERTICAL);
-        splash.setGravity(Gravity.CENTER);
+        splash = new FrameLayout(this);
         splash.setBackgroundColor(Color.rgb(1, 0, 6));
         splash.setClickable(true);
 
-        // The intro clip ends on this frame, so the splash continues it while the page loads.
+        // The intro animation ends on this frame, so the splash continues it while the page loads.
         ImageView introStill = new ImageView(this);
         introStill.setImageResource(R.drawable.classhub_intro_end);
         introStill.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        splash.addView(introStill, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        splash.addView(introStill, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         TextView opening = new TextView(this);
         opening.setText("Opening ClassHub…");
         opening.setTextSize(14);
         opening.setTextColor(Color.rgb(154, 163, 188));
         opening.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams openingLp = new LinearLayout.LayoutParams(
+        FrameLayout.LayoutParams openingLp = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        openingLp.bottomMargin = dp(26);
+        openingLp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        openingLp.bottomMargin = dp(30);
         splash.addView(opening, openingLp);
 
         root.addView(splash, new FrameLayout.LayoutParams(
