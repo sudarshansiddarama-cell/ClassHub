@@ -933,10 +933,10 @@
   }
   async function embedFonts(pdf){
     const bytes = await ensureFonts();
-    /* Full fonts are a little larger, but they keep every Devanagari and
-       IAST glyph intact and avoid a PDF.js renderer hang seen with
-       multi-font subsetting. */
-    const opts = { subset:false };
+    /* Subsetting keeps shaped Devanagari glyphs (conjuncts and matras) in the
+       width table. Embedding the full font leaves them out, so Sanskrit gets
+       wrong spacing and appears broken. */
+    const opts = { subset:true };
     const latinRegular = await pdf.embedFont(bytes.latinRegular, opts);
     const latinBold = await pdf.embedFont(bytes.latinBold, opts);
     const latinItalic = await pdf.embedFont(bytes.latinItalic, opts);
