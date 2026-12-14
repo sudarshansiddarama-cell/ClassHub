@@ -9,6 +9,9 @@ import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -82,6 +85,7 @@ public class MainActivity extends Activity {
     private FrameLayout introBox;
     private ScrollView homeScroll;
     private IntroGifView introAnimation;
+    private MediaPlayer introSound;
     private boolean introPlaying;
     private UpdateManager.UpdateInfo pendingUpdate;
 
@@ -232,13 +236,51 @@ public class MainActivity extends Activity {
         introAnimation = new IntroGifView(this, R.raw.classhub_intro, this::finishIntro);
         introBox.addView(introAnimation, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        playIntroSound();
         // Safety net in case the animation never reports completion.
         ui.postDelayed(this::finishIntro, 6500);
+    }
+
+    /** Soft neon shimmer + chime that lands when the logo locks in. */
+    private void playIntroSound() {
+        releaseIntroSound();
+        // Like a notification, stay quiet while the phone is silenced.
+        AudioManager audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (audio != null && audio.getRingerMode() == AudioManager.RINGER_MODE_SILENT) return;
+        try {
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            introSound = MediaPlayer.create(this, R.raw.classhub_intro_sound, attrs, 0);
+            if (introSound == null) return;
+            introSound.setVolume(0.6f, 0.6f);
+            introSound.setOnCompletionListener(mp -> releaseIntroSound());
+            introSound.start();
+        } catch (Exception e) {
+            releaseIntroSound();
+        }
+    }
+
+    private void releaseIntroSound() {
+        if (introSound == null) return;
+        try {
+            introSound.stop();
+        } catch (Exception ignored) {
+            // Already completed or released.
+        }
+        try {
+            introSound.release();
+        } catch (Exception ignored) {
+            // Nothing left to release.
+        }
+        introSound = null;
     }
 
     private void finishIntro() {
         if (!introPlaying) return;
         introPlaying = false;
+        releaseIntroSound();
 
         if (!store.isLoggedIn()) {
             hideIntro();
@@ -260,6 +302,7 @@ public class MainActivity extends Activity {
     }
 
     private void hideIntro() {
+        releaseIntroSound();
         setIntroBarsHidden(false);
         if (introBox != null) introBox.setVisibility(View.GONE);
         if (introAnimation != null) introAnimation.stop();
@@ -524,6 +567,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        releaseIntroSound();
         io.shutdownNow();
         super.onDestroy();
     }
