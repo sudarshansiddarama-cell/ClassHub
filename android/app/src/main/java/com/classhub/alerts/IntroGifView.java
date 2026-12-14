@@ -97,8 +97,11 @@ final class IntroGifView extends View {
         long elapsed = SystemClock.uptimeMillis() - startedAt;
         movie.setTime((int) Math.min(elapsed, durationMs));
 
-        float scale = Math.min(getWidth() / (float) movie.width(),
-                getHeight() / (float) movie.height());
+        // Match the old splash image exactly: ImageView CENTER_INSIDE keeps
+        // the GIF at its native pixel size instead of stretching it to fill
+        // the screen width. Centre it on the black background.
+        float scale = Math.min(1f, Math.min(getWidth() / (float) movie.width(),
+                getHeight() / (float) movie.height()));
         float left = (getWidth() - movie.width() * scale) / 2f;
         float top = (getHeight() - movie.height() * scale) / 2f;
         canvas.save();
