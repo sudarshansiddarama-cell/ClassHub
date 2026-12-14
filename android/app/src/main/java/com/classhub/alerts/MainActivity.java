@@ -78,6 +78,7 @@ public class MainActivity extends Activity {
 
     /* Opening screen: plays the ClassHub intro, then opens the app. */
     private FrameLayout introBox;
+    private ScrollView homeScroll;
     private IntroGifView introAnimation;
     private boolean introPlaying;
     private UpdateManager.UpdateInfo pendingUpdate;
@@ -87,18 +88,20 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         store = new SessionStore(this);
         buildUi();
-        if (savedInstanceState == null) startIntro();
+        boolean returning = getIntent() != null && getIntent().hasExtra(EXTRA_STATUS);
+        if (savedInstanceState == null && !returning) startIntro();
         handleAuthIntent(getIntent());
         applyHomeStatus(getIntent());
     }
 
     private void buildUi() {
         FrameLayout frame = new FrameLayout(this);
-        frame.setBackgroundColor(Color.WHITE);
+        frame.setBackgroundColor(Color.rgb(1, 0, 6));
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         scroll.setBackgroundColor(Color.WHITE);
+        homeScroll = scroll;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(22), dp(26), dp(22), dp(32));
@@ -219,6 +222,10 @@ public class MainActivity extends Activity {
     private void startIntro() {
         introPlaying = true;
         introBox.setVisibility(View.VISIBLE);
+        // Signed-in launches never need the sign-in / permission page behind the intro.
+        if (store.isLoggedIn() && homeScroll != null) {
+            homeScroll.setVisibility(View.INVISIBLE);
+        }
         setIntroBarsHidden(true);
         introAnimation = new IntroGifView(this, R.raw.classhub_intro, this::finishIntro);
         introBox.addView(introAnimation, new FrameLayout.LayoutParams(
@@ -484,7 +491,10 @@ public class MainActivity extends Activity {
     private void applyHomeStatus(Intent intent) {
         if (intent == null || status == null) return;
         String message = intent.getStringExtra(EXTRA_STATUS);
-        if (message != null && !message.isEmpty()) setStatus(message, false);
+        if (message != null && !message.isEmpty()) {
+            if (homeScroll != null) homeScroll.setVisibility(View.VISIBLE);
+            setStatus(message, false);
+        }
     }
 
     @Override
@@ -780,10 +790,12 @@ public class MainActivity extends Activity {
         autoOpened = true;
         // Leave the intro on screen until WebActivity paints its own splash.
         // Hiding it first exposes the sign-in / permission home page for a frame.
+        if (homeScroll != null) homeScroll.setVisibility(View.INVISIBLE);
         try {
             startActivity(new Intent(this, WebActivity.class));
             finish();
         } catch (Exception e) {
+            if (homeScroll != null) homeScroll.setVisibility(View.VISIBLE);
             hideIntro();
             toast("Could not open ClassHub: " + e.getMessage());
         }
