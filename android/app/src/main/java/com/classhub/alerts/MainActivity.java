@@ -793,6 +793,8 @@ public class MainActivity extends Activity {
         if (homeScroll != null) homeScroll.setVisibility(View.INVISIBLE);
         try {
             startActivity(new Intent(this, WebActivity.class));
+            // Hand over instantly so the logo never slides or shifts.
+            overridePendingTransition(0, 0);
             finish();
         } catch (Exception e) {
             if (homeScroll != null) homeScroll.setVisibility(View.VISIBLE);

@@ -22,7 +22,7 @@ final class IntroGifView extends View {
     }
 
     private static final long FRAME_MS = 16L;
-    private static final long HOLD_MS = 350L;
+    private static final long HOLD_MS = 500L;
     private static final int BACKGROUND = Color.rgb(1, 0, 6);
 
     private final Movie movie;
@@ -45,7 +45,21 @@ final class IntroGifView extends View {
         }
     };
 
+    /** Plays the animation from the start and reports when it ends. */
     IntroGifView(Context context, int gifRes, Listener listener) {
+        this(context, gifRes, listener, false);
+    }
+
+    /**
+     * Draws the animation frozen on its final frame. The loading screen uses
+     * this so the logo keeps the exact same size and position as the intro
+     * instead of handing over to a separate image.
+     */
+    IntroGifView(Context context, int gifRes) {
+        this(context, gifRes, null, true);
+    }
+
+    private IntroGifView(Context context, int gifRes, Listener listener, boolean holdFinal) {
         super(context);
         this.listener = listener;
 
@@ -57,13 +71,17 @@ final class IntroGifView extends View {
         }
         movie = decoded;
         durationMs = movie != null && movie.duration() > 0 ? movie.duration() : 3000L;
-        startedAt = SystemClock.uptimeMillis();
+        startedAt = holdFinal
+                ? SystemClock.uptimeMillis() - durationMs
+                : SystemClock.uptimeMillis();
 
         setBackgroundColor(BACKGROUND);
         // Movie draws through the software canvas.
         setLayerType(LAYER_TYPE_SOFTWARE, null);
 
-        if (movie == null) {
+        if (holdFinal) {
+            finished = true;
+        } else if (movie == null) {
             handler.post(this::finish);
         } else {
             handler.post(tick);
@@ -99,7 +117,7 @@ final class IntroGifView extends View {
         if (finished) return;
         finished = true;
         handler.removeCallbacksAndMessages(null);
-        listener.onIntroFinished();
+        if (listener != null) listener.onIntroFinished();
     }
 
     @Override

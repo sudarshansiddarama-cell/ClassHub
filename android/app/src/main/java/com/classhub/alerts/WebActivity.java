@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -13,6 +14,8 @@ import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
@@ -26,7 +29,6 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -83,6 +85,7 @@ public class WebActivity extends Activity {
         getWindow().setStatusBarColor(Color.rgb(1, 0, 6));
         getWindow().setNavigationBarColor(Color.rgb(1, 0, 6));
         buildUi();
+        setBarsHidden(true);
         startAlerts();
         pendingUrl = normalizeUrl(getIntent().getStringExtra(EXTRA_URL));
         prepareSession();
@@ -103,23 +106,11 @@ public class WebActivity extends Activity {
         splash.setBackgroundColor(Color.rgb(1, 0, 6));
         splash.setClickable(true);
 
-        // The intro animation ends on this frame, so the splash continues it while the page loads.
-        ImageView introStill = new ImageView(this);
-        introStill.setImageResource(R.drawable.classhub_intro_end);
-        introStill.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        splash.addView(introStill, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-
-        TextView opening = new TextView(this);
-        opening.setText("Opening ClassHub…");
-        opening.setTextSize(14);
-        opening.setTextColor(Color.rgb(154, 163, 188));
-        opening.setGravity(Gravity.CENTER);
-        FrameLayout.LayoutParams openingLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        openingLp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        openingLp.bottomMargin = dp(30);
-        splash.addView(opening, openingLp);
+        // Freeze the intro animation on its last frame so the logo does not
+        // move, resize, or switch to a different image while the page loads.
+        splash.addView(new IntroGifView(this, R.raw.classhub_intro),
+                new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         root.addView(splash, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -308,19 +299,22 @@ public class WebActivity extends Activity {
         if (splash == null || splashHidden) return;
         splashHidden = true;
         if (webView != null) webView.setVisibility(View.VISIBLE);
+        getWindow().setStatusBarColor(Color.rgb(11, 107, 203));
+        getWindow().setNavigationBarColor(Color.WHITE);
         splash.animate().alpha(0f).setDuration(220).withEndAction(() -> {
             if (splash != null) {
                 splash.setVisibility(View.GONE);
                 splash.setAlpha(1f);
             }
+            // The frozen logo has finished fading; reveal the real app screen.
+            setBarsHidden(false);
         }).start();
-        getWindow().setStatusBarColor(Color.rgb(11, 107, 203));
-        getWindow().setNavigationBarColor(Color.WHITE);
     }
 
     private void showError(String message, boolean retry) {
         if (isFinishing()) return;
         if (splash != null) splash.setVisibility(View.GONE);
+        setBarsHidden(false);
         getWindow().setStatusBarColor(Color.rgb(11, 107, 203));
         getWindow().setNavigationBarColor(Color.WHITE);
         errorText.setText(message);
@@ -335,6 +329,7 @@ public class WebActivity extends Activity {
         splash.setAlpha(1f);
         splash.setVisibility(View.VISIBLE);
         webView.setVisibility(View.INVISIBLE);
+        setBarsHidden(true);
         getWindow().setStatusBarColor(Color.rgb(1, 0, 6));
         getWindow().setNavigationBarColor(Color.rgb(1, 0, 6));
         injected = false;
@@ -342,6 +337,30 @@ public class WebActivity extends Activity {
         pageReady = false;
         loadFailed = false;
         prepareSession();
+    }
+
+    /** Keeps the frozen logo identical to the fullscreen intro in MainActivity. */
+    private void setBarsHidden(boolean hidden) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller == null) return;
+            if (hidden) {
+                controller.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                controller.setSystemBarsBehavior(
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            } else {
+                controller.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+            }
+        } else {
+            View decor = getWindow().getDecorView();
+            if (hidden) {
+                decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+            } else {
+                decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+            }
+        }
     }
 
     private void startAlerts() {
