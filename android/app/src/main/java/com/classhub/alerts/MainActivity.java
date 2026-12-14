@@ -778,9 +778,15 @@ public class MainActivity extends Activity {
             return;
         }
         autoOpened = true;
-        hideIntro();
-        startActivity(new Intent(this, WebActivity.class));
-        finish();
+        // Leave the intro on screen until WebActivity paints its own splash.
+        // Hiding it first exposes the sign-in / permission home page for a frame.
+        try {
+            startActivity(new Intent(this, WebActivity.class));
+            finish();
+        } catch (Exception e) {
+            hideIntro();
+            toast("Could not open ClassHub: " + e.getMessage());
+        }
     }
 
     private void setStatus(String message, boolean error) {
