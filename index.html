@@ -745,7 +745,8 @@ body.poll-modal-open{overflow:hidden}
 .compose-privacy.is-cr{color:var(--accent)}
 /* A form panel whose whole content is hidden must not leave an empty card */
 .panel:has(> #assignmentCompose.auth-hidden),
-.panel:has(> #noticeCompose.auth-hidden){display:none}
+.panel:has(> #noticeCompose.auth-hidden),
+.panel:has(> #timetableCompose.auth-hidden){display:none}
 
 /* Media preview */
 .post-media-preview{position:relative;margin:8px 2px 0;display:flex;gap:8px;flex-wrap:wrap}
@@ -1541,6 +1542,25 @@ body.class-gate-open{overflow:hidden}
 #chat.active #chatStatus:empty{display:none}
 #chat.active #chatStatus:not(:empty){padding-bottom:6px}
 #chat.active > .page-crumbs,#ai.active > .page-crumbs{flex-shrink:0;margin-bottom:4px}
+/* Desktop: chat stays inside the normal page column so the sidebar remains
+   visible and messages don't stretch across the whole screen. */
+@media(min-width:960px){
+  #chat.active{
+    position:static;height:calc(100vh - var(--topbar-h) - 96px);
+    height:calc(100dvh - var(--topbar-h) - 96px);
+    width:auto!important;max-width:none!important;margin:0!important;padding:0!important;
+    border:none!important;background:transparent!important;z-index:auto;overflow:hidden;
+  }
+  #chat.active > .page-crumbs{margin-bottom:10px}
+  #chat.active .chat-box{
+    padding:16px 20px;border:1px solid var(--border)!important;border-radius:10px;
+    background:var(--bg)!important;
+  }
+  #chat.active .chat-message{max-width:72%}
+  #chat.active .chat-compose{padding:10px 0 0;background:transparent}
+  #chat.active #chatStatus{padding:0}
+  #chat.active #chatStatus:not(:empty){padding:6px 0 0}
+}
 
 /* ---------- AI ASSISTANT ---------- */
 #ai.active{
