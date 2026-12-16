@@ -384,7 +384,7 @@ label.f-label{
 .tp-folder-form{display:flex;align-items:center;gap:6px;margin:0 0 10px}
 .tp-folder-form .field{flex:1;min-width:0;height:44px;padding:0 10px;font-size:12px}
 .tp-folder-form .btn{height:44px;padding:0 14px;font-size:11px;white-space:nowrap}
-.tp-folder-form[hidden]{display:none}
+.tp-folder-form[hidden],.option-grid[hidden]{display:none}
 
 /* Tighter PDF cards + actions in the notes list */
 .notes-pdf-list .item{padding:9px 0;gap:10px}
@@ -6078,6 +6078,7 @@ async function loadTestFolders(){
   if(!list || !selectedTestCategory) return;
   const parentId = selectedTestFolder ? selectedTestFolder.id : null;
   const parentPath = selectedTestPath.slice();
+  list.hidden = false;
   skeletonList(list,2);
   try{
     let query = db.from("test_paper_folders").select("*").eq("category",selectedTestCategory);
@@ -6086,6 +6087,8 @@ async function loadTestFolders(){
     if(error) throw error;
     list.replaceChildren();
     if(!data || !data.length){
+      /* Inside a folder, empty subfolders shouldn't leave a big empty box above the PDFs. */
+      if(selectedTestFolder){ list.hidden = true; return; }
       list.appendChild(makeEmptyState("No folders yet. Tap + New folder to create one.","i-folder"));
       return;
     }
