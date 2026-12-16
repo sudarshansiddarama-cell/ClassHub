@@ -27,9 +27,9 @@ const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "
 const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY") ?? "";
 const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b";
 
-/* OpenRouter (OpenAI-compatible) — DeepSeek etc. */
+/* OpenRouter (OpenAI-compatible) — GPT-6 etc. */
 const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY") ?? Deno.env.get("DEEPSEEK_API_KEY") ?? "";
-const OPENROUTER_MODEL = Deno.env.get("OPENROUTER_MODEL") || "deepseek/deepseek-v4.1-flash";
+const OPENROUTER_MODEL = Deno.env.get("OPENROUTER_MODEL") || "openai/gpt-6-luna";
 const AI_PROVIDER = (Deno.env.get("AI_PROVIDER") ?? (OPENROUTER_API_KEY ? "openrouter" : "groq")).toLowerCase();
 const IS_OPENROUTER = AI_PROVIDER === "openrouter";
 const AI_MODEL = IS_OPENROUTER ? OPENROUTER_MODEL : GROQ_MODEL;

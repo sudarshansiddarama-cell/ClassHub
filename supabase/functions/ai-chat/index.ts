@@ -1,15 +1,16 @@
 /**
- * ClassHub AI chat backend (Groq).
+ * ClassHub AI chat backend (Groq or OpenRouter).
  *
- * The browser never sees GROQ_API_KEY. It calls this function with the
+ * The browser never sees the provider key. It calls this function with the
  * student's Supabase access token; the function verifies the user, checks
  * conversation ownership through RLS, stores messages, and streams the
- * Groq reply back as server-sent events.
+ * model reply back as server-sent events.
  *
  * Required secrets:
- *   GROQ_API_KEY
+ *   GROQ_API_KEY, or OPENROUTER_API_KEY (DEEPSEEK_API_KEY) with AI_PROVIDER=openrouter
  * Optional:
  *   GROQ_MODEL (defaults to openai/gpt-oss-120b)
+ *   OPENROUTER_MODEL (defaults to openai/gpt-6-luna)
  *
  * SUPABASE_URL and SUPABASE_ANON_KEY are provided by the Edge Runtime.
  */
@@ -39,9 +40,9 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")
 const GROQ_API_KEY = Deno.env.get("GROQ_API_KEY") ?? "";
 const GROQ_MODEL = Deno.env.get("GROQ_MODEL") || DEFAULT_MODEL;
 
-/* OpenRouter (OpenAI-compatible) — DeepSeek etc. */
+/* OpenRouter (OpenAI-compatible) — GPT-6 etc. */
 const OPENROUTER_API_KEY = Deno.env.get("OPENROUTER_API_KEY") ?? Deno.env.get("DEEPSEEK_API_KEY") ?? "";
-const OPENROUTER_MODEL = Deno.env.get("OPENROUTER_MODEL") || "deepseek/deepseek-v4.1-flash";
+const OPENROUTER_MODEL = Deno.env.get("OPENROUTER_MODEL") || "openai/gpt-6-luna";
 const AI_PROVIDER = (Deno.env.get("AI_PROVIDER") ?? (OPENROUTER_API_KEY ? "openrouter" : "groq")).toLowerCase();
 const IS_OPENROUTER = AI_PROVIDER === "openrouter";
 const AI_MODEL = IS_OPENROUTER ? OPENROUTER_MODEL : GROQ_MODEL;
