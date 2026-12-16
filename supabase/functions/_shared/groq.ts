@@ -17,16 +17,21 @@ export type ChatRole = "user" | "assistant";
 export interface ChatMessage {
   role: ChatRole;
   content: string;
+  imageUrl?: string;
 }
 
 export interface GroqMessage {
   role: "system" | ChatRole;
-  content: string;
+  content: string | Array<
+    | { type: "text"; text: string }
+    | { type: "image_url"; image_url: { url: string } }
+  >;
 }
 
 export interface ChatRequest {
   conversationId: string;
   message: string;
+  imagePath?: string;
 }
 
 export type ChatRequestValidation =
@@ -57,8 +62,18 @@ export function validateChatRequest(body: unknown): ChatRequestValidation {
     return { ok: false, status: 400, error: "Write a message first." };
   }
   const message = record.message.trim();
-  if (!message) {
-    return { ok: false, status: 400, error: "Write a message first." };
+  if (record.imagePath != null && typeof record.imagePath !== "string") {
+    return { ok: false, status: 400, error: "Invalid image reference." };
+  }
+  const imagePath = typeof record.imagePath === "string" ? record.imagePath.trim() : "";
+  if (imagePath.length > 300) {
+    return { ok: false, status: 400, error: "Invalid image reference." };
+  }
+  if (imagePath && !/^[0-9a-f-]{36}\/[A-Za-z0-9._-]+$/i.test(imagePath)) {
+    return { ok: false, status: 400, error: "Invalid image reference." };
+  }
+  if (!message && !imagePath) {
+    return { ok: false, status: 400, error: "Write a message or attach a photo first." };
   }
   if (message.length > MAX_MESSAGE_CHARS) {
     return {
@@ -69,7 +84,7 @@ export function validateChatRequest(body: unknown): ChatRequestValidation {
   }
   return {
     ok: true,
-    value: { conversationId: record.conversationId, message },
+    value: { conversationId: record.conversationId, message, imagePath: imagePath || undefined },
   };
 }
 
@@ -83,12 +98,18 @@ export function normaliseHistory(history: unknown[], maxMessages = MAX_HISTORY_M
     if (record.role !== "user" && record.role !== "assistant") continue;
     if (typeof record.content !== "string") continue;
     const content = record.content.trim().slice(0, MAX_STORED_MESSAGE_CHARS);
-    if (!content) continue;
+    const imageUrl = typeof record.image_url === "string" && record.image_url.trim()
+      ? record.image_url.trim()
+      : undefined;
+    if (!content && !imageUrl) continue;
     const previous = output[output.length - 1];
     if (previous && previous.role === record.role) {
       previous.content = `${previous.content}\n\n${content}`.slice(0, MAX_STORED_MESSAGE_CHARS);
+      if (imageUrl) previous.imageUrl = imageUrl;
     } else {
-      output.push({ role: record.role, content });
+      const message: ChatMessage = { role: record.role, content };
+      if (imageUrl) message.imageUrl = imageUrl;
+      output.push(message);
     }
   }
   return output;
@@ -186,13 +207,25 @@ export function readGroqEvent(payload: unknown): GroqEvent {
 export function buildGroqMessages(
   systemPrompt: string,
   history: ChatMessage[],
+  supportsImages = false,
 ): GroqMessage[] {
   const system = systemPrompt.trim().length
     ? [{ role: "system" as const, content: systemPrompt }]
     : [];
   return [
     ...system,
-    ...history.map((message) => ({ role: message.role, content: message.content })),
+    ...history.map((message) => {
+      if (!supportsImages || !message.imageUrl) {
+        return { role: message.role, content: message.content };
+      }
+      return {
+        role: message.role,
+        content: [
+          { type: "text" as const, text: message.content || "What is in this image?" },
+          { type: "image_url" as const, image_url: { url: message.imageUrl } },
+        ],
+      };
+    }),
   ];
 }
 

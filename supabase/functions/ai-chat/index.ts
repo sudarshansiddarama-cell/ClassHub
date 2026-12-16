@@ -243,7 +243,11 @@ Deno.serve(async (request: Request) => {
   if (!validation.ok) {
     return json(validation.status, { error: validation.error });
   }
-  const { conversationId, message } = validation.value;
+  const { conversationId, message, imagePath } = validation.value;
+
+  if (imagePath && !imagePath.startsWith(`${user.id}/`)) {
+    return json(400, { error: "Invalid image reference." });
+  }
 
   // A small per-user guard on top of Groq's own quotas.
   const since = new Date(Date.now() - 60_000).toISOString();
@@ -283,6 +287,7 @@ Deno.serve(async (request: Request) => {
       user_id: user.id,
       role: "user",
       content: message,
+      image_path: imagePath || null,
     })
     .select("id, created_at")
     .single();
@@ -296,9 +301,10 @@ Deno.serve(async (request: Request) => {
   }
 
   // Groq is stateless, so replay the latest stored turns on every request.
+  // Signed URLs keep photos private while still letting the model see them.
   const { data: historyRows, error: historyError } = await supabase
     .from("ai_messages")
-    .select("role, content")
+    .select("role, content, image_path")
     .eq("conversation_id", conversation.id)
     .order("created_at", { ascending: false })
     .limit(MAX_HISTORY_MESSAGES);
@@ -307,12 +313,38 @@ Deno.serve(async (request: Request) => {
     console.error("ai-chat: could not load conversation history", historyError.message);
   }
 
-  let history = historyError || !historyRows?.length
-    ? []
-    : normaliseHistory(historyRows.slice().reverse());
+  let history: { role: "user" | "assistant"; content: string; imageUrl?: string }[] = [];
+  if (!historyError && historyRows?.length) {
+    const signedRows = await Promise.all(historyRows.slice().reverse().map(async row => {
+      let imageUrl: string | null = null;
+      if (row.role === "user" && row.image_path) {
+        const { data: signed, error: signedError } = await supabase.storage
+          .from("ai-media")
+          .createSignedUrl(row.image_path, 604800);
+        if (signedError) {
+          console.warn("ai-chat: could not sign image", signedError.message);
+        } else {
+          imageUrl = signed.signedUrl;
+        }
+      }
+      return { role: row.role, content: row.content, image_url: imageUrl };
+    }));
+    history = normaliseHistory(signedRows);
+  }
 
   if (!history.length) {
-    history = [{ role: "user", content: message }];
+    let currentImageUrl: string | undefined;
+    if (imagePath) {
+      const { data: signed } = await supabase.storage
+        .from("ai-media")
+        .createSignedUrl(imagePath, 604800);
+      currentImageUrl = signed?.signedUrl;
+    }
+    history = [{ role: "user", content: message, imageUrl: currentImageUrl }];
+  }
+
+  if (imagePath && (!history.length || !history[history.length - 1].imageUrl)) {
+    return json(502, { error: "That photo could not be attached. Please try again." });
   }
 
   // Pass through to the model with no extra ClassHub persona or retrieval injection.
@@ -320,7 +352,7 @@ Deno.serve(async (request: Request) => {
 
   let groqResponse: Response;
   try {
-    groqResponse = await callGroq(buildGroqMessages(systemPrompt, history));
+    groqResponse = await callGroq(buildGroqMessages(systemPrompt, history, IS_OPENROUTER));
   } catch (error) {
     await supabase.from("ai_messages").delete().eq("id", savedUserMessage.id);
     console.error("ai-chat: Groq fetch failed", error);
@@ -490,7 +522,7 @@ Deno.serve(async (request: Request) => {
 
       const title = conversation.title && conversation.title !== "New chat"
         ? conversation.title
-        : titleFromMessage(message);
+        : titleFromMessage(message || "Photo");
 
       const update: Record<string, unknown> = {
         updated_at: new Date().toISOString(),

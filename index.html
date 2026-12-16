@@ -1923,6 +1923,29 @@ body.class-gate-open{overflow:hidden}
 #ai .ai-context-row{max-width:768px}
 #ai .ai-context-chip{font-family:var(--ai-font);font-size:13px;letter-spacing:0;border-radius:999px}
 #ai .ai-gate{max-width:440px;font-family:var(--ai-font)}
+#ai .ai-photo-btn{
+  width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;padding:0;
+  border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--muted);
+}
+#ai .ai-photo-btn:hover:not(:disabled){color:var(--text);background:var(--surface-hover);border-color:var(--border-strong)}
+#ai .ai-photo-btn:disabled{opacity:.45;cursor:not-allowed}
+#ai .ai-photo-preview{
+  display:flex;align-items:center;gap:10px;max-width:768px;margin:0 auto 8px;
+  padding:6px 8px 6px 6px;border:1px solid var(--border);border-radius:12px;background:var(--surface);
+}
+#ai .ai-photo-preview[hidden]{display:none}
+#ai .ai-photo-preview img{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+#ai .ai-photo-preview-name{
+  flex:1;min-width:0;font-family:var(--ai-font);font-size:13px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#ai .ai-photo-preview-remove{
+  width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;
+  border-radius:50%;color:var(--muted);font-size:18px;line-height:1;
+}
+#ai .ai-photo-preview-remove:hover{background:var(--surface-hover);color:var(--text)}
+#ai .ai-photo-img{display:block;max-width:min(100%,360px);height:auto;margin:0 auto;border-radius:16px}
+#ai .ai-photo-text{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px}
 
 @media(max-width:959px){
   #ai .ai-messages{padding:16px 16px 8px;gap:20px}
@@ -4093,7 +4116,16 @@ Q: Next question... Ans: A
                 <input type="checkbox" id="aiUseWeb" onchange="onAiContextToggle()">Web
               </label>
             </div>
+            <div class="ai-photo-preview" id="aiPhotoPreview" hidden>
+              <img id="aiPhotoPreviewImg" alt="Selected photo">
+              <span class="ai-photo-preview-name" id="aiPhotoPreviewName">Photo</span>
+              <button class="ai-photo-preview-remove" id="aiPhotoRemove" type="button" aria-label="Remove photo">×</button>
+            </div>
             <form id="aiForm" class="ai-compose auth-hidden">
+              <button class="ai-photo-btn" id="aiPhotoBtn" type="button" aria-label="Send a photo" title="Send a photo">
+                <svg class="ic"><use href="#i-image"/></svg>
+              </button>
+              <input type="file" id="aiPhotoInput" accept="image/*" hidden>
               <textarea id="aiInput" class="field" rows="1" maxlength="4000" placeholder="Ask anything" aria-label="Message the AI assistant" autocomplete="off"></textarea>
               <span class="ai-model-label" id="aiModelLabel" title="Active model">…</span>
               <button class="btn send-btn" id="aiSendBtn" type="submit" aria-label="Send message"><svg class="ic"><use href="#i-send"/></svg></button>
@@ -10711,6 +10743,9 @@ let aiSending = false;
 let aiAbortController = null;
 let aiLoadVersion = 0;
 let aiMessagesVersion = 0;
+let aiPhotoFile = null;
+let aiPhotoPreviewUrl = null;
+let aiPhotoUploading = false;
 
 function friendlyAiError(error, fallback="Could not reach the AI. Please try again."){
   const msg = String(error && error.message ? error.message : error || "");
@@ -10763,17 +10798,139 @@ function updateAiComposer(){
   const input = document.getElementById("aiInput");
   const send = document.getElementById("aiSendBtn");
   const stop = document.getElementById("aiStopBtn");
+  const photoBtn = document.getElementById("aiPhotoBtn");
   const signedIn = !!currentUser;
+  const hasText = (input?.value || "").trim().length > 0;
+  const ready = signedIn && !aiStreaming && !aiPhotoUploading && (hasText || !!aiPhotoFile);
   form?.classList.toggle("auth-hidden", !signedIn);
   if(input){
-    input.disabled = !signedIn || aiStreaming;
+    input.disabled = !signedIn || aiStreaming || aiPhotoUploading;
     input.placeholder = signedIn ? "Ask anything" : "Sign in to chat";
   }
   if(send){
-    send.disabled = !signedIn || aiStreaming;
+    send.disabled = !ready;
     send.classList.toggle("auth-hidden", aiStreaming);
   }
   stop?.classList.toggle("auth-hidden", !aiStreaming);
+  if(photoBtn){
+    photoBtn.disabled = !signedIn || aiStreaming || aiPhotoUploading;
+  }
+}
+
+function clearAiPhotoPreview(){
+  const preview = document.getElementById("aiPhotoPreview");
+  if(preview) preview.hidden = true;
+  const input = document.getElementById("aiPhotoInput");
+  if(input) input.value = "";
+  aiPhotoFile = null;
+  aiPhotoPreviewUrl = null;
+  updateAiComposer();
+}
+
+function showAiPhotoPreview(file, url){
+  aiPhotoFile = file;
+  aiPhotoPreviewUrl = url;
+  const img = document.getElementById("aiPhotoPreviewImg");
+  const name = document.getElementById("aiPhotoPreviewName");
+  if(img){
+    img.src = url;
+    img.alt = file.name || "Selected photo";
+  }
+  if(name){
+    const label = file.name || "Photo";
+    name.textContent = label.length > 28 ? label.slice(0, 25) + "…" : label;
+  }
+  const preview = document.getElementById("aiPhotoPreview");
+  if(preview) preview.hidden = false;
+  updateAiComposer();
+}
+
+function aiCompressPhoto(file){
+  return new Promise((resolve, reject) => {
+    const sourceUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const maxSide = 1600;
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      const width = Math.max(1, Math.round(img.naturalWidth * scale));
+      const height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if(!ctx){
+        URL.revokeObjectURL(sourceUrl);
+        reject(new Error("Could not process that image."));
+        return;
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      URL.revokeObjectURL(sourceUrl);
+      canvas.toBlob(blob => {
+        if(blob) resolve(blob);
+        else reject(new Error("Could not process that image."));
+      }, "image/jpeg", 0.85);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(sourceUrl);
+      reject(new Error("Could not read that image. Try a JPEG or PNG."));
+    };
+    img.src = sourceUrl;
+  });
+}
+
+async function uploadAiPhoto(file){
+  if(!file) return null;
+  aiPhotoUploading = true;
+  updateAiComposer();
+  setStatus("aiStatus","Uploading photo…","");
+  try{
+    const path = `${currentUser.id}/${crypto.randomUUID()}.jpg`;
+    const {error} = await db.storage.from("ai-media").upload(path, file, {
+      contentType: "image/jpeg",
+      cacheControl: "3600"
+    });
+    if(error) throw error;
+    return path;
+  } finally {
+    aiPhotoUploading = false;
+    updateAiComposer();
+  }
+}
+
+async function removeAiPhoto(path){
+  if(!path) return;
+  try{
+    await db.storage.from("ai-media").remove([path]);
+  }catch(error){
+    console.warn("Could not remove uploaded AI photo:", error);
+  }
+}
+
+async function onAiPhotoSelected(event){
+  const input = event.currentTarget;
+  const file = input.files && input.files[0];
+  if(!file) return;
+  if(!file.type.startsWith("image/")){
+    setStatus("aiStatus","Please choose an image file.","error");
+    input.value = "";
+    return;
+  }
+  if(file.size > 15 * 1024 * 1024){
+    setStatus("aiStatus","That image is too large (15 MB maximum).","error");
+    input.value = "";
+    return;
+  }
+  try{
+    const processed = await aiCompressPhoto(file);
+    showAiPhotoPreview(processed, URL.createObjectURL(processed));
+    setStatus("aiStatus","");
+  }catch(error){
+    console.error("AI photo processing:", error);
+    setStatus("aiStatus", error && error.message ? error.message : "Could not read that image. Try a JPEG or PNG.", "error");
+    input.value = "";
+  }
 }
 
 function resetAiChat(){
@@ -10911,7 +11068,7 @@ async function loadAiMessages(conversationId){
   box.replaceChildren(makeEmptyState("Loading conversation…","i-spark"));
   try{
     const {data,error} = await db.from("ai_messages")
-      .select("id,role,content,created_at")
+      .select("id,role,content,created_at,image_path")
       .eq("conversation_id",conversationId)
       .order("created_at",{ascending:false})
       .limit(200);
@@ -10919,7 +11076,22 @@ async function loadAiMessages(conversationId){
     if(version !== aiMessagesVersion) return;
     if(!data || !data.length){ renderAiWelcome(); return; }
     box.replaceChildren();
-    data.slice().reverse().forEach(message=>appendAiMessage(message.role,message.content,{id:message.id,createdAt:message.created_at,scroll:false}));
+    const prepared = await Promise.all(data.slice().reverse().map(async message=>{
+      let imageUrl = null;
+      if(message.role === "user" && message.image_path){
+        const {data:signed,signedError} = await db.storage.from("ai-media")
+          .createSignedUrl(message.image_path, 604800);
+        if(signedError){
+          console.warn("Could not sign AI photo:", signedError.message);
+        }else{
+          imageUrl = signed.signedUrl;
+        }
+      }
+      return {message,imageUrl};
+    }));
+    prepared.forEach(({message,imageUrl})=>{
+      appendAiMessage(message.role,message.content,{id:message.id,createdAt:message.created_at,imageUrl,scroll:false});
+    });
     aiScrollToBottom(true);
   }catch(error){
     if(version !== aiMessagesVersion) return;
@@ -11026,7 +11198,17 @@ function appendAiMessage(role,content,opts={}){
   const body = makeElement("div","ai-msg-body");
   const display = role === "user" ? stripAiContext(content) : content;
   const bubble = makeElement("div","ai-bubble");
-  setAiBubbleContent(bubble,role,display);
+  if(role === "user" && opts.imageUrl){
+    setAiBubbleContent(bubble,role,"");
+    const img = makeElement("img","ai-photo-img",opts.imageUrl);
+    img.alt = "Attached photo";
+    img.loading = "lazy";
+    bubble.appendChild(img);
+    const text = display == null ? "" : String(display);
+    if(text.trim()) bubble.appendChild(makeElement("div","ai-photo-text",text));
+  }else{
+    setAiBubbleContent(bubble,role,display);
+  }
   body.appendChild(bubble);
   if(opts.createdAt) body.appendChild(makeElement("div","ai-msg-time",formatDate(opts.createdAt)));
   wrap.append(avatar,body);
@@ -11105,6 +11287,7 @@ async function openAiChat(){
 async function selectAiConversation(conversationId){
   if(aiSending) return;
   if(aiStreaming) stopAiResponse();
+  clearAiPhotoPreview();
   aiActiveConversationId = conversationId;
   renderAiConversationList();
   closeAiHistory();
@@ -11115,6 +11298,7 @@ async function selectAiConversation(conversationId){
 function newAiChat(){
   if(aiSending) return;
   if(aiStreaming) stopAiResponse();
+  clearAiPhotoPreview();
   aiActiveConversationId = null;
   aiMessagesVersion++;
   renderAiConversationList();
@@ -11189,8 +11373,8 @@ function stopAiResponse(){
   setStatus("aiStatus","Stopping…");
 }
 
-async function sendAiMessage(textOverride){
-  if(aiStreaming || aiSending) return;
+async function sendAiMessage(textOverride, options={}){
+  if(aiStreaming || aiSending || aiPhotoUploading) return;
   if(!currentUser){
     setStatus("aiStatus","Sign in with Google to chat with the AI.","error");
     return;
@@ -11198,7 +11382,11 @@ async function sendAiMessage(textOverride){
   const input = document.getElementById("aiInput");
   const raw = typeof textOverride === "string" ? textOverride : (input?.value || "");
   const message = raw.trim();
-  if(!message) return;
+  const file = options.imageFile || aiPhotoFile;
+  const rowPreviewUrl = options.imageUrl
+    || (file === aiPhotoFile ? aiPhotoPreviewUrl : null)
+    || (file ? URL.createObjectURL(file) : null);
+  if(!message && !file) return;
   if(message.length > AI_MAX_MESSAGE){
     setStatus("aiStatus",`Keep messages under ${AI_MAX_MESSAGE.toLocaleString()} characters.`,"error");
     return;
@@ -11207,8 +11395,16 @@ async function sendAiMessage(textOverride){
   aiMessagesVersion++;
   const senderId = currentUser.id;
   let conversationId = aiActiveConversationId;
+  let imagePath = null;
   aiSending = true;
   try{
+    if(file){
+      setStatus("aiStatus","Uploading photo…","");
+      imagePath = await uploadAiPhoto(file);
+      aiPhotoFile = null;
+      aiPhotoPreviewUrl = null;
+    }
+    if(!currentUser || currentUser.id !== senderId){ throw new Error("Please sign in again."); }
     if(!conversationId){
       const {data,error} = await db.from("ai_conversations")
         .insert({user_id:currentUser.id,title:"New chat"})
@@ -11222,7 +11418,15 @@ async function sendAiMessage(textOverride){
     }
   }catch(error){
     aiSending = false;
-    console.error("Create AI chat:",error);
+    console.error("Start AI chat:",error);
+    if(imagePath) await removeAiPhoto(imagePath);
+    if(rowPreviewUrl && !options.imageUrl) URL.revokeObjectURL(rowPreviewUrl);
+    aiPhotoFile = null;
+    aiPhotoPreviewUrl = null;
+    const preview = document.getElementById("aiPhotoPreview");
+    if(preview) preview.hidden = true;
+    const inputFile = document.getElementById("aiPhotoInput");
+    if(inputFile) inputFile.value = "";
     setStatus("aiStatus",friendlyAiError(error,"Could not start a new chat."),"error");
     return;
   }
@@ -11233,12 +11437,16 @@ async function sendAiMessage(textOverride){
     input.style.height = "auto";
   }
 
-  const context = await gatherAiContext(message);
+  const context = message ? await gatherAiContext(message) : null;
   const room = Math.max(0, AI_MAX_MESSAGE - message.length - AI_CONTEXT_OPEN.length - AI_CONTEXT_CLOSE.length);
   const outgoing = context && room > 200 ? message + AI_CONTEXT_OPEN + context.slice(0, room) + AI_CONTEXT_CLOSE : message;
-  const userRow = appendAiMessage("user",message,{scroll:true});
+  const userRow = appendAiMessage("user",message,{scroll:true,imageUrl:rowPreviewUrl});
   const assistantRow = appendAiMessage("assistant","",{scroll:true});
   aiSending = false;
+  aiPhotoFile = null;
+  aiPhotoPreviewUrl = null;
+  const preview = document.getElementById("aiPhotoPreview");
+  if(preview) preview.hidden = true;
   if(!assistantRow) return;
   const typing = makeElement("span","ai-typing");
   typing.innerHTML = "<i></i><i></i><i></i>";
@@ -11272,7 +11480,7 @@ async function sendAiMessage(textOverride){
         "Authorization":`Bearer ${token}`,
         "apikey":SUPABASE_KEY
       },
-      body:JSON.stringify({conversationId,message:outgoing}),
+      body:JSON.stringify({conversationId,message:outgoing,imagePath}),
       signal:controller.signal
     });
 
@@ -11331,10 +11539,15 @@ async function sendAiMessage(textOverride){
     await loadAiConversations({selectFirst:false});
   }catch(error){
     if(aiAbortController !== controller) return;
+    if(imagePath && !assistantText) await removeAiPhoto(imagePath);
+    if(rowPreviewUrl && !assistantText) URL.revokeObjectURL(rowPreviewUrl);
     typing.remove();
     if(isAbortError(error)){
       setStatus("aiStatus","Stopped.");
-      if(!assistantText.trim()) assistantRow.bubble.textContent = "Stopped.";
+      if(!assistantText.trim()){
+        userRow?.wrap.remove();
+        assistantRow.wrap.remove();
+      }
     }else{
       console.error("AI chat:",error);
       const messageText = friendlyAiError(error);
@@ -11346,7 +11559,7 @@ async function sendAiMessage(textOverride){
         if(conversationId){
           const retry = makeButton("Try again",()=>{
             assistantRow.wrap.remove();
-            sendAiMessage(message);
+            sendAiMessage(message, {imageFile: file});
           },"btn secondary ai-retry");
           assistantRow.body.appendChild(retry);
         }
@@ -11367,10 +11580,16 @@ document.getElementById("aiForm")?.addEventListener("submit",event=>{
   event.preventDefault();
   sendAiMessage();
 });
+document.getElementById("aiPhotoBtn")?.addEventListener("click",()=>{
+  document.getElementById("aiPhotoInput")?.click();
+});
+document.getElementById("aiPhotoInput")?.addEventListener("change",onAiPhotoSelected);
+document.getElementById("aiPhotoRemove")?.addEventListener("click",clearAiPhotoPreview);
 document.getElementById("aiInput")?.addEventListener("input",event=>{
   const input = event.currentTarget;
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight,160) + "px";
+  updateAiComposer();
 });
 document.getElementById("aiInput")?.addEventListener("keydown",event=>{
   if(event.key === "Enter" && !event.shiftKey && !event.isComposing){
