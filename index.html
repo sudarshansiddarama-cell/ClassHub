@@ -375,27 +375,68 @@ label.f-label{
 .sk-line.w60{width:60%}.sk-line.w40{width:40%}
 
 /* ---------- CHAT ---------- */
-.chat-box{
-  min-height:260px;overflow-y:auto;background:transparent;
-  border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:8px;
+#chat{
+  --chat-tile-bg:#E7F3FA;--chat-tile-ink:#0C6A9B;--chat-tile-border:#D7E9F5;
 }
-.chat-message{margin:8px 0;max-width:85%}
-.chat-message.mine{margin-left:auto;text-align:right}
+html[data-theme="dark"] #chat{
+  --chat-tile-bg:#0E2231;--chat-tile-ink:#8FD2F7;--chat-tile-border:#1E3E55;
+}
+.chat-box{
+  min-height:260px;overflow-y:auto;background:var(--bg-soft);
+  border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:8px;
+}
+.chat-message{
+  display:flex;align-items:flex-start;gap:9px;max-width:82%;
+  margin:0 0 14px;
+}
+.chat-message:last-child{margin-bottom:0}
+.chat-message.mine{margin-left:auto;flex-direction:row-reverse}
+.chat-avatar{
+  width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:grid;place-items:center;
+  background:var(--chat-tile-bg);color:var(--chat-tile-ink);
+  border:1px solid var(--chat-tile-border);
+  font-size:11px;font-weight:600;line-height:1;
+}
+.chat-message.mine .chat-avatar{
+  background:var(--accent-soft);color:var(--accent);border-color:var(--accent-soft);
+}
+.chat-content{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.chat-message.mine .chat-content{align-items:flex-end}
+.chat-meta{display:flex;align-items:baseline;gap:7px;min-width:0;margin:0 2px 4px}
+.chat-message.mine .chat-meta{justify-content:flex-end}
+.chat-name{
+  font-size:12px;font-weight:600;letter-spacing:-.01em;color:var(--text);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chat-message.mine .chat-name{color:var(--muted)}
+.chat-time{font-family:var(--font-mono);font-size:9px;color:var(--muted2);white-space:nowrap}
 .chat-bubble{
-  display:inline-block;text-align:left;padding:8px 11px;border-radius:8px;
-  background:var(--surface);border:1px solid var(--border);
-  overflow-wrap:anywhere;white-space:pre-wrap;font-size:13px;line-height:1.5;
+  display:inline-block;max-width:100%;text-align:left;
+  padding:9px 12px;font-size:13px;line-height:1.5;
+  background:var(--surface);color:var(--text);border:1px solid var(--border);
+  border-radius:14px 14px 14px 4px;
+  overflow-wrap:anywhere;white-space:pre-wrap;
 }
 .chat-message.mine .chat-bubble{
-  background:var(--surface-hover);color:var(--text);border:1px solid var(--border-strong);
-  font-weight:400;box-shadow:none;border-bottom-right-radius:2px;
+  background:var(--accent-soft);border-color:var(--accent);color:var(--text);
+  border-radius:14px 14px 4px 14px;font-weight:400;box-shadow:none;
 }
-.chat-name{font-family:var(--font-mono);font-size:9.5px;font-weight:400;margin-bottom:3px;color:var(--muted2)}
-.chat-time{font-family:var(--font-mono);font-size:9px;color:var(--muted2);margin-top:3px}
-.chat-compose{display:flex;gap:8px;align-items:center;position:sticky;bottom:calc(var(--nav-h) + 8px)}
+.chat-compose{
+  display:flex;gap:8px;align-items:center;position:sticky;bottom:calc(var(--nav-h) + 8px);
+  padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  transition:border-color .12s;
+}
+.chat-compose:focus-within{border-color:var(--border-strong)}
 @media(min-width:960px){.chat-compose{bottom:8px}}
-.chat-compose input{flex:1;min-width:0;margin:0}
-.send-btn{width:40px;height:40px;padding:0;border-radius:8px;flex-shrink:0}
+.chat-compose input{
+  flex:1;min-width:0;margin:0;height:40px;padding:8px 12px;font-size:13px;
+  background:var(--bg-soft);border:1px solid var(--border);border-radius:10px;
+  color:var(--text);outline:none;
+}
+.chat-compose input:focus{background:var(--surface-hover);border-color:var(--border-strong)}
+.chat-compose input::placeholder{color:var(--muted2);font-family:var(--font-sans);font-size:12.5px}
+.send-btn{width:40px;height:40px;padding:0;border-radius:10px;flex-shrink:0}
+.send-btn .ic{width:16px;height:16px}
 
 /* ---------- COMMUNITY (compact app cards) ---------- */
 #community{
@@ -1536,12 +1577,19 @@ body.class-gate-open{overflow:hidden}
   width:auto!important;max-width:none!important;margin:0!important;padding:0!important;
   border:none!important;background:var(--bg)!important;z-index:50;overflow:hidden;animation:none;
 }
-#chat.active .chat-box{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px;border:none!important;background:var(--bg)!important}
-#chat.active .chat-compose{position:static;bottom:auto;left:auto;right:auto;z-index:30;flex-shrink:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
-#chat.active #chatStatus{flex-shrink:0;margin:0;padding:0 12px}
+#chat.active .chat-box{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;border:none!important;background:var(--bg)!important}
+#chat.active .chat-compose{
+  position:static;bottom:auto;left:auto;right:auto;z-index:30;flex-shrink:0;
+  margin:0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));
+  border:0;border-top:1px solid var(--border);border-radius:0;background:var(--surface);
+}
+#chat.active #chatStatus{flex-shrink:0;margin:0;padding:0 14px}
 #chat.active #chatStatus:empty{display:none}
 #chat.active #chatStatus:not(:empty){padding-bottom:6px}
-#chat.active > .page-crumbs,#ai.active > .page-crumbs{flex-shrink:0;margin-bottom:4px}
+#chat.active > .page-crumbs{flex-shrink:0;margin:8px 14px 6px}
+#chat.active > .section-head{flex-shrink:0;margin:0 0 10px;padding:0 14px}
+#chat.active .page-sub{font-size:12.5px;margin:0}
+#ai.active > .page-crumbs{flex-shrink:0;margin-bottom:4px}
 /* Desktop: chat stays inside the normal page column so the sidebar remains
    visible and messages don't stretch across the whole screen. */
 @media(min-width:960px){
@@ -1551,14 +1599,21 @@ body.class-gate-open{overflow:hidden}
     width:auto!important;max-width:none!important;margin:0!important;padding:0!important;
     border:none!important;background:transparent!important;z-index:auto;overflow:hidden;
   }
-  #chat.active > .page-crumbs{margin-bottom:10px}
+  #chat.active > .page-crumbs,
+  #chat.active > .section-head,
+  #chat.active .chat-box,
+  #chat.active .chat-compose{width:100%;max-width:760px;margin-left:auto;margin-right:auto}
+  #chat.active > .page-crumbs{margin-top:0;margin-bottom:10px}
+  #chat.active > .section-head{margin-bottom:10px;padding:0}
   #chat.active .chat-box{
-    padding:16px 20px;border:1px solid var(--border)!important;border-radius:10px;
-    background:var(--bg)!important;
+    padding:16px 18px;border:1px solid var(--border)!important;border-radius:14px;
+    background:var(--bg-soft)!important;
   }
-  #chat.active .chat-message{max-width:72%}
-  #chat.active .chat-compose{padding:10px 0 0;background:transparent}
-  #chat.active #chatStatus{padding:0}
+  #chat.active .chat-message{max-width:78%}
+  #chat.active .chat-compose{
+    padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  }
+  #chat.active #chatStatus{padding:0;max-width:760px;margin:0 auto}
   #chat.active #chatStatus:not(:empty){padding:6px 0 0}
 }
 
@@ -3807,6 +3862,9 @@ Q: Next question... Ans: A
 
     <!-- CHAT -->
     <section id="chat" class="page">
+      <div class="section-head">
+        <p class="page-sub">Messages are visible to everyone in your class.</p>
+      </div>
       <input id="chatName" type="hidden">
       <div id="chatMessages" class="chat-box"><div class="empty">Loading messages…</div></div>
       <div id="chatStatus" class="status" aria-live="polite"></div>
@@ -10211,11 +10269,20 @@ function renderChatMessage(message, forceScroll){
     ? message.user_id === currentUser.id
     : (message.id != null && myChatIds.has(String(message.id))) || !!(myName && message.sender_name === myName);
   const stick = forceScroll === true || isMine || chatNearBottom(box);
+  const sender = (message.sender_name || "Classmate").trim() || "Classmate";
   const wrap = makeElement("div","chat-message"+(isMine?" mine":""));
   if(message.id != null) wrap.dataset.id = message.id;
-  wrap.appendChild(makeElement("div","chat-name",message.sender_name||"Classmate"));
-  wrap.appendChild(makeElement("div","chat-bubble",message.message||""));
-  wrap.appendChild(makeElement("div","chat-time",formatDate(message.created_at)));
+  const avatar = makeElement("div","chat-avatar",Array.from(sender)[0].toUpperCase());
+  avatar.setAttribute("aria-hidden","true");
+  const content = makeElement("div","chat-content");
+  const meta = makeElement("div","chat-meta");
+  meta.appendChild(makeElement("strong","chat-name",isMine ? "You" : sender));
+  const stamp = makeElement("span","chat-time",relativeTime(message.created_at));
+  stamp.title = formatDate(message.created_at);
+  meta.appendChild(stamp);
+  content.appendChild(meta);
+  content.appendChild(makeElement("div","chat-bubble",message.message||""));
+  wrap.append(avatar,content);
   box.appendChild(wrap);
   if(stick) box.scrollTop = box.scrollHeight;
 }
