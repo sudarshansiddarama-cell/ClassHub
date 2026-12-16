@@ -354,8 +354,37 @@ label.f-label{
 .notes-upload-arrow{font-size:10px;color:var(--muted2);flex:0 0 14px;line-height:1}
 .notes-upload-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .notes-upload-body.collapsed{display:none}
-.notes-file-label{margin:0;padding:11px 12px;font-size:10.5px}
 .notes-upload-btn{padding:9px 14px;font-size:12px}
+
+/* Custom PDF picker: clear selected-file state instead of the native "Choose File" input */
+.pdf-picker{
+  position:relative;display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border:1px solid var(--border);border-radius:8px;background:var(--bg);
+  cursor:pointer;transition:background-color .12s,border-color .12s;
+}
+.pdf-picker:hover{border-color:var(--border-strong);background:var(--surface-hover)}
+.pdf-picker:focus-within{border-color:var(--accent)}
+.pdf-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.pdf-picker-icon{
+  width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;
+  border:1px solid var(--border);border-radius:7px;color:var(--muted);background:var(--surface);
+}
+.pdf-picker-text{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.pdf-picker-title{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdf-picker-meta{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
+.pdf-picker-action{flex:0 0 auto;font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
+.pdf-picker[data-has-file="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.pdf-picker[data-has-file="true"] .pdf-picker-icon{color:var(--accent);border-color:var(--accent);background:transparent}
+.pdf-picker[data-has-file="true"] .pdf-picker-action{color:var(--accent)}
+
+/* Compact folder tools for test papers */
+.tp-folder-tools-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.tp-folder-tools-head .panel-title{margin:0}
+.tp-new-folder{font-size:10px;padding:4px 8px;border-radius:6px}
+.tp-folder-form{display:flex;align-items:center;gap:6px;margin:0 0 10px}
+.tp-folder-form .field{flex:1;min-width:0;height:44px;padding:0 10px;font-size:12px}
+.tp-folder-form .btn{height:44px;padding:0 14px;font-size:11px;white-space:nowrap}
+.tp-folder-form[hidden]{display:none}
 
 /* Tighter PDF cards + actions in the notes list */
 .notes-pdf-list .item{padding:9px 0;gap:10px}
@@ -3681,9 +3710,6 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
 
     <!-- TEST PAPERS -->
     <section id="pdfs" class="page">
-      <div class="section-head">
-        <p class="page-sub">Organise previous-year questions and current-year papers in your own folders.</p>
-      </div>
       <div id="testPapersView"></div>
       <div id="pdfStatus" class="status" aria-live="polite"></div>
     </section>
@@ -4552,6 +4578,60 @@ function makeTextToPdfEntry(getContext){
   });
   return b;
 }
+function formatFileSize(bytes){
+  if(!bytes) return "";
+  if(bytes >= 1048576) return (bytes/1048576).toFixed(1) + " MB";
+  return Math.max(1, Math.round(bytes/1024)) + " KB";
+}
+/* Custom PDF picker so the selected file is obvious (no native "Choose File" text). */
+function makePdfPicker(inputId){
+  const label = makeElement("label","pdf-picker");
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".pdf,application/pdf";
+  input.id = inputId;
+  label.appendChild(input);
+  const icon = makeElement("span","pdf-picker-icon");
+  const text = makeElement("span","pdf-picker-text");
+  const title = makeElement("span","pdf-picker-title","Choose PDF");
+  const meta = makeElement("span","pdf-picker-meta","PDF · up to 50 MB");
+  const action = makeElement("span","pdf-picker-action","Browse");
+  text.append(title, meta);
+  label.append(icon, text, action);
+  const update = ()=>{
+    const file = input.files && input.files[0];
+    label.dataset.hasFile = file ? "true" : "false";
+    icon.innerHTML = `<svg class="ic ic-sm"><use href="#${file ? "i-file" : "i-upload"}"/></svg>`;
+    title.textContent = file ? file.name : "Choose PDF";
+    meta.textContent = file ? `${formatFileSize(file.size)} · PDF selected` : "PDF · up to 50 MB";
+    action.textContent = file ? "Change" : "Browse";
+  };
+  input.addEventListener("change", update);
+  update();
+  return {el:label, input};
+}
+/* Collapsible upload panel shared by Notes and Test Papers. */
+function makePdfUploadSection({inputId, upload, extra}){
+  const section = makeElement("div","notes-upload-section");
+  const header = makeElement("button","notes-upload-header");
+  header.type = "button";
+  header.setAttribute("aria-expanded","false");
+  header.innerHTML = `<svg class="ic ic-sm"><use href="#i-upload"/></svg><span>Upload PDF</span><span class="notes-upload-arrow">▾</span>`;
+  const body = makeElement("div","notes-upload-body collapsed");
+  const picker = makePdfPicker(inputId);
+  const uploadBtn = makeButton("Upload PDF",()=>upload(picker.input,uploadBtn),"btn full notes-upload-btn");
+  body.append(picker.el, uploadBtn);
+  if(extra) body.appendChild(extra);
+  header.addEventListener("click",()=>{
+    body.classList.toggle("collapsed");
+    const open = !body.classList.contains("collapsed");
+    header.setAttribute("aria-expanded", String(open));
+    const arrow = header.querySelector(".notes-upload-arrow");
+    if(arrow) arrow.textContent = open ? "▴" : "▾";
+  });
+  section.append(header, body);
+  return section;
+}
 function makeBreadcrumb(items){
   const nav = makeElement("nav","page-crumbs");
   nav.setAttribute("aria-label","Breadcrumb");
@@ -4739,10 +4819,22 @@ document.addEventListener("keydown", event=>{
   if(event.key === "Tab") trapFocus(event, sheet);
 });
 
-function openSection(pageId){
+function openSection(pageId, opts={}){
   const page = document.getElementById(pageId);
   if(!page) return;
+  const previousPage = currentPage;
   currentPage = pageId;
+  if(!opts.fromHistory){
+    if(pageId === "pdfs" && previousPage !== "pdfs"){
+      /* One history entry per test-paper level so Back steps up the hierarchy. */
+      try{
+        history.replaceState({classhubPage: previousPage}, "");
+        testPapersHistoryChain().forEach(state=>history.pushState(state, ""));
+      }catch(e){ console.warn("History state failed:", e); }
+    } else if(pageId !== "pdfs" && previousPage === "pdfs"){
+      try{ history.replaceState({classhubPage: pageId}, ""); }catch(e){ console.warn("History state failed:", e); }
+    }
+  }
   document.body.dataset.page = pageId;
   const topbarTitle = document.getElementById("topbarTitle");
   if(topbarTitle){
@@ -5236,33 +5328,13 @@ function renderNotesView(){
   root.appendChild(searchWrap);
 
   /* ---- Collapsible upload section (collapsed by default) ---- */
-  const uploadSection = makeElement("div","notes-upload-section");
-  const uploadHeader = makeElement("button","notes-upload-header");
-  uploadHeader.type="button";
-  uploadHeader.setAttribute("aria-expanded","false");
-  uploadHeader.setAttribute("aria-controls","notesUploadBody");
-  uploadHeader.innerHTML = `<svg class="ic ic-sm"><use href="#i-upload"/></svg><span>Upload PDF</span><span class="notes-upload-arrow">▾</span>`;
-  const uploadBody = makeElement("div","notes-upload-body collapsed");
-  uploadBody.id="notesUploadBody";
-  const fileLabel = makeElement("label","file-label notes-file-label","Select one PDF (maximum 50 MB)");
-  const input = document.createElement("input");
-  input.type="file"; input.accept=".pdf,application/pdf"; input.id="notePdfFile";
-  fileLabel.appendChild(input);
-  const uploadBtn = makeButton("Upload PDF",()=>uploadNotePDF(input,uploadBtn),"btn full notes-upload-btn");
-  uploadBody.append(fileLabel, uploadBtn);
-  uploadBody.appendChild(makeTextToPdfEntry(()=>({
-    mode:"notes", subject:selectedNoteSubject, subcategory:selectedNoteSubcategory
-  })));
-  uploadHeader.addEventListener("click",()=>{
-    const nowOpen = !uploadBody.classList.contains("collapsed");
-    uploadBody.classList.toggle("collapsed");
-    uploadHeader.setAttribute("aria-expanded", String(nowOpen));
-    const arrow = uploadHeader.querySelector(".notes-upload-arrow");
-    if(arrow) arrow.textContent = nowOpen ? "▴" : "▾";
-  });
-  uploadSection.appendChild(uploadHeader);
-  uploadSection.appendChild(uploadBody);
-  root.appendChild(uploadSection);
+  root.appendChild(makePdfUploadSection({
+    inputId:"notePdfFile",
+    upload:uploadNotePDF,
+    extra: makeTextToPdfEntry(()=>({
+      mode:"notes", subject:selectedNoteSubject, subcategory:selectedNoteSubcategory
+    }))
+  }));
 
   /* ---- Available PDFs list ---- */
   root.appendChild(makeElement("h2","notes-list-title","Available PDFs"));
@@ -5787,6 +5859,7 @@ async function uploadNotePDF(input,button){
         .catch(error=>console.warn("Background book formatting failed:", error.message));
     }
     input.value = "";
+    input.dispatchEvent(new Event("change"));
     setPdfProgress("Done", 1);
     if(hasSearchableText(content_text)){
       setStatus("notesStatus","PDF uploaded successfully.","success");
@@ -5820,17 +5893,88 @@ async function uploadNotePDF(input,button){
 }
 
 /* ================= TEST PAPERS ================= */
+function testPapersHistoryState(){
+  return {classhubPage:"pdfs", category:selectedTestCategory, folder:selectedTestFolder, path:selectedTestPath};
+}
+function testPapersHistoryChain(){
+  if(!selectedTestCategory) return [testPapersHistoryState()];
+  const chain = [{classhubPage:"pdfs", category:null, folder:null, path:[]}];
+  if(!selectedTestFolder){ chain.push(testPapersHistoryState()); return chain; }
+  const folderPath = selectedTestPath.length ? selectedTestPath : [selectedTestFolder];
+  folderPath.forEach((folder,index)=>{
+    chain.push({classhubPage:"pdfs", category:selectedTestCategory, folder, path:folderPath.slice(0,index+1)});
+  });
+  return chain;
+}
+function pushTestPapersHistory(){
+  try{ history.pushState(testPapersHistoryState(), ""); }catch(e){ console.warn("History push failed:", e); }
+}
+/* Step up one level inside Test Papers. Returns false at the top level. */
+function testPapersBack(){
+  if(currentPage !== "pdfs") return false;
+  if(selectedTestFolder){
+    selectedTestPath = selectedTestPath.slice(0,-1);
+    selectedTestFolder = selectedTestPath.length ? selectedTestPath[selectedTestPath.length-1] : null;
+    renderTestPapersView();
+    return true;
+  }
+  if(selectedTestCategory){
+    selectedTestCategory = null;
+    selectedTestFolder = null;
+    selectedTestPath = [];
+    renderTestPapersView();
+    return true;
+  }
+  return false;
+}
+window.classhubBack = testPapersBack;
+window.addEventListener("popstate", event=>{
+  const state = event.state;
+  if(state && state.classhubPage === "pdfs"){
+    selectedTestCategory = state.category || null;
+    selectedTestFolder = state.folder || null;
+    selectedTestPath = Array.isArray(state.path) ? state.path : [];
+    openSection("pdfs", {fromHistory:true});
+    return;
+  }
+  if(state && state.classhubPage){
+    if(state.classhubPage !== currentPage) openSection(state.classhubPage, {fromHistory:true});
+    return;
+  }
+  if(currentPage === "pdfs" && !location.hash) testPapersBack();
+});
+/* Compact folder creator: small "+ New folder" toggle + one-line form. */
+function makeTestFolderTools(parentId, title){
+  const box = makeElement("div","tp-folder-tools");
+  const head = makeElement("div","tp-folder-tools-head");
+  head.appendChild(makeElement("h2","panel-title",title));
+  const form = makeElement("div","tp-folder-form");
+  form.hidden = true;
+  const input = document.createElement("input");
+  input.className = "field"; input.maxLength = 100;
+  input.placeholder = "New folder name"; input.autocomplete = "off";
+  input.setAttribute("aria-label", parentId ? "New folder name" : "New test paper folder name");
+  const button = makeButton("Create",()=>createTestFolder(input,button,parentId),"btn");
+  form.append(input,button);
+  const toggle = makeButton("+ New folder",()=>{
+    form.hidden = !form.hidden;
+    if(!form.hidden) input.focus();
+  },"link-btn tp-new-folder");
+  head.appendChild(toggle);
+  box.append(head,form);
+  return box;
+}
 function renderTestPapersView(){
   const root = document.getElementById("testPapersView");
   root.replaceChildren();
+  const tpSection = root.parentElement;
+  tpSection.querySelectorAll(".page-crumbs").forEach(e=>e.remove());
 
   if(!selectedTestCategory){
-    const tpSection = root.parentElement;
-    tpSection.querySelectorAll(".page-crumbs").forEach(e=>e.remove());
     tpSection.insertBefore(makeBreadcrumb([
       {label:"Home", onClick:()=>openSection("home")},
       {label:"Test Papers"}
-    ]), root.parentElement.firstChild);
+    ]), tpSection.firstChild);
     root.appendChild(makeElement("h2","panel-title","Choose a collection"));
     const grid = makeElement("div","option-grid");
     [
@@ -5841,7 +5985,11 @@ function renderTestPapersView(){
       btn.type = "button";
       btn.appendChild(makeElement("strong","",option.name));
       btn.appendChild(makeElement("small","",option.desc));
-      btn.addEventListener("click",()=>{ selectedTestCategory=option.id; selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); });
+      btn.addEventListener("click",()=>{
+        selectedTestCategory=option.id; selectedTestFolder=null; selectedTestPath=[];
+        pushTestPapersHistory();
+        renderTestPapersView();
+      });
       grid.appendChild(btn);
     });
     root.appendChild(grid);
@@ -5852,25 +6000,12 @@ function renderTestPapersView(){
   const categoryName = selectedTestCategory==="pyqs" ? "PYQs" : "Current Year";
 
   if(!selectedTestFolder){
-    const tpSection = root.parentElement;
-    tpSection.querySelectorAll(".page-crumbs").forEach(e=>e.remove());
     tpSection.insertBefore(makeBreadcrumb([
       {label:"Home", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; openSection("home"); }},
-      {label:"Test Papers", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); }},
-      {label:"All collections", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); }},
+      {label:"Test Papers", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; pushTestPapersHistory(); renderTestPapersView(); }},
       {label:categoryName}
-    ]), root.parentElement.firstChild);
-    root.appendChild(makeElement("h2","panel-title","Folders"));
-    root.appendChild(makeElement("p","muted","Create a folder and add PDFs inside it."));
-    const panel = makeElement("div","panel");
-    const input = document.createElement("input");
-    input.className = "field"; input.id = "newFolderName"; input.maxLength = 100;
-    input.placeholder = "New folder name"; input.autocomplete = "off";
-    input.setAttribute("aria-label","New test paper folder name");
-    const button = makeButton("Create Folder",()=>createTestFolder(input,button),"btn full");
-    panel.append(input,button);
-    root.appendChild(panel);
-    root.appendChild(makeElement("h2","panel-title","Your folders"));
+    ]), tpSection.firstChild);
+    root.appendChild(makeTestFolderTools(null,"Folders"));
     const folders = makeElement("div","option-grid");
     folders.id = "testFolderList";
     skeletonList(folders,2);
@@ -5880,51 +6015,36 @@ function renderTestPapersView(){
   }
 
   const folderPath = selectedTestPath.length ? selectedTestPath : [selectedTestFolder];
-  const tpSection = root.parentElement;
-  tpSection.querySelectorAll(".page-crumbs").forEach(e=>e.remove());
   tpSection.insertBefore(makeBreadcrumb([
     {label:"Home", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; openSection("home"); }},
-    {label:"Test Papers", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); }},
-    {label:"All collections", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); }},
-    {label:categoryName, onClick:()=>{ selectedTestFolder=null; selectedTestPath=[]; renderTestPapersView(); }},
+    {label:"Test Papers", onClick:()=>{ selectedTestCategory=null; selectedTestFolder=null; selectedTestPath=[]; pushTestPapersHistory(); renderTestPapersView(); }},
+    {label:categoryName, onClick:()=>{ selectedTestFolder=null; selectedTestPath=[]; pushTestPapersHistory(); renderTestPapersView(); }},
     ...folderPath.map((folder,index)=>({
       label:folder.folder_name,
       onClick: index === folderPath.length-1 ? null : ()=>{
         selectedTestPath = folderPath.slice(0,index+1);
         selectedTestFolder = folder;
+        pushTestPapersHistory();
         renderTestPapersView();
       }
     }))
-  ]), root.parentElement.firstChild);
-  root.appendChild(makeElement("p","muted","Upload PDFs into this folder or add folders inside it."));
+  ]), tpSection.firstChild);
 
-  root.appendChild(makeElement("h2","panel-title","Folders inside"));
-  const folderPanel = makeElement("div","panel");
-  const folderInput = document.createElement("input");
-  folderInput.className = "field"; folderInput.maxLength = 100;
-  folderInput.placeholder = "New folder name"; folderInput.autocomplete = "off";
-  folderInput.setAttribute("aria-label","New folder inside "+selectedTestFolder.folder_name);
-  const folderButton = makeButton("Create Folder",()=>createTestFolder(folderInput,folderButton,selectedTestFolder.id),"btn full");
-  folderPanel.append(folderInput,folderButton);
-  root.appendChild(folderPanel);
+  root.appendChild(makeTestFolderTools(selectedTestFolder.id,"Folders inside"));
   const subfolders = makeElement("div","option-grid");
   subfolders.id = "testFolderList";
   skeletonList(subfolders,2);
   root.appendChild(subfolders);
   loadTestFolders();
 
-  const panel = makeElement("div","panel");
-  const label = makeElement("label","file-label","Select one PDF (maximum 50 MB)");
-  const input = document.createElement("input");
-  input.type = "file"; input.accept = ".pdf,application/pdf"; input.id = "testPdfFile";
-  label.appendChild(input);
-  const upload = makeButton("Upload PDF",()=>uploadTestPDF(input,upload),"btn full");
-  panel.append(label,upload);
-  panel.appendChild(makeTextToPdfEntry(()=>({
-    mode:"test", category:selectedTestCategory,
-    folder:selectedTestFolder ? {id:selectedTestFolder.id, folder_name:selectedTestFolder.folder_name} : null
-  })));
-  root.appendChild(panel);
+  root.appendChild(makePdfUploadSection({
+    inputId:"testPdfFile",
+    upload:uploadTestPDF,
+    extra: makeTextToPdfEntry(()=>({
+      mode:"test", category:selectedTestCategory,
+      folder:selectedTestFolder ? {id:selectedTestFolder.id, folder_name:selectedTestFolder.folder_name} : null
+    }))
+  }));
 
   const searchWrap = makeElement("div","search-wrap");
   searchWrap.innerHTML = `<svg class="ic"><use href="#i-search"/></svg>`;
@@ -5966,7 +6086,7 @@ async function loadTestFolders(){
     if(error) throw error;
     list.replaceChildren();
     if(!data || !data.length){
-      list.appendChild(makeEmptyState(selectedTestFolder ? "No folders inside yet. Create one above." : "No folders yet. Create one above.","i-folder"));
+      list.appendChild(makeEmptyState("No folders yet. Tap + New folder to create one.","i-folder"));
       return;
     }
     data.forEach(folder=>{
@@ -5980,6 +6100,7 @@ async function loadTestFolders(){
       btn.addEventListener("click",()=>{
         selectedTestPath = (parentId == null ? [] : parentPath).concat(folder);
         selectedTestFolder = folder;
+        pushTestPapersHistory();
         renderTestPapersView();
       });
       if(currentUser && isCRUser()){
@@ -6007,6 +6128,8 @@ async function createTestFolder(input,button,parentId=null){
     const {error} = await db.from("test_paper_folders").insert(record);
     if(error) throw error;
     input.value = "";
+    const form = input.closest(".tp-folder-form");
+    if(form) form.hidden = true;
     setStatus("pdfStatus","Folder created.","success");
     showToast("Folder created");
     await loadTestFolders();
@@ -6055,6 +6178,7 @@ async function uploadTestPDF(input,button){
         .catch(error=>console.warn("Background book formatting failed:", error.message));
     }
     input.value = "";
+    input.dispatchEvent(new Event("change"));
     setPdfProgress("Done", 1);
     if(hasSearchableText(content_text)){
       setStatus("pdfStatus","PDF uploaded successfully.","success");

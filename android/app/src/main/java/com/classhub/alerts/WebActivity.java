@@ -506,6 +506,7 @@ public class WebActivity extends Activity {
                         + "if(poll&&poll.classList.contains('open')){closePollVotes();return 'overlay';}"
                         + "var notify=document.getElementById('notifyEnableOverlay');"
                         + "if(notify&&notify.style.display!=='none'){dismissNotifyEnable('back');return 'overlay';}"
+                        + "if(typeof classhubBack==='function'&&classhubBack()){return 'overlay';}"
                         + "return (document.body&&document.body.dataset.page)||'home';"
                         + "}catch(e){return 'home';}"
                         + "})()",
