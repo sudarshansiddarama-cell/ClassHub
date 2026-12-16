@@ -31,6 +31,20 @@ Security model:
 - Groq is stateless, so the function replays the latest stored turns on every
   request.
 
+### Photos
+
+AI replies can accept one image per message:
+
+- The browser resizes the image to at most 1600px on the long side and uploads
+  it as JPEG (quality 0.85), with a 15 MB client-side limit.
+- The file goes to the private `ai-media` Storage bucket at
+  `{auth.uid()}/{uuid}.jpg`; `ai_messages.image_path` stores only that path.
+- The Edge Function creates a short-lived signed URL, sends the image to the
+  model as a multimodal message, and re-signs stored images when a chat is
+  opened. Other students cannot read the bucket or the path.
+- A message can be photo-only (empty text with an image). The database check
+  allows that, and the conversation is titled "Photo".
+
 ## 1. Apply the database migration
 
 Open the Supabase dashboard for project `oekunhqzhwwjfrcaiuit` → **SQL Editor**,
@@ -96,6 +110,13 @@ https://oekunhqzhwwjfrcaiuit.supabase.co/functions/v1/ai-chat
 
 If you deploy from the dashboard instead, deploy the `supabase/functions`
 directory and make sure the entry point is `ai-chat/index.ts`.
+
+The function imports `../_shared/groq.ts`, so the helper must be bundled with
+the entry point. On Termux, without the Supabase CLI:
+
+```bash
+node scripts/deploy-ai-chat.mjs
+```
 
 ## 5. Test it
 
