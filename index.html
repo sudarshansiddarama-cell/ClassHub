@@ -10775,6 +10775,24 @@ function appendAiMessage(role,content,opts={}){
   return {wrap,bubble,body};
 }
 
+/* The provider model ID is developer-facing; show the ChatGPT-style name. */
+function aiModelDisplayName(model){
+  if(!model) return "unknown";
+  if(model === "openai/gpt-6-luna") return "GPT-6";
+  const match = /^openai\/gpt-([0-9.]+)(?:-(.+))?$/.exec(model);
+  if(match){
+    const tier = (match[2] || "").split("-").filter(Boolean)
+      .map(part=>part.charAt(0).toUpperCase()+part.slice(1)).join(" ");
+    return `GPT-${match[1]}${tier ? " " + tier : ""}`;
+  }
+  return model;
+}
+function setAiModelLabel(el, model, provider){
+  if(!el) return;
+  el.textContent = "model: " + aiModelDisplayName(model);
+  el.title = [model, provider ? `provider: ${provider}` : ""].filter(Boolean).join(" · ");
+}
+
 async function loadAiModelInfo(){
   const el = document.getElementById("aiModelLabel");
   if(!el) return;
@@ -10794,8 +10812,7 @@ async function loadAiModelInfo(){
     });
     if(!response.ok) throw new Error(`model info failed (${response.status})`);
     const info = await response.json();
-    el.textContent = "model: " + (info.model || "unknown");
-    el.title = info.provider ? `provider: ${info.provider}` : "";
+    setAiModelLabel(el, info.model, info.provider);
   }catch(error){
     el.textContent = "model: unknown";
     el.title = "";
@@ -11031,8 +11048,7 @@ async function sendAiMessage(textOverride){
           if(payload.title) updateAiConversationTitle(conversationId,payload.title);
           if(payload.createdAt) assistantRow.body.appendChild(makeElement("div","ai-msg-time",formatDate(payload.createdAt)));
           if(payload.model){
-            const el = document.getElementById("aiModelLabel");
-            if(el){ el.textContent = "model: " + payload.model; el.title = payload.provider ? `provider: ${payload.provider}` : ""; }
+            setAiModelLabel(document.getElementById("aiModelLabel"), payload.model, payload.provider);
           }
         }else if(event.event === "error"){
           throw new Error(payload.message || "The AI could not finish that reply.");
