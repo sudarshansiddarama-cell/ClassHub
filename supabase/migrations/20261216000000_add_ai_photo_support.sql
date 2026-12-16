@@ -41,3 +41,11 @@ create policy "AI media delete own folder" on storage.objects
 
 comment on column public.ai_messages.image_path
   is 'Private ai-media storage object for a user message photo.';
+
+-- A photo-only message has empty text, so relax the non-empty text check.
+alter table public.ai_messages drop constraint if exists ai_messages_content_check;
+alter table public.ai_messages add constraint ai_messages_content_check
+  check (
+    (char_length(content) >= 1 and char_length(content) <= 20000)
+    or (char_length(content) = 0 and image_path is not null)
+  );

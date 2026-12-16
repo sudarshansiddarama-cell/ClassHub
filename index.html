@@ -11200,7 +11200,9 @@ function appendAiMessage(role,content,opts={}){
   const bubble = makeElement("div","ai-bubble");
   if(role === "user" && opts.imageUrl){
     setAiBubbleContent(bubble,role,"");
-    const img = makeElement("img","ai-photo-img",opts.imageUrl);
+    const img = document.createElement("img");
+    img.className = "ai-photo-img";
+    img.src = opts.imageUrl;
     img.alt = "Attached photo";
     img.loading = "lazy";
     bubble.appendChild(img);
@@ -11403,6 +11405,7 @@ async function sendAiMessage(textOverride, options={}){
       imagePath = await uploadAiPhoto(file);
       aiPhotoFile = null;
       aiPhotoPreviewUrl = null;
+      setStatus("aiStatus","");
     }
     if(!currentUser || currentUser.id !== senderId){ throw new Error("Please sign in again."); }
     if(!conversationId){
