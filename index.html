@@ -10018,7 +10018,7 @@ function loadCasePhotoBlob(url, missing){
   const wrap = document.getElementById("cpvImageWrap");
   if(!wrap) return;
   wrap.innerHTML = "";
-  const img = document.createElement("img");
+  const img = new Image();
   img.id = "cpvImage";
   img.alt = "Case study photo";
   img.decoding = "async";
