@@ -9927,9 +9927,14 @@ async function uploadCasePaperFile(file, folderId, mime){
   const safeName = rawName.replace(/[^\w.\-]/g,"_").slice(-120);
   const path = `case-studies/${folderId}/papers/${Date.now()}_${uniqueFileId()}_${safeName}`;
   const contentType = mime || (await casePaperMimeType(file)) || "application/octet-stream";
+  let uploadFile = file;
+  if(String(file.type || "").toLowerCase() !== contentType){
+    try{ uploadFile = new File([file], rawName, {type: contentType}); }
+    catch(e){ uploadFile = file; }
+  }
   let stored = false;
   try{
-    const {error:uploadError} = await db.storage.from("pdfs").upload(path,file,{cacheControl:"3600",upsert:false,contentType});
+    const {error:uploadError} = await db.storage.from("pdfs").upload(path,uploadFile,{cacheControl:"3600",upsert:false,contentType});
     if(uploadError) throw uploadError;
     stored = true;
     const {data:urlData} = db.storage.from("pdfs").getPublicUrl(path);
