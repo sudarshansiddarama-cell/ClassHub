@@ -10021,6 +10021,7 @@ function loadCasePhotoBlob(url, missing){
   const img = new Image();
   img.id = "cpvImage";
   img.alt = "Case study photo";
+  img.referrerPolicy = "no-referrer";
   img.onload = ()=>{
     img.hidden = false;
     if(missing) missing.hidden = true;
