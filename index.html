@@ -403,6 +403,17 @@ label.f-label{
 .case-photo-card [hidden]{display:none!important}
 .case-papers-section{margin-top:24px}
 .case-paper-list .empty{padding:16px 8px}
+.case-study-form{gap:0}
+.case-study-form .f-label{margin:10px 0 4px}
+.case-study-form .f-label:first-child{margin-top:0}
+.case-study-form .field{margin:0}
+.case-study-form .notes-upload-btn{margin-top:12px}
+.case-folder-card{grid-template-areas:"title meta arrow" "desc desc desc";row-gap:3px}
+.case-folder-card strong{grid-area:title}
+.case-folder-card small{grid-area:meta}
+.case-folder-card::after{grid-area:arrow}
+.case-folder-desc{grid-area:desc;font-size:12px;line-height:1.45;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.case-folder-desc-full{margin:-4px 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* Compact folder tools for test papers */
 .tp-folder-tools-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
@@ -4716,6 +4727,41 @@ function makePhotoUploadSection({inputId, upload}){
   const picker = makePhotoPicker(inputId);
   const uploadBtn = makeButton("Upload photos",()=>upload(picker.input,uploadBtn),"btn full notes-upload-btn");
   body.append(picker.el, uploadBtn);
+  header.addEventListener("click",()=>{
+    body.classList.toggle("collapsed");
+    const open = !body.classList.contains("collapsed");
+    header.setAttribute("aria-expanded", String(open));
+    const arrow = header.querySelector(".notes-upload-arrow");
+    if(arrow) arrow.textContent = open ? "▴" : "▾";
+  });
+  section.append(header, body);
+  return section;
+}
+function makeCaseStudyUploadSection(){
+  const section = makeElement("div","notes-upload-section");
+  const header = makeElement("button","notes-upload-header");
+  header.type = "button";
+  header.setAttribute("aria-expanded","true");
+  header.innerHTML = `<svg class="ic ic-sm"><use href="#i-upload"/></svg><span>Add case study</span><span class="notes-upload-arrow">▴</span>`;
+  const body = makeElement("div","notes-upload-body case-study-form");
+  const titleLabel = makeElement("label","f-label","Title of the case");
+  titleLabel.htmlFor = "caseTitleInput";
+  const titleInput = document.createElement("input");
+  titleInput.className = "field"; titleInput.id = "caseTitleInput";
+  titleInput.maxLength = 100; titleInput.placeholder = "Case name (e.g. Kustha case)"; titleInput.autocomplete = "off";
+  const descLabel = makeElement("label","f-label","Description");
+  descLabel.htmlFor = "caseDescriptionInput";
+  const descInput = document.createElement("textarea");
+  descInput.className = "field"; descInput.id = "caseDescriptionInput";
+  descInput.rows = 3; descInput.maxLength = 600; descInput.placeholder = "Short description of the case…";
+  const photosLabel = makeElement("label","f-label","Case photos");
+  photosLabel.htmlFor = "casePhotoFiles";
+  const photoPicker = makePhotoPicker("casePhotoFiles");
+  const paperLabel = makeElement("label","f-label","Case paper");
+  paperLabel.htmlFor = "casePaperFile";
+  const paperPicker = makePdfPicker("casePaperFile");
+  const uploadBtn = makeButton("Upload case study",()=>uploadNewCaseStudy(uploadBtn),"btn full notes-upload-btn");
+  body.append(titleLabel,titleInput,descLabel,descInput,photosLabel,photoPicker.el,paperLabel,paperPicker.el,uploadBtn);
   header.addEventListener("click",()=>{
     body.classList.toggle("collapsed");
     const open = !body.classList.contains("collapsed");
@@ -9425,27 +9471,6 @@ let selectedCaseFolder = null; /* null = folder list, "unfiled" = pseudo folder,
 let lastCaseFolders = [];
 let lastCasePapers = [];
 
-function makeCaseFolderTools(){
-  const box = makeElement("div","tp-folder-tools");
-  const head = makeElement("div","tp-folder-tools-head");
-  head.appendChild(makeElement("h2","panel-title","Folders"));
-  const form = makeElement("div","tp-folder-form");
-  form.hidden = true;
-  const input = document.createElement("input");
-  input.className = "field"; input.maxLength = 100;
-  input.placeholder = "Case folder name (e.g. Kustha case)"; input.autocomplete = "off";
-  input.setAttribute("aria-label","New case study folder name");
-  const button = makeButton("Create",()=>createCaseFolder(input,button),"btn");
-  form.append(input,button);
-  const toggle = makeButton("+ New folder",()=>{
-    form.hidden = !form.hidden;
-    if(!form.hidden) input.focus();
-  },"link-btn tp-new-folder");
-  head.appendChild(toggle);
-  box.append(head,form);
-  return box;
-}
-
 function renderCaseStudiesView(){
   const root = document.getElementById("caseView");
   if(!root) return;
@@ -9459,7 +9484,8 @@ function renderCaseStudiesView(){
       {label:"Home", onClick:()=>openSection("home")},
       {label:"Case Studies"}
     ]), caseSection.firstChild);
-    root.appendChild(makeCaseFolderTools());
+    root.appendChild(makeCaseStudyUploadSection());
+    root.appendChild(makeElement("h2","notes-list-title","Case studies"));
     const grid = makeElement("div","option-grid");
     grid.id = "caseFolderGrid";
     skeletonList(grid, 2);
@@ -9475,6 +9501,9 @@ function renderCaseStudiesView(){
     {label:"Case Studies", onClick:()=>{ selectedCaseFolder=null; renderCaseStudiesView(); }},
     {label:folderTitle}
   ]), caseSection.firstChild);
+
+  const folderDescription = isUnfiled ? "" : String(selectedCaseFolder.description || "").trim();
+  if(folderDescription) root.appendChild(makeElement("p","page-sub case-folder-desc-full",folderDescription));
 
   root.appendChild(makePhotoUploadSection({
     inputId:"casePhotoFiles",
@@ -9631,16 +9660,22 @@ async function loadCaseFolders(silent=false){
     lastCaseFolders = data || [];
     grid.replaceChildren();
     if(!lastCaseFolders.length){
-      grid.appendChild(makeEmptyState("No folders yet. Tap + New folder to create one.","i-folder"));
+      grid.appendChild(makeEmptyState("No case studies yet. Tap Add case study above to upload the first one.","i-folder"));
     }
     lastCaseFolders.forEach(folder=>{
-      const btn = makeElement("button","option-card");
+      const btn = makeElement("button","option-card case-folder-card");
       btn.type = "button";
       const strong = makeElement("strong");
       strong.innerHTML = `<svg class="ic ic-sm" style="vertical-align:-3px"><use href="#i-folder"/></svg> `;
       strong.appendChild(document.createTextNode(folder.folder_name));
       btn.appendChild(strong);
-      btn.appendChild(makeElement("small","","Open folder"));
+      const desc = String(folder.description || "").trim();
+      if(desc){
+        const descEl = makeElement("span","case-folder-desc",desc);
+        descEl.title = desc;
+        btn.appendChild(descEl);
+      }
+      btn.appendChild(makeElement("small","","Open case"));
       btn.addEventListener("click",()=>{ selectedCaseFolder = folder; renderCaseStudiesView(); });
       grid.appendChild(btn);
     });
@@ -9661,26 +9696,6 @@ async function loadCaseFolders(silent=false){
     console.error("Case folders:", error);
     if(!silent) grid.replaceChildren(makeEmptyState(friendlyError(error,"Could not load folders. Please try again."),"i-folder"));
   }
-}
-
-async function createCaseFolder(input, button){
-  const folderName = input.value.trim();
-  if(!folderName){ setStatus("caseStatus","Enter a folder name first.","error"); return; }
-  button.disabled = true;
-  setStatus("caseStatus","Creating folder…");
-  try{
-    const {error} = await db.from("case_folders").insert({folder_name:folderName});
-    if(error) throw error;
-    input.value = "";
-    const form = input.closest(".tp-folder-form");
-    if(form) form.hidden = true;
-    setStatus("caseStatus","Folder created.","success");
-    showToast("Folder created");
-    await loadCaseFolders(true);
-  }catch(error){
-    console.error("Create case folder:", error);
-    setStatus("caseStatus","Could not create folder: "+friendlyError(error),"error");
-  }finally{ button.disabled = false; }
 }
 
 /* Android file providers sometimes return an empty File.type; resolve from extension or bytes. */
@@ -9719,77 +9734,56 @@ function expandCasePhotoUpload(){
   const header = section.querySelector(".notes-upload-header");
   if(body && header && body.classList.contains("collapsed")) header.click();
 }
-async function uploadCasePhotos(input, button){
-  const files = Array.from(input.files || []);
-  if(!files.length){ setStatus("caseStatus","Choose at least one photo.","error"); return; }
-  if(!selectedCaseFolder){ setStatus("caseStatus","Choose a folder first.","error"); return; }
-  const folderId = selectedCaseFolder === "unfiled" ? null : selectedCaseFolder.id;
+async function resolveCasePhotos(files){
+  const items = [];
+  let skipped = 0;
+  for(const file of files){
+    const mime = await photoMimeType(file);
+    if(mime) items.push({file,mime});
+    else skipped++;
+  }
+  return {items,skipped};
+}
+async function uploadCasePhotoItems(items, folderId, options={}){
   const folderPart = folderId || "unfiled";
-  button.disabled = true;
-  let uploaded = 0, failed = 0, skipped = 0, firstError = null;
-  setStatus("caseStatus","Uploading photos…");
-  try{
-    for(let i=0;i<files.length;i++){
-      const file = files[i];
-      setStatus("caseStatus",`Uploading photo ${i+1} of ${files.length}…`);
-      const mime = await photoMimeType(file);
-      if(!mime){ skipped++; continue; }
-      const rawName = String(file.name || `photo-${Date.now()}.jpg`);
-      const safeName = rawName.replace(/[^\w.\-]/g,"_").slice(-120);
-      const path = `case-studies/${folderPart}/${Date.now()}_${uniqueFileId()}_${safeName}`;
-      let stored = false;
-      try{
-        const {error:uploadError} = await db.storage.from("photos").upload(path,file,{cacheControl:"3600",upsert:false,contentType:mime});
-        if(uploadError) throw uploadError;
-        stored = true;
-        const {data:urlData} = db.storage.from("photos").getPublicUrl(path);
-        const rec = {file_name:rawName, file_url:urlData.publicUrl};
-        if(folderId) rec.folder_id = folderId;
-        const {error:insertError} = await db.from("photos").insert(rec);
-        if(insertError) throw insertError;
-        uploaded++;
-      }catch(error){
-        failed++;
-        if(!firstError) firstError = error;
-        console.error("Photo upload failed:", rawName, error);
-        if(stored){
-          try{ await db.storage.from("photos").remove([path]); }
-          catch(cleanupError){ console.error("Photo cleanup failed:", cleanupError); }
-        }
+  let uploaded = 0, failed = 0, firstError = null;
+  for(let i=0;i<items.length;i++){
+    const {file,mime} = items[i];
+    if(options.onProgress) options.onProgress(i+1, items.length);
+    const rawName = String(file.name || `photo-${Date.now()}.jpg`);
+    const safeName = rawName.replace(/[^\w.\-]/g,"_").slice(-120);
+    const path = `case-studies/${folderPart}/${Date.now()}_${uniqueFileId()}_${safeName}`;
+    let stored = false;
+    try{
+      const {error:uploadError} = await db.storage.from("photos").upload(path,file,{cacheControl:"3600",upsert:false,contentType:mime});
+      if(uploadError) throw uploadError;
+      stored = true;
+      const {data:urlData} = db.storage.from("photos").getPublicUrl(path);
+      const rec = {file_name:rawName, file_url:urlData.publicUrl};
+      if(folderId) rec.folder_id = folderId;
+      if(options.description) rec.description = options.description;
+      const {error:insertError} = await db.from("photos").insert(rec);
+      if(insertError) throw insertError;
+      uploaded++;
+    }catch(error){
+      failed++;
+      if(!firstError) firstError = error;
+      console.error("Photo upload failed:", rawName, error);
+      if(stored){
+        try{ await db.storage.from("photos").remove([path]); }
+        catch(cleanupError){ console.error("Photo cleanup failed:", cleanupError); }
       }
     }
-    input.value = "";
-    input.dispatchEvent(new Event("change"));
-    if(uploaded){
-      await loadCasePhotos(true);
-      showToast(uploaded===1 ? "Photo uploaded" : `${uploaded} photos uploaded`);
-    }
-    let message = `${uploaded} photo${uploaded===1?"":"s"} uploaded.`;
-    if(failed) message += ` ${failed} failed${firstError?" ("+friendlyError(firstError)+")":""}.`;
-    if(skipped) message += ` ${skipped} skipped (not an image).`;
-    const level = (failed || !uploaded) ? "error" : "success";
-    setStatus("caseStatus", message, level);
-  }catch(error){
-    console.error("Photo upload:", error);
-    setStatus("caseStatus","Upload failed: "+friendlyError(error),"error");
-  }finally{ button.disabled = false; }
-}
-async function uploadCasePaper(input, button){
-  const file = input.files && input.files[0];
-  if(!file){ setStatus("caseStatus","Choose a PDF case paper first.","error"); return; }
-  if(!selectedCaseFolder || selectedCaseFolder === "unfiled"){
-    setStatus("caseStatus","Open a case folder first.","error");
-    return;
   }
-  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
-  if(!isPdf){ setStatus("caseStatus","Please choose a PDF file for the case paper.","error"); return; }
-  if(file.size > MAX_PDF_SIZE){ setStatus("caseStatus","Case paper must be 50 MB or smaller.","error"); return; }
-  const folderId = selectedCaseFolder.id;
+  return {uploaded,failed,firstError};
+}
+function isCasePaperFile(file){
+  return !!file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name || ""));
+}
+async function uploadCasePaperFile(file, folderId){
   const rawName = String(file.name || "Case paper.pdf");
   const safeName = rawName.replace(/[^\w.\-]/g,"_").slice(-120);
   const path = `case-studies/${folderId}/papers/${Date.now()}_${uniqueFileId()}_${safeName}`;
-  button.disabled = true;
-  setStatus("caseStatus","Uploading case paper…");
   let stored = false;
   try{
     const {error:uploadError} = await db.storage.from("pdfs").upload(path,file,{cacheControl:"3600",upsert:false,contentType:"application/pdf"});
@@ -9802,6 +9796,56 @@ async function uploadCasePaper(input, button){
       file_url:urlData.publicUrl
     });
     if(insertError) throw insertError;
+    return {file_name:rawName, file_url:urlData.publicUrl};
+  }catch(error){
+    if(stored){
+      try{ await db.storage.from("pdfs").remove([path]); }
+      catch(cleanupError){ console.error("Case paper cleanup failed:", cleanupError); }
+    }
+    throw error;
+  }
+}
+async function uploadCasePhotos(input, button){
+  const files = Array.from(input.files || []);
+  if(!files.length){ setStatus("caseStatus","Choose at least one photo.","error"); return; }
+  if(!selectedCaseFolder){ setStatus("caseStatus","Choose a folder first.","error"); return; }
+  const folderId = selectedCaseFolder === "unfiled" ? null : selectedCaseFolder.id;
+  button.disabled = true;
+  setStatus("caseStatus","Preparing photos…");
+  try{
+    const {items,skipped} = await resolveCasePhotos(files);
+    setStatus("caseStatus","Uploading photos…");
+    const result = items.length
+      ? await uploadCasePhotoItems(items, folderId, {onProgress:(index,total)=>setStatus("caseStatus",`Uploading photo ${index} of ${total}…`)})
+      : {uploaded:0,failed:0,firstError:null};
+    input.value = "";
+    input.dispatchEvent(new Event("change"));
+    if(result.uploaded){
+      await loadCasePhotos(true);
+      showToast(result.uploaded===1 ? "Photo uploaded" : `${result.uploaded} photos uploaded`);
+    }
+    let message = `${result.uploaded} photo${result.uploaded===1?"":"s"} uploaded.`;
+    if(result.failed) message += ` ${result.failed} failed${result.firstError?" ("+friendlyError(result.firstError)+")":""}.`;
+    if(skipped) message += ` ${skipped} skipped (not an image).`;
+    setStatus("caseStatus", message, (result.failed || !result.uploaded) ? "error" : "success");
+  }catch(error){
+    console.error("Photo upload:", error);
+    setStatus("caseStatus","Upload failed: "+friendlyError(error),"error");
+  }finally{ button.disabled = false; }
+}
+async function uploadCasePaper(input, button){
+  const file = input.files && input.files[0];
+  if(!file){ setStatus("caseStatus","Choose a PDF case paper first.","error"); return; }
+  if(!selectedCaseFolder || selectedCaseFolder === "unfiled"){
+    setStatus("caseStatus","Open a case folder first.","error");
+    return;
+  }
+  if(!isCasePaperFile(file)){ setStatus("caseStatus","Please choose a PDF file for the case paper.","error"); return; }
+  if(file.size > MAX_PDF_SIZE){ setStatus("caseStatus","Case paper must be 50 MB or smaller.","error"); return; }
+  button.disabled = true;
+  setStatus("caseStatus","Uploading case paper…");
+  try{
+    await uploadCasePaperFile(file, selectedCaseFolder.id);
     input.value = "";
     input.dispatchEvent(new Event("change"));
     await loadCasePapers(true);
@@ -9809,11 +9853,96 @@ async function uploadCasePaper(input, button){
     showToast("Case paper uploaded");
   }catch(error){
     console.error("Case paper upload:", error);
-    if(stored){
-      try{ await db.storage.from("pdfs").remove([path]); }
-      catch(cleanupError){ console.error("Case paper cleanup failed:", cleanupError); }
-    }
     setStatus("caseStatus","Could not upload case paper: "+friendlyError(error,"Please try again."),"error");
+  }finally{ button.disabled = false; }
+}
+async function uploadNewCaseStudy(button){
+  const titleInput = document.getElementById("caseTitleInput");
+  const descInput = document.getElementById("caseDescriptionInput");
+  const photoInput = document.getElementById("casePhotoFiles");
+  const paperInput = document.getElementById("casePaperFile");
+  if(!titleInput || !descInput || !photoInput || !paperInput) return;
+  const title = titleInput.value.trim();
+  const description = descInput.value.trim();
+  if(!title){ setStatus("caseStatus","Enter a title for the case.","error"); titleInput.focus(); return; }
+  if(title.length > 100){ setStatus("caseStatus","Case title must be 100 characters or fewer.","error"); return; }
+  if(description.length > 600){ setStatus("caseStatus","Description must be 600 characters or fewer.","error"); return; }
+  const photoFiles = Array.from(photoInput.files || []);
+  const paperFile = paperInput.files && paperInput.files[0];
+  if(!photoFiles.length && !paperFile){ setStatus("caseStatus","Choose at least one case photo or case paper.","error"); return; }
+  if(paperFile){
+    if(!isCasePaperFile(paperFile)){ setStatus("caseStatus","Please choose a PDF file for the case paper.","error"); return; }
+    if(paperFile.size > MAX_PDF_SIZE){ setStatus("caseStatus","Case paper must be 50 MB or smaller.","error"); return; }
+  }
+  button.disabled = true;
+  let folderId = null, savedAny = false;
+  try{
+    const {items,skipped} = await resolveCasePhotos(photoFiles);
+    if(!items.length && !paperFile){
+      setStatus("caseStatus","Selected photos are not images.","error");
+      return;
+    }
+    setStatus("caseStatus","Creating case study…");
+    const {data:folder,error:folderError} = await db.from("case_folders")
+      .insert({folder_name:title, description: description || null})
+      .select("id")
+      .single();
+    if(folderError) throw folderError;
+    folderId = folder.id;
+    let photoResult = {uploaded:0,failed:0,firstError:null};
+    if(items.length){
+      photoResult = await uploadCasePhotoItems(items, folderId, {
+        description: description || null,
+        onProgress:(index,total)=>setStatus("caseStatus",`Uploading case photo ${index} of ${total}…`)
+      });
+    }
+    let paperUploaded = false, paperError = null;
+    if(paperFile){
+      setStatus("caseStatus","Uploading case paper…");
+      try{ await uploadCasePaperFile(paperFile, folderId); paperUploaded = true; }
+      catch(error){ paperError = error; console.error("Case paper upload:", error); }
+    }
+    if(!photoResult.uploaded && !paperUploaded){
+      try{ await db.from("case_folders").delete().eq("id",folderId); }
+      catch(cleanupError){ console.error("Case folder cleanup failed:", cleanupError); }
+      folderId = null;
+      setStatus("caseStatus","Could not create case study: "+friendlyError(photoResult.firstError || paperError,"No files were uploaded."),"error");
+      return;
+    }
+    savedAny = true;
+    titleInput.value = "";
+    descInput.value = "";
+    photoInput.value = "";
+    photoInput.dispatchEvent(new Event("change"));
+    paperInput.value = "";
+    paperInput.dispatchEvent(new Event("change"));
+    await loadCaseFolders(true);
+    const parts = [];
+    if(photoResult.uploaded) parts.push(`${photoResult.uploaded} photo${photoResult.uploaded===1?"":"s"}`);
+    if(paperUploaded) parts.push("case paper");
+    let message = `Case study uploaded with ${parts.join(" and ")}.`;
+    let hasProblem = false;
+    if(photoResult.failed){
+      hasProblem = true;
+      message += ` ${photoResult.failed} photo${photoResult.failed===1?"":"s"} failed${photoResult.firstError?" ("+friendlyError(photoResult.firstError)+")":""}.`;
+    }
+    if(paperError){
+      hasProblem = true;
+      message += ` Case paper failed (${friendlyError(paperError,"Please try again.")}).`;
+    }
+    if(skipped){
+      hasProblem = true;
+      message += ` ${skipped} non-image file${skipped===1?"":"s"} skipped.`;
+    }
+    setStatus("caseStatus", message, hasProblem ? "error" : "success");
+    showToast(paperUploaded && !photoResult.uploaded ? "Case paper uploaded" : "Case study uploaded");
+  }catch(error){
+    console.error("Case study upload:", error);
+    if(folderId && !savedAny){
+      try{ await db.from("case_folders").delete().eq("id",folderId); }
+      catch(cleanupError){ console.error("Case folder cleanup failed:", cleanupError); }
+    }
+    setStatus("caseStatus","Could not create case study: "+friendlyError(error,"Please try again."),"error");
   }finally{ button.disabled = false; }
 }
 function casePaperItem(paper){
