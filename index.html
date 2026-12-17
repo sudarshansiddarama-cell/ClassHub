@@ -4481,7 +4481,7 @@ Q: Next question... Ans: A
   <div class="cpv-body" id="cpvBody">
     <div class="cpv-inner">
       <div class="cpv-stage" id="cpvStage">
-        <img id="cpvImage" alt="" decoding="async">
+        <div id="cpvImageWrap"></div>
         <div class="cpv-missing" id="cpvMissing" hidden>Photo unavailable.</div>
         <button class="cpv-nav cpv-nav-prev" type="button" id="cpvPrevBtn" onclick="casePhotoViewerStep(-1)" aria-label="Previous photo"><svg class="ic ic-sm"><use href="#i-left"/></svg></button>
         <button class="cpv-nav cpv-nav-next" type="button" id="cpvNextBtn" onclick="casePhotoViewerStep(1)" aria-label="Next photo"><svg class="ic ic-sm"><use href="#i-right"/></svg></button>
@@ -9888,19 +9888,12 @@ function showCasePhotoViewerAt(items, index){
 
   const url = safeUrl(photo.file_url || "");
   const hasUrl = url && url !== "#";
-  const img = document.getElementById("cpvImage");
   const missing = document.getElementById("cpvMissing");
-  if(img && hasUrl){
-    img.dataset.casePhotoUrl = url;
-    img.removeAttribute("src");
-    img.hidden = true;
+  if(hasUrl){
     if(missing) missing.hidden = true;
-    loadCasePhotoBlob(url, img, missing);
-  } else if(img){
-    img.src = "";
-    img.hidden = true;
-    img.dataset.casePhotoUrl = "";
-    if(missing) missing.hidden = false;
+    loadCasePhotoBlob(url, missing);
+  } else if(missing){
+    missing.hidden = false;
   }
 
   const title = document.getElementById("cpvTitle");
@@ -10021,19 +10014,25 @@ async function saveCasePhotoDescriptionFromViewer(){
   }
 }
 
-function loadCasePhotoBlob(url, img, missing){
-  const loader = new Image();
-  loader.onload = ()=>{
-    img.src = loader.src;
+function loadCasePhotoBlob(url, missing){
+  const wrap = document.getElementById("cpvImageWrap");
+  if(!wrap) return;
+  wrap.innerHTML = "";
+  const img = document.createElement("img");
+  img.id = "cpvImage";
+  img.alt = "Case study photo";
+  img.decoding = "async";
+  img.onload = ()=>{
     img.hidden = false;
     if(missing) missing.hidden = true;
   };
-  loader.onerror = ()=>{
+  img.onerror = ()=>{
     console.error("Case photo load failed:", url);
     if(missing) missing.hidden = false;
     img.hidden = true;
   };
-  loader.src = url;
+  img.src = url;
+  wrap.appendChild(img);
 }
 
 function closeCasePhotoViewer(){
@@ -10044,8 +10043,8 @@ function closeCasePhotoViewer(){
   lockBodyScroll(false);
   [document.querySelector(".app-shell"), document.querySelector(".topbar"), document.querySelector(".bottom-nav")]
     .forEach(node=>{ if(node) node.inert = false; });
-  const img = document.getElementById("cpvImage");
-  if(img){ img.src = ""; img.dataset.casePhotoUrl = ""; img.hidden = false; }
+  const wrap = document.getElementById("cpvImageWrap");
+  if(wrap) wrap.innerHTML = "";
   const focusTarget = casePhotoViewerState.lastFocus;
   casePhotoViewerState.lastFocus = null;
   casePhotoViewerState.items = [];
