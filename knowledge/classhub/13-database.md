@@ -48,11 +48,14 @@ Used by both Notes and Test Papers. A GIN index `pdfs_search_idx` supports full-
 
 ## case_folders
 
+Stores both top-level case folders (`parent_folder_id` null) and case studies inside a folder (`parent_folder_id` = folder id).
+
 - `id` uuid primary key, default gen_random_uuid.
-- `folder_name` text not null. Set to the case title from the New case unified upload.
+- `folder_name` text not null. Folder name for a top-level folder, or case title for a case row.
 - `created_at` timestamptz nullable, default now.
 - `class_id` uuid not null, default `current_class_id()`.
-- `description` text nullable. Set to the case description from the New case unified upload; shown on the folder card and at the top of the folder view. Migration: `supabase/migrations/20261217030000_add_case_folder_description.sql`.
+- `description` text nullable. Case description for a case row; shown on the case card and at the top of the case view. Migration: `supabase/migrations/20261217030000_add_case_folder_description.sql`.
+- `parent_folder_id` uuid nullable, references `case_folders(id)` on delete cascade. Null for top-level folders, folder id for cases. Index: `case_folders_parent_created_idx` on `(parent_folder_id, created_at desc)`. Migration: `supabase/migrations/20261217040000_add_case_folder_parent.sql`.
 
 ## case_papers
 
@@ -63,7 +66,7 @@ Used by both Notes and Test Papers. A GIN index `pdfs_search_idx` supports full-
 - `created_at` timestamptz nullable, default now.
 - `class_id` uuid not null, default `current_class_id()`.
 
-Stores PDF case papers attached to a case folder. Index: `case_papers_folder_id_idx` on `(folder_id)`. In the `supabase_realtime` publication.
+Stores PDF case papers attached to a case row. Index: `case_papers_folder_id_idx` on `(folder_id)`. In the `supabase_realtime` publication.
 
 ## photos
 
@@ -75,7 +78,7 @@ Stores PDF case papers attached to a case folder. Index: `case_papers_folder_id_
 - `class_id` uuid not null, default `current_class_id()`.
 - `description` text nullable.
 
-`folder_id` is logically a case folder id, but the live schema has no foreign key from `photos.folder_id` to `case_folders.id`. The UI relies on matching ids only and always sets `folder_id` to a real case folder id. `description` stores the caption shown below each case-study photo; photos uploaded through the New case unified form start with the case description and can be edited per photo afterward. In the `supabase_realtime` publication.
+`folder_id` is logically a case row id, but the live schema has no foreign key from `photos.folder_id` to `case_folders.id`. The UI relies on matching ids only and always sets `folder_id` to a real case row id. `description` stores the caption shown below each case-study photo; photos uploaded through the unified New case form start with the case description and can be edited per photo afterward. In the `supabase_realtime` publication.
 
 ## notices
 
@@ -177,7 +180,7 @@ Indexes: `(conversation_id, created_at)` and `(user_id, created_at desc)`.
 ## Storage buckets
 
 - `pdfs`: public. Holds notes at `notes/...`, test papers at `test-papers/<category>/<folderId>/...`, and case papers at `case-studies/<folderId>/papers/...`.
-- `photos`: public. Holds case photos at `case-studies/<folderId>/...`.
+- `photos`: public. Holds case photos at `case-studies/<caseId>/...`.
 - `community-media`: private. Authenticated users can upload into a folder named after their user id and read community media. No UI uses it.
 
 ## RLS summary
