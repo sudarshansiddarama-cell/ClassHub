@@ -9891,10 +9891,10 @@ function showCasePhotoViewerAt(items, index){
   const missing = document.getElementById("cpvMissing");
   if(img && hasUrl){
     img.dataset.casePhotoUrl = url;
-    img.src = url;
-    img.alt = photo.description || photo.file_name || "Case study photo";
-    img.hidden = false;
+    img.removeAttribute("src");
+    img.hidden = true;
     if(missing) missing.hidden = true;
+    loadCasePhotoBlob(url, img, missing);
   } else if(img){
     img.hidden = true;
     img.removeAttribute("src");
@@ -10020,8 +10020,23 @@ async function saveCasePhotoDescriptionFromViewer(){
   }
 }
 
+function loadCasePhotoBlob(url, img, missing){
+  fetch(url, {mode:"cors"}).then(async r=>{
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    const blob = await r.blob();
+    const objUrl = URL.createObjectURL(blob);
+    img.src = objUrl;
+    img.alt = img.alt || "Case study photo";
+    img.hidden = false;
+    if(missing) missing.hidden = true;
+  }).catch(error=>{
+    console.error("Case photo load failed:", error);
+    if(missing) missing.hidden = false;
+    img.hidden = true;
+  });
+}
+
 function closeCasePhotoViewer(){
-  if(!casePhotoViewerState.open) return;
   casePhotoViewerState.open = false;
   casePhotoViewerState.editing = false;
   const el = document.getElementById("casePhotoViewer");
@@ -10030,7 +10045,7 @@ function closeCasePhotoViewer(){
   [document.querySelector(".app-shell"), document.querySelector(".topbar"), document.querySelector(".bottom-nav")]
     .forEach(node=>{ if(node) node.inert = false; });
   const img = document.getElementById("cpvImage");
-  if(img){ img.removeAttribute("src"); img.dataset.casePhotoUrl = ""; img.hidden = false; }
+  if(img){ const oldSrc = img.src; img.removeAttribute("src"); img.dataset.casePhotoUrl = ""; img.hidden = false; if(oldSrc && oldSrc.startsWith("blob:")){ try{ URL.revokeObjectURL(oldSrc); }catch(e){} } }
   const focusTarget = casePhotoViewerState.lastFocus;
   casePhotoViewerState.lastFocus = null;
   casePhotoViewerState.items = [];
