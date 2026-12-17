@@ -9676,7 +9676,7 @@ async function createCaseFolder(input, button){
     if(form) form.hidden = true;
     setStatus("caseStatus","Folder created.","success");
     showToast("Folder created");
-    await loadCaseFolders();
+    await loadCaseFolders(true);
   }catch(error){
     console.error("Create case folder:", error);
     setStatus("caseStatus","Could not create folder: "+friendlyError(error),"error");
@@ -9761,7 +9761,7 @@ async function uploadCasePhotos(input, button){
     input.value = "";
     input.dispatchEvent(new Event("change"));
     if(uploaded){
-      await loadCasePhotos();
+      await loadCasePhotos(true);
       showToast(uploaded===1 ? "Photo uploaded" : `${uploaded} photos uploaded`);
     }
     let message = `${uploaded} photo${uploaded===1?"":"s"} uploaded.`;
@@ -9804,7 +9804,7 @@ async function uploadCasePaper(input, button){
     if(insertError) throw insertError;
     input.value = "";
     input.dispatchEvent(new Event("change"));
-    await loadCasePapers();
+    await loadCasePapers(true);
     setStatus("caseStatus","Case paper uploaded.","success");
     showToast("Case paper uploaded");
   }catch(error){

@@ -51,6 +51,18 @@ Used by both Notes and Test Papers. A GIN index `pdfs_search_idx` supports full-
 - `id` uuid primary key, default gen_random_uuid.
 - `folder_name` text not null.
 - `created_at` timestamptz nullable, default now.
+- `class_id` uuid not null, default `current_class_id()`.
+
+## case_papers
+
+- `id` uuid primary key, default gen_random_uuid.
+- `folder_id` uuid not null, references `case_folders(id)` on delete cascade.
+- `file_name` text not null.
+- `file_url` text not null.
+- `created_at` timestamptz nullable, default now.
+- `class_id` uuid not null, default `current_class_id()`.
+
+Stores PDF case papers attached to a case folder. Index: `case_papers_folder_id_idx` on `(folder_id)`. In the `supabase_realtime` publication.
 
 ## photos
 
@@ -59,9 +71,10 @@ Used by both Notes and Test Papers. A GIN index `pdfs_search_idx` supports full-
 - `file_url` text not null.
 - `created_at` timestamptz default now.
 - `folder_id` uuid nullable.
+- `class_id` uuid not null, default `current_class_id()`.
 - `description` text nullable.
 
-`folder_id` is logically a case folder id, but the live schema has no foreign key from `photos.folder_id` to `case_folders.id`. The UI relies on matching ids only. `description` stores the caption shown below each case-study photo.
+`folder_id` is logically a case folder id, but the live schema has no foreign key from `photos.folder_id` to `case_folders.id`. The UI relies on matching ids only. `description` stores the caption shown below each case-study photo. In the `supabase_realtime` publication.
 
 ## notices
 
@@ -145,6 +158,7 @@ Indexes: `(conversation_id, created_at)` and `(user_id, created_at desc)`.
 
 ## Database functions
 
+- `current_class_id()`: stable security-definer function returning the caller's `profiles.class_id` for the current `auth.uid()`; used as the `class_id` default and in class-scoped RLS policies.
 - `community_get_feed()`: security-definer RPC used by the community page. Requires authentication, returns posts with safe author fields, like state, comments, and delete permission.
 - `community_toggle_like(p_post_id uuid)`: security-definer RPC that toggles a like. Exists, but the UI writes `post_likes` directly.
 - `cr_get_account_emails()`: security-definer RPC that returns user ids and emails only when the caller is the CR.
@@ -161,7 +175,7 @@ Indexes: `(conversation_id, created_at)` and `(user_id, created_at desc)`.
 
 ## Storage buckets
 
-- `pdfs`: public. Holds notes at `notes/...` and test papers at `test-papers/<category>/<folderId>/...`.
+- `pdfs`: public. Holds notes at `notes/...`, test papers at `test-papers/<category>/<folderId>/...`, and case papers at `case-studies/<folderId>/papers/...`.
 - `photos`: public. Holds case photos at `case-studies/<folderId or unfiled>/...`.
 - `community-media`: private. Authenticated users can upload into a folder named after their user id and read community media. No UI uses it.
 
@@ -171,7 +185,9 @@ Indexes: `(conversation_id, created_at)` and `(user_id, created_at desc)`.
 - `pdfs`: public read; anonymous and authenticated insert; update allowed for re-scan; CR-only delete.
 - `test_paper_folders`: public read and insert with category/name checks; no update/delete policy.
 - `case_folders`: authenticated class-scoped read, insert, and delete policies; no update policy.
+- `case_papers`: authenticated class-scoped read and insert policies; insert also requires the parent folder to be in the caller's class via `current_class_id()`; no update/delete policy.
 - `photos`: authenticated class-scoped read, insert, and update policies; no delete policy.
+- `storage.objects`: authenticated cleanup delete policies for case-study objects let uploaders remove their own objects under `photos/case-studies/...` and `pdfs/case-studies/...`.
 - `notices`: public read; CR-only insert/delete.
 - `chat_messages`: public read; anonymous and authenticated insert with length checks; no update/delete policy.
 - `chat_reactions`: public read; anonymous and authenticated insert/delete.
