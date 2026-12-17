@@ -10022,16 +10022,18 @@ async function saveCasePhotoDescriptionFromViewer(){
 }
 
 function loadCasePhotoBlob(url, img, missing){
-  img.onload = ()=>{
+  const loader = new Image();
+  loader.onload = ()=>{
+    img.src = loader.src;
     img.hidden = false;
     if(missing) missing.hidden = true;
   };
-  img.onerror = ()=>{
+  loader.onerror = ()=>{
     console.error("Case photo load failed:", url);
     if(missing) missing.hidden = false;
     img.hidden = true;
   };
-  img.src = url;
+  loader.src = url;
 }
 
 function closeCasePhotoViewer(){
