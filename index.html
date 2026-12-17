@@ -9650,13 +9650,18 @@ async function saveCasePhotoDescription(photo, rawDescription, button){
   }
 }
 
+let caseFoldersRequest = 0;
 async function loadCaseFolders(silent=false){
   const grid = document.getElementById("caseFolderGrid");
   if(!grid) return;
+  const requestId = ++caseFoldersRequest;
   if(!silent) skeletonList(grid, 2);
   try{
     const {data,error} = await db.from("case_folders").select("*").order("created_at",{ascending:false});
     if(error) throw error;
+    const {count,error:unfiledError} = await db.from("photos").select("id",{count:"exact",head:true}).is("folder_id",null);
+    if(unfiledError) throw unfiledError;
+    if(requestId !== caseFoldersRequest || !grid.isConnected) return;
     lastCaseFolders = data || [];
     grid.replaceChildren();
     if(!lastCaseFolders.length){
@@ -9679,8 +9684,6 @@ async function loadCaseFolders(silent=false){
       btn.addEventListener("click",()=>{ selectedCaseFolder = folder; renderCaseStudiesView(); });
       grid.appendChild(btn);
     });
-    const {count,error:unfiledError} = await db.from("photos").select("id",{count:"exact",head:true}).is("folder_id",null);
-    if(unfiledError) throw unfiledError;
     if(count && count>0){
       const btn = makeElement("button","option-card");
       btn.type = "button";
@@ -9694,7 +9697,9 @@ async function loadCaseFolders(silent=false){
     }
   }catch(error){
     console.error("Case folders:", error);
-    if(!silent) grid.replaceChildren(makeEmptyState(friendlyError(error,"Could not load folders. Please try again."),"i-folder"));
+    if(!silent && requestId === caseFoldersRequest && grid.isConnected){
+      grid.replaceChildren(makeEmptyState(friendlyError(error,"Could not load folders. Please try again."),"i-folder"));
+    }
   }
 }
 
