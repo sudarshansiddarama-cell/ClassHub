@@ -11353,6 +11353,7 @@ function appendAiMessage(role,content,opts={}){
 function aiModelDisplayName(model){
   if(!model) return "unknown";
   if(model === "openai/gpt-6-luna") return "GPT-6";
+  if(model.startsWith("deepseek/deepseek-v4.1")) return "DeepSeek V4.1";
   const match = /^openai\/gpt-([0-9.]+)(?:-(.+))?$/.exec(model);
   if(match){
     const tier = (match[2] || "").split("-").filter(Boolean)
