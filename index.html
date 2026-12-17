@@ -10021,7 +10021,6 @@ function loadCasePhotoBlob(url, missing){
   const img = new Image();
   img.id = "cpvImage";
   img.alt = "Case study photo";
-  img.referrerPolicy = "no-referrer";
   img.onload = ()=>{
     img.hidden = false;
     if(missing) missing.hidden = true;
@@ -10031,15 +10030,7 @@ function loadCasePhotoBlob(url, missing){
     if(missing) missing.hidden = false;
     img.hidden = true;
   };
-  fetch(url, {referrerPolicy:"no-referrer"}).then(async r=>{
-    if(!r.ok) throw new Error("HTTP "+r.status);
-    const blob = await r.blob();
-    const objUrl = URL.createObjectURL(blob);
-    img.src = objUrl;
-  }).catch(e=>{
-    console.error("fetch failed:", e);
-    img.src = url;
-  });
+  img.src = url;
   wrap.appendChild(img);
 }
 
