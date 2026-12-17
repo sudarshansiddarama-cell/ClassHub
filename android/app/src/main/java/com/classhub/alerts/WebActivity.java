@@ -2,6 +2,7 @@ package com.classhub.alerts;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
@@ -37,6 +38,7 @@ import android.widget.Toast;
 
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -177,6 +179,11 @@ public class WebActivity extends Activity {
         });
     }
 
+    private String freshPageUrl(String url) {
+        String base = url == null ? Config.SITE_URL : url;
+        return base + (base.contains("?") ? "&" : "?") + "_=" + System.currentTimeMillis();
+    }
+
     private void prepareSession() {
         sessionJson = "";
         loadFailed = false;
@@ -195,7 +202,7 @@ public class WebActivity extends Activity {
                 ui.post(() -> {
                     if (isFinishing()) return;
                     sessionJson = json;
-                    webView.loadUrl(pendingUrl);
+                    webView.loadUrl(freshPageUrl(pendingUrl));
                 });
             } catch (AuthClient.ApiException e) {
                 ui.post(() -> {
@@ -539,14 +546,24 @@ public class WebActivity extends Activity {
             if (fileCallback == null) return;
             Uri[] results = null;
             if (resultCode == RESULT_OK && data != null) {
-                try {
-                    if (fileParams != null) {
-                        results = fileParams.parseResult(resultCode, data);
-                    } else if (data.getData() != null) {
-                        results = new Uri[]{data.getData()};
+                ClipData clip = data.getClipData();
+                if (clip != null) {
+                    ArrayList<Uri> picked = new ArrayList<>();
+                    for (int i = 0; i < clip.getItemCount(); i++) {
+                        Uri uri = clip.getItemAt(i).getUri();
+                        if (uri != null) picked.add(uri);
                     }
-                } catch (Exception ignored) {
-                    results = null;
+                    if (!picked.isEmpty()) results = picked.toArray(new Uri[0]);
+                }
+                if (results == null && data.getData() != null) {
+                    results = new Uri[]{data.getData()};
+                }
+                if (results == null && fileParams != null) {
+                    try {
+                        results = fileParams.parseResult(resultCode, data);
+                    } catch (Exception ignored) {
+                        results = null;
+                    }
                 }
             }
             fileCallback.onReceiveValue(results);
@@ -627,7 +644,12 @@ public class WebActivity extends Activity {
             fileCallback = callback;
             fileParams = params;
             try {
-                startActivityForResult(params.createIntent(), REQ_FILE);
+                Intent intent = params.createIntent();
+                if (params.getMode() == WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE) {
+                    intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                }
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivityForResult(intent, REQ_FILE);
                 return true;
             } catch (Exception e) {
                 fileCallback = null;
