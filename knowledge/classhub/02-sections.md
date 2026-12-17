@@ -25,7 +25,7 @@ The top bar contains the ClassHub brand, a connection status pill, a notices bel
 
 On mobile, a bottom navigation bar has Home, Notes, Search, Chat, and More. The More sheet links to Test Papers, Case Studies, Notices, AI Assistant, Community, Accounts, and My Profile.
 
-Navigation is client-side: all pages are sections of the same `index.html`, and `openSection(pageId)` shows one page at a time. The page IDs are `home`, `search`, `notes`, `pdfs`, `photos`, `notices`, `community`, `profile`, `accounts`, `chat`, and `ai`.
+Navigation is client-side: all pages are sections of the same `index.html`, and `openSection(pageId)` shows one page at a time. The page IDs are `home`, `search`, `notes`, `pdfs`, `photos`, `notices`, `assignments`, `timetable`, `community`, `profile`, `accounts`, `chat`, `ai`, and `mcq-practice`.
 
 Two IDs are easy to confuse:
 
@@ -75,6 +75,10 @@ One shared chat room for signed-in students. It shows the latest 100 messages an
 ## ClassHub AI
 
 A private study assistant with saved conversations. Each student has their own conversation history. Replies stream into the page, can be stopped, and are saved. Status: verified. It is study help; it is not connected to class PDFs, notes, marks, or student records.
+
+## MCQ Practice
+
+Ready MCQ sessions are shared with every signed-in student. The start view has a New practice area (10/20/30 question count and a topic field to generate a quiz), a searchable PDF chapters list where each PDF either offers Practice/Start practice when a ready session exists or Generate MCQs, and a Previous practice list of all ready sessions. Each student's attempts, answers and scores stay private to their own account, and answer keys remain server-side. The + button on the breadcrumb opens the Upload MCQs notepad for pasting Q/A blocks under a topic. Practice shows one question at a time with Check Answer, explanations, Prev/Next, Finish, and result/review screens. Status: verified.
 
 ## Authentication banner
 

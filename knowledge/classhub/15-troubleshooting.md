@@ -83,6 +83,16 @@ A global connection pill shows "Connected", "Connection issue", "Offline", or "R
 - **Avatar does not change:** avatars come from Google metadata; there is no upload flow.
 - **Role cannot be changed:** role changes are protected by database triggers and there is no role UI.
 
+## MCQ Practice problems
+
+- **"This session is not ready yet":** the session status is not `ready`; wait or retry generation.
+- **"This PDF has no extractable text yet":** generation needs extracted text. Re-scan the PDF in Notes/Test Papers; if text extraction still fails the MCQ engine cannot read it.
+- **"The AI returned an empty response" / truncated questions:** the provider is a reasoning model and can return empty or cut-off output if its token budget is too small. The `mcq` function requests a large ceiling on OpenRouter; redeploy it if this appears after an edit.
+- **"The AI took too long to respond":** generation timed out. Retry, or use the 10-question option.
+- **"You have generated 20 quizzes this hour":** per-user generation rate limit. Wait or use uploaded/pasted MCQs.
+- **Ready MCQs are missing for another student:** confirm `20261217050000_share_ready_mcq_sessions.sql` is applied, so `mcq_sessions` and `mcq_questions` allow authenticated reads of `ready` sessions. Only the session creator can delete it, and only own attempts are shown.
+- **"The answer key for this question is missing":** the server-side `mcq_answer_keys` row was not saved; regenerate or re-upload the session.
+
 ## When information is unavailable
 
 If a question asks about behaviour that is not in this knowledge base, the correct answer is that it is not verified in the current ClassHub knowledge base. Do not invent a table, endpoint, permission, or feature. Suggest checking the source, the Supabase dashboard, or the ClassHub developer/CR.

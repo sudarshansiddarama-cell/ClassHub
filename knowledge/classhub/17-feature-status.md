@@ -34,6 +34,7 @@ These features are implemented in the front end and backed by working Supabase t
 - **Class Chat**: one shared room, latest 100 messages, sign-in gate, sending, and realtime inserts.
 - **Class Community**: signed-in text posts, optional anonymity, likes, anonymous comments, CR moderation, and realtime likes/comments.
 - **ClassHub AI**: private conversations, saved messages, streaming replies, Stop, retry, conversation history, delete chat, and automatic titles.
+- **MCQ Practice**: shared ready sessions visible to all signed-in students, AI generation from a PDF or typed topic, pasted-text upload, per-student attempts and scores, viewing explanations, and result/review screens; answer keys stay server-side.
 - **ClassHub knowledge retrieval (RAG)**: documentation chunks, app-question detection, lexical retrieval, grounded prompt injection, and an honest "not verified" fallback.
 - **Theme toggle**, responsive navigation, connection indicator, loading states, empty states, and toast messages.
 
@@ -44,6 +45,7 @@ These features work but have important limits or missing related actions:
 - **Notes lifecycle**: no delete, rename, move, or subject-edit UI. Only one upload job at a time. OCR is English-only by default.
 - **Test Papers lifecycle**: no rename, delete, move, or reorder UI for folders or papers.
 - **Case Studies management**: no rename or delete UI for folders/cases, no tag support, and no in-app gallery. Photos open in a new tab. `photos.folder_id` has no foreign key.
+- **MCQ Practice**: generation depends on extracted PDF text and the AI provider; a session can be deleted only by its creator, while everyone can practise shared ready sessions. No timer or per-question review editing.
 - **Topic Search coverage**: depends on extracted text; image-only PDFs without successful OCR are not searchable. Extraction is capped at 2,000 pages and about 9 million characters.
 - **Notices management**: no edit, pin, schedule, rich text, or attachments. Browser notifications work only while the page is open.
 - **Class Chat**: no direct messages, rooms, threads, attachments, editing, deletion, moderation UI, or reactions. Authorship is not stored as a user id.

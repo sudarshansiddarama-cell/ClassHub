@@ -58,6 +58,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261212000000_allow_cr_pdf_file_url_updates.sql",
   "supabase/migrations/20261212010000_realtime_alert_tables.sql",
   "supabase/migrations/20261216000000_add_ai_photo_support.sql",
+  "supabase/migrations/20261217050000_share_ready_mcq_sessions.sql",
 ];
 
 function log(step, message) {

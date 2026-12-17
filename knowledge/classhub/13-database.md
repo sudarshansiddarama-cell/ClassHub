@@ -150,6 +150,18 @@ Index: `(user_id, updated_at desc)`.
 
 Indexes: `(conversation_id, created_at)` and `(user_id, created_at desc)`.
 
+## mcq_* tables
+
+MCQ Practice tables were added by `supabase/migrations/20261118000000_add_mcq_practice.sql`; shared ready sessions were enabled by `supabase/migrations/20261217050000_share_ready_mcq_sessions.sql`.
+
+- `mcq_sessions`: `id` uuid primary key, `user_id` uuid referencing `auth.users(id)`, `source_pdf_id` bigint referencing `pdfs(id)`, `title` text, `status` checked to `generating`/`ready`/`failed`, `total_questions` int, `created_at`, `updated_at`. Topic and pasted-text sessions use a hidden placeholder PDF titled `__TOPIC_BASED_MCQS__`.
+- `mcq_questions`: `id` uuid primary key, `session_id` uuid referencing `mcq_sessions(id)` on delete cascade, `question_text`, `options` jsonb (four `{index, text}` entries, no answer), `subject_topic`, `source_page`, `difficulty`, `order_index`, unique `(session_id, order_index)`.
+- `mcq_answer_keys`: `id` uuid primary key, `question_id` uuid unique referencing `mcq_questions(id)` on delete cascade, `correct_option_index` 0–3, `explanation`. Server-only: no RLS policy and no grant for `anon` or `authenticated`.
+- `mcq_attempts`: `id` uuid primary key, `session_id` referencing `mcq_sessions(id)`, `user_id` referencing `auth.users(id)`, `score`, `total`, `started_at`, `completed_at`, `time_taken_seconds`.
+- `mcq_responses`: `id` uuid primary key, `attempt_id` referencing `mcq_attempts(id)` on delete cascade, `question_id` referencing `mcq_questions(id)`, `selected_option_index` (-1 means unanswered), `is_correct`, `answered_at`, unique `(attempt_id, question_id)`.
+
+The `mcq` Edge Function handles generation, pasted uploads, explanations, deletion, validation and feedback through the service role. The browser only reads sessions/questions, starts an empty attempt, and reads its own attempts and responses.
+
 ## Legacy, unused, or schema-only objects
 
 - `notes`: `id`, `title`, `content`, `created_at`. No active UI and no rows. Notes uses `pdfs` instead.
@@ -200,6 +212,7 @@ Indexes: `(conversation_id, created_at)` and `(user_id, created_at desc)`.
 - `post_comments`: authenticated read; own insert/delete.
 - `community_comments` and `community_reactions`: authenticated policies exist but the UI does not use them.
 - `ai_conversations` and `ai_messages`: authenticated only; each row owned by `auth.uid()`, with insert checks linking messages to an owned conversation.
+- `mcq_sessions`: authenticated read of all `ready` sessions plus the caller's own generating/failed rows. `mcq_questions`: readable when the parent session is ready or owned by the caller. `mcq_attempts` and `mcq_responses`: own rows only; attempts can be started only as an empty own attempt. `mcq_answer_keys`: no browser access.
 - `notes`: anonymous read/insert/delete policies exist on the legacy table.
 
 Status: verified against the live project schema. The schema may change over time; this document should be updated with the code.

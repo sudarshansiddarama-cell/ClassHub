@@ -40,6 +40,13 @@ The strongest ownership rules are on AI data:
 
 Profiles and community data are readable by authenticated students, which is intended for a class directory/feed.
 
+MCQ Practice data is split by purpose:
+
+- Ready sessions and their sanitised questions are readable by every signed-in student, so shared quizzes are visible to the whole class.
+- Attempts, selected answers and scores are readable only by the student who owns them.
+- `mcq_answer_keys` (correct option and explanation) has no RLS policy and no grant for `anon` or `authenticated`; only the `mcq` Edge Function's service role can read or write it.
+- All generation, upload, explanation, validation and scoring writes happen in the `mcq` Edge Function; the browser never submits a score or reads a correct answer key directly.
+
 Notices are public to read; only the CR can insert or delete.
 
 ## CR restrictions

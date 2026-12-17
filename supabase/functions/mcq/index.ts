@@ -36,7 +36,7 @@ const AI_MODEL = IS_OPENROUTER ? OPENROUTER_MODEL : GROQ_MODEL;
 const AI_API_KEY = IS_OPENROUTER ? OPENROUTER_API_KEY : GROQ_API_KEY;
 const AI_BASE_URL = IS_OPENROUTER ? "https://openrouter.ai/api/v1" : "https://api.groq.com/openai/v1";
 const AI_SITE_URL = Deno.env.get("CLASSHUB_SITE_URL") || "https://sudarshansiddarama-cell.github.io/ClassHub/";
-const GROQ_TIMEOUT_MS = 45_000;
+const GROQ_TIMEOUT_MS = 90_000;
 const MAX_QUESTIONS = 50;
 const MIN_TEXT_CHARS = 200;
 const ALLOWED_COUNTS = [10, 20, 30];
@@ -124,9 +124,14 @@ async function callGroq(prompt: string, temperature = 0.2, jsonMode = true, maxT
       ],
       stream: false,
       temperature,
-      ...(jsonMode ? { response_format: { type: "json_object" } } : {}),
+      /* DeepSeek via OpenRouter returns an empty message when json_object
+         response_format is forced. The prompts already require plain JSON and
+         the parser extracts the object safely, so only Groq uses JSON mode. */
+      ...(jsonMode && !IS_OPENROUTER ? { response_format: { type: "json_object" } } : {}),
     };
-    if (IS_OPENROUTER) body.max_tokens = maxTokens;
+    /* DeepSeek V4.1 Flash uses reasoning tokens that count towards max_tokens,
+       so keep a generous ceiling to avoid truncated/empty JSON. */
+    if (IS_OPENROUTER) body.max_tokens = Math.max(maxTokens, 16000);
     else body.max_completion_tokens = maxTokens;
     response = await fetch(`${AI_BASE_URL}/chat/completions`, {
       method: "POST",
@@ -580,10 +585,11 @@ async function handleGenerate(supabase: any, admin: any, user: any, body: any): 
     const start = numWindows > 1 ? Math.floor((w / (numWindows - 1)) * maxStart) : 0;
     const windowContext = fullContext.slice(start, start + windowChars);
     const prompt = buildGenerationPrompt(pdf.file_name || "PDF", windowContext, count);
+    const maxTokens = Math.min(8000, Math.max(3000, count * 500));
 
     for (let attempt = 0; attempt < 2 && collected.size < count; attempt++) {
       try {
-        const content = await callGroq(prompt, 0.2, true);
+        const content = await callGroq(prompt, 0.2, true, maxTokens);
         for (const question of parseGeneratedQuestions(content)) {
           const key = question.question.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
           if (!collected.has(key) && collected.size < count) collected.set(key, question);
@@ -1011,11 +1017,12 @@ async function handleGenerateExplanations(supabase: any, admin: any, user: any, 
     return json(400, { error: "Session is required.", code: "MISSING_SESSION" });
   }
 
+  // RLS allows any signed-in student to read a ready session, so shared
+  // sessions can preload explanations without changing ownership.
   const { data: session } = await supabase
     .from("mcq_sessions")
     .select("id")
     .eq("id", sessionId)
-    .eq("user_id", user.id)
     .maybeSingle();
   if (!session) {
     return json(404, { error: "Session not found.", code: "NOT_FOUND" });
