@@ -377,30 +377,107 @@ label.f-label{
 .file-picker[data-has-file="true"] .file-picker-icon{color:var(--accent);border-color:var(--accent);background:transparent}
 .file-picker[data-has-file="true"] .file-picker-action{color:var(--accent)}
 
-/* Case studies photo gallery */
-.case-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px;align-items:start}
+/* Case studies photo gallery + in-app photo viewer */
+.case-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px;align-items:start}
 .case-photo-card{
   display:flex;flex-direction:column;min-width:0;overflow:hidden;
   border:1px solid var(--border);border-radius:12px;background:var(--surface);
+  transition:border-color .12s;
 }
-.case-photo-thumb{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--bg-soft)}
+.case-photo-card:hover{border-color:var(--border-strong)}
+.case-photo-thumb{
+  display:block;position:relative;width:100%;padding:0;margin:0;border:0;
+  aspect-ratio:4/3;overflow:hidden;background:var(--bg-soft);cursor:zoom-in;
+}
 .case-photo-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .12s}
-.case-photo-thumb:hover img{opacity:.9}
-.case-photo-body{display:flex;flex-direction:column;gap:4px;padding:10px;min-width:0;flex:1}
-.case-photo-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
-.case-photo-name{font-size:11.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.case-photo-date{flex:0 0 auto;font-family:var(--font-mono);font-size:8.5px;color:var(--muted2);white-space:nowrap}
-.case-photo-desc{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.case-photo-thumb:hover img,.case-photo-thumb:focus-visible img{opacity:.88}
+.case-photo-thumb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.case-photo-thumb-missing{display:grid;place-items:center;color:var(--muted2);cursor:default;aspect-ratio:4/3;background:var(--bg-soft)}
+.case-photo-thumb-missing .ic{width:22px;height:22px}
+.case-photo-body{display:flex;flex-direction:column;gap:5px;padding:12px 13px 11px;min-width:0;flex:1}
+.case-photo-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
+.case-photo-name{font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.case-photo-date{flex:0 0 auto;font-family:var(--font-mono);font-size:9px;color:var(--muted2);white-space:nowrap}
+.case-photo-desc{
+  margin:0;font-size:12px;line-height:1.55;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
 .case-photo-desc.is-empty{font-style:italic;color:var(--muted2)}
-.case-photo-desc-btn{align-self:flex-start;margin-top:4px;padding:5px 8px;gap:5px;font-family:var(--font-mono);font-size:9.5px;color:var(--muted)}
-.case-photo-desc-btn .ic{width:11px;height:11px;flex:0 0 11px}
-.case-photo-desc-btn:hover{color:var(--text)}
-.case-photo-edit{display:flex;flex-direction:column;gap:6px;margin-top:4px;scroll-margin-block:88px}
-.case-photo-edit .field{min-height:64px;margin:0;padding:8px 9px;font-size:12px;line-height:1.45;resize:vertical}
-.case-photo-edit-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
-.case-photo-edit-actions .btn{padding:5px 10px;font-size:10.5px}
+.case-photo-actions{display:flex;justify-content:flex-end;margin-top:3px}
+.case-photo-view-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 0;
+  font-family:var(--font-mono);font-size:9.5px;color:var(--muted);
+  transition:color .12s;
+}
+.case-photo-view-btn .ic{width:12px;height:12px;flex:0 0 12px}
+.case-photo-view-btn:hover{color:var(--accent)}
 .case-photo-grid .empty{grid-column:1/-1}
 .case-photo-card [hidden]{display:none!important}
+
+#casePhotoViewer{position:fixed;inset:0;z-index:95;background:var(--bg);display:none;flex-direction:column}
+#casePhotoViewer.open{display:flex}
+#casePhotoViewer [hidden]{display:none!important}
+.cpv-head{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  padding-top:calc(8px + env(safe-area-inset-top));
+  border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;
+}
+.cpv-title{flex:1;min-width:0;font-family:var(--font-mono);font-size:10.5px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpv-count{flex:0 0 auto;font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
+.cpv-body{flex:1;overflow:auto;background:var(--bg-soft);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.cpv-inner{width:100%;max-width:920px;margin:0 auto;padding:14px 14px calc(24px + env(safe-area-inset-bottom))}
+.cpv-stage{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  min-height:180px;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+}
+.cpv-stage img{display:block;max-width:100%;max-height:min(68vh,720px);width:auto;height:auto;object-fit:contain}
+.cpv-missing{padding:40px 16px;color:var(--muted);font-family:var(--font-mono);font-size:11px;text-align:center}
+.cpv-nav{
+  position:absolute;top:50%;transform:translateY(-50%);
+  width:40px;height:40px;display:grid;place-items:center;
+  border:1px solid var(--border);border-radius:50%;
+  background:var(--surface);color:var(--text);
+  transition:border-color .12s,background-color .12s,opacity .12s;
+}
+.cpv-nav:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-hover)}
+.cpv-nav:disabled{opacity:.3}
+.cpv-nav-prev{left:10px}
+.cpv-nav-next{right:10px}
+.cpv-info{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.cpv-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
+.cpv-meta:empty{display:none}
+.cpv-desc-card{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:12px 14px 13px}
+.cpv-desc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.cpv-label{font-family:var(--font-mono);font-size:9.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
+.cpv-edit-btn{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 9px;
+  border:1px solid var(--border);border-radius:6px;background:transparent;
+  font-family:var(--font-mono);font-size:10px;color:var(--muted);
+  transition:background-color .12s,border-color .12s,color .12s;
+}
+.cpv-edit-btn .ic{width:12px;height:12px;flex:0 0 12px}
+.cpv-edit-btn:hover{color:var(--text);border-color:var(--border-strong);background:var(--surface-hover)}
+.cpv-desc{margin:0;font-size:13px;line-height:1.6;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+.cpv-desc.is-empty{font-style:italic;color:var(--muted2)}
+.cpv-edit{display:flex;flex-direction:column;gap:8px}
+.cpv-edit[hidden]{display:none!important}
+.cpv-textarea{min-height:92px;margin:0;padding:10px 11px;font-size:13px;line-height:1.5;resize:vertical}
+.cpv-edit-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cpv-char-count{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
+.cpv-edit-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.cpv-edit-actions .btn{padding:7px 14px;font-size:11.5px}
+.cpv-status{font-family:var(--font-mono);font-size:10.5px;line-height:1.45;color:var(--muted)}
+.cpv-status:empty{display:none}
+.cpv-status.error{color:var(--red)}
+@media (max-width:560px){
+  .case-photo-grid{grid-template-columns:1fr;gap:14px}
+  .cpv-head{padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top))}
+  .cpv-inner{padding:10px 10px calc(20px + env(safe-area-inset-bottom))}
+  .cpv-stage img{max-height:56vh}
+  .cpv-desc-card{padding:11px 12px 12px}
+  .cpv-edit-actions{width:100%}
+  .cpv-edit-actions .btn{flex:1;min-height:40px}
+}
 .case-papers-section{margin-top:24px}
 .case-paper-list .empty{padding:16px 8px}
 .case-study-form{gap:0}
@@ -4390,6 +4467,46 @@ Q: Next question... Ans: A
     <button class="pv-btn" type="button" id="pvNextHit" onclick="viewerJumpHit(1)" title="Next page with a match">Match ▶</button>
     <button class="pv-btn" type="button" onclick="viewerZoom(-0.25)" aria-label="Zoom out">−</button>
     <button class="pv-btn" type="button" onclick="viewerZoom(0.25)" aria-label="Zoom in">+</button>
+  </div>
+</div>
+
+<!-- IN-APP CASE PHOTO VIEWER -->
+<div id="casePhotoViewer" role="dialog" aria-modal="true" aria-label="Case photo viewer" aria-hidden="true">
+  <div class="cpv-head">
+    <button class="pv-btn" type="button" id="cpvBackBtn" onclick="closeCasePhotoViewer()" aria-label="Close photo viewer"><svg class="ic ic-sm"><use href="#i-back"/></svg>Back</button>
+    <div class="cpv-title" id="cpvTitle">Case photo</div>
+    <span class="cpv-count" id="cpvCount"></span>
+  </div>
+  <div class="cpv-body" id="cpvBody">
+    <div class="cpv-inner">
+      <div class="cpv-stage" id="cpvStage">
+        <img id="cpvImage" alt="" crossorigin="anonymous" decoding="async">
+        <div class="cpv-missing" id="cpvMissing" hidden>Photo unavailable.</div>
+        <button class="cpv-nav cpv-nav-prev" type="button" id="cpvPrevBtn" onclick="casePhotoViewerStep(-1)" aria-label="Previous photo"><svg class="ic ic-sm"><use href="#i-left"/></svg></button>
+        <button class="cpv-nav cpv-nav-next" type="button" id="cpvNextBtn" onclick="casePhotoViewerStep(1)" aria-label="Next photo"><svg class="ic ic-sm"><use href="#i-right"/></svg></button>
+      </div>
+      <div class="cpv-info">
+        <div class="cpv-meta" id="cpvMeta"></div>
+        <section class="cpv-desc-card" aria-labelledby="cpvDescLabel">
+          <div class="cpv-desc-head">
+            <span class="cpv-label" id="cpvDescLabel">Description</span>
+            <button class="cpv-edit-btn" type="button" id="cpvEditBtn" onclick="startCasePhotoDescriptionEdit()"><svg class="ic"><use href="#i-edit"/></svg><span id="cpvEditBtnLabel">Edit description</span></button>
+          </div>
+          <p class="cpv-desc" id="cpvDescription"></p>
+          <div class="cpv-edit" id="cpvEditWrap" hidden>
+            <textarea class="field cpv-textarea" id="cpvDescriptionInput" rows="3" maxlength="600" placeholder="Write a short description for this photo…" aria-label="Photo description"></textarea>
+            <div class="cpv-edit-foot">
+              <span class="cpv-char-count" id="cpvCharCount">0 / 600</span>
+              <div class="cpv-edit-actions">
+                <button class="btn ghost" type="button" onclick="cancelCasePhotoDescriptionEdit()">Cancel</button>
+                <button class="btn" type="button" id="cpvSaveBtn" onclick="saveCasePhotoDescriptionFromViewer()">Save</button>
+              </div>
+            </div>
+            <div class="cpv-status" id="cpvStatus" role="status"></div>
+          </div>
+        </section>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -9667,14 +9784,21 @@ function renderCaseStudiesView(){
   loadCasePapers();
 }
 
+let casePhotoViewerState = { open:false, items:[], index:-1, photoId:null, lastFocus:null, editing:false };
+
+function filteredCasePhotos(filter=""){
+  const q = (filter || "").toLowerCase();
+  return lastPhotosData.filter(p=>{
+    if(!q) return true;
+    return (p.file_name||"").toLowerCase().includes(q) || (p.description||"").toLowerCase().includes(q);
+  });
+}
+
 function renderCasePhotoList(filter=""){
   const list = document.getElementById("casePhotoList");
   if(!list) return;
   const q = (filter || "").toLowerCase();
-  const data = lastPhotosData.filter(p=>{
-    if(!q) return true;
-    return (p.file_name||"").toLowerCase().includes(q) || (p.description||"").toLowerCase().includes(q);
-  });
+  const data = filteredCasePhotos(filter);
   list.replaceChildren();
   if(!data.length){
     list.appendChild(makeEmptyState(q?"No photos match your search.":"No photos in this case yet.","i-image"));
@@ -9683,18 +9807,28 @@ function renderCasePhotoList(filter=""){
   data.forEach(photo=>{
     const card = makeElement("article","case-photo-card");
     const url = safeUrl(photo.file_url||"");
+    const hasUrl = url && url !== "#";
     const description = (photo.description||"").trim();
-    if(url){
-      const link = makeElement("a","case-photo-thumb");
-      link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
-      link.setAttribute("aria-label",`Open ${photo.file_name||"photo"} in a new tab`);
+
+    if(hasUrl){
+      const open = makeElement("button","case-photo-thumb");
+      open.type = "button";
+      open.setAttribute("aria-label",`View ${photo.file_name||"photo"}`);
       const img = document.createElement("img");
       img.loading = "lazy";
+      img.decoding = "async";
+      img.crossOrigin = "anonymous";
       img.alt = description || photo.file_name || "Case study photo";
       img.src = url;
-      link.appendChild(img);
-      card.appendChild(link);
+      open.appendChild(img);
+      open.addEventListener("click",()=>openCasePhotoViewer(photo.id,open));
+      card.appendChild(open);
+    } else {
+      const missing = makeElement("div","case-photo-thumb case-photo-thumb-missing");
+      missing.innerHTML = `<svg class="ic"><use href="#i-image"/></svg>`;
+      card.appendChild(missing);
     }
+
     const body = makeElement("div","case-photo-body");
     const meta = makeElement("div","case-photo-meta");
     const name = makeElement("strong","case-photo-name",photo.file_name||"Case photo");
@@ -9703,56 +9837,170 @@ function renderCasePhotoList(filter=""){
     date.title = formatDate(photo.created_at)||"";
     meta.append(name,date);
     const desc = makeElement("p","case-photo-desc"+(description?"":" is-empty"),description||"No description yet.");
-    const editBtn = makeButton(description?"Edit description":"Add description",
-      ()=>openCaseDescriptionEditor(photo,body,desc,editBtn),"link-btn case-photo-desc-btn");
-    editBtn.insertAdjacentHTML("afterbegin",`<svg class="ic"><use href="#${description?"i-edit":"i-plus"}"/></svg>`);
-    body.append(meta,desc,editBtn);
+    const actions = makeElement("div","case-photo-actions");
+    const viewBtn = makeElement("button","case-photo-view-btn");
+    viewBtn.type = "button";
+    viewBtn.innerHTML = `<span>${description ? "Open photo" : "Add description"}</span><svg class="ic"><use href="#${description ? "i-arrow-right" : "i-plus"}"/></svg>`;
+    viewBtn.addEventListener("click",()=>openCasePhotoViewer(photo.id,viewBtn,{edit:!description}));
+    actions.appendChild(viewBtn);
+    body.append(meta,desc,actions);
     card.appendChild(body);
     list.appendChild(card);
   });
 }
 
-function openCaseDescriptionEditor(photo, body, descEl, editBtn){
-  if(body.querySelector(".case-photo-edit")) return;
-  descEl.hidden = true;
-  editBtn.hidden = true;
-  const box = makeElement("div","case-photo-edit");
-  const field = document.createElement("textarea");
-  field.className = "field";
-  field.rows = 3;
-  field.maxLength = 600;
-  field.placeholder = "Write a description for this photo…";
-  field.value = photo.description || "";
-  field.setAttribute("aria-label","Description for "+(photo.file_name||"photo"));
-  const actions = makeElement("div","case-photo-edit-actions");
-  const cancel = makeButton("Cancel",()=>{
-    box.remove();
-    descEl.hidden = false;
-    editBtn.hidden = false;
-  },"btn ghost");
-  const save = makeButton("Save",()=>saveCasePhotoDescription(photo,field.value,save),"btn");
-  actions.append(cancel,save);
-  box.append(field,actions);
-  body.appendChild(box);
-  field.focus({preventScroll:true});
-  const revealEditor = ()=>box.scrollIntoView({block:"center",behavior:"smooth"});
-  requestAnimationFrame(revealEditor);
-  /* After the on-screen keyboard resizes the viewport, keep the editor and Save visible. */
+function openCasePhotoViewer(photoId, trigger, opts={}){
+  const el = document.getElementById("casePhotoViewer");
+  if(!el) return;
+  let items = filteredCasePhotos(currentSearchFilter("photos"));
+  let index = items.findIndex(p=>p.id === photoId);
+  if(index === -1){
+    items = lastPhotosData.slice();
+    index = items.findIndex(p=>p.id === photoId);
+  }
+  if(index === -1) return;
+
+  casePhotoViewerState.open = true;
+  casePhotoViewerState.lastFocus = trigger || document.activeElement;
+  el.classList.add("open");
+  el.setAttribute("aria-hidden","false");
+  lockBodyScroll(true);
+  [document.querySelector(".app-shell"), document.querySelector(".topbar"), document.querySelector(".bottom-nav")]
+    .forEach(node=>{ if(node) node.inert = true; });
+  showCasePhotoViewerAt(items, index);
+  if(opts.edit) startCasePhotoDescriptionEdit();
   setTimeout(()=>{
-    if(!box.isConnected) return;
-    const rect = box.getBoundingClientRect();
-    if(rect.top < 64 || rect.bottom > window.innerHeight - 12) revealEditor();
-  },320);
+    if(casePhotoViewerState.open && !casePhotoViewerState.editing){
+      document.getElementById("cpvBackBtn")?.focus();
+    }
+  }, 0);
 }
 
-async function saveCasePhotoDescription(photo, rawDescription, button){
-  const description = String(rawDescription||"").trim();
+function showCasePhotoViewerAt(items, index){
+  const photos = (items || []).filter(p=>p);
+  if(!photos.length) return;
+  const i = Math.max(0, Math.min(Number(index)||0, photos.length - 1));
+  casePhotoViewerState.items = photos;
+  casePhotoViewerState.index = i;
+  casePhotoViewerState.editing = false;
+  const photo = photos[i];
+  casePhotoViewerState.photoId = photo.id;
+
+  const url = safeUrl(photo.file_url || "");
+  const hasUrl = url && url !== "#";
+  const img = document.getElementById("cpvImage");
+  const missing = document.getElementById("cpvMissing");
+  if(img && hasUrl){
+    if(img.dataset.casePhotoUrl !== url){
+      img.dataset.casePhotoUrl = url;
+      img.src = url;
+    }
+    img.alt = photo.description || photo.file_name || "Case study photo";
+    img.hidden = false;
+    if(missing) missing.hidden = true;
+  } else if(img){
+    img.hidden = true;
+    img.removeAttribute("src");
+    img.dataset.casePhotoUrl = "";
+    if(missing) missing.hidden = false;
+  }
+
+  const title = document.getElementById("cpvTitle");
+  if(title) title.textContent = photo.file_name || "Case photo";
+  const count = document.getElementById("cpvCount");
+  if(count) count.textContent = photos.length > 1 ? `${i+1} / ${photos.length}` : "";
+
+  const meta = document.getElementById("cpvMeta");
+  if(meta){
+    meta.replaceChildren();
+    const when = formatDate(photo.created_at);
+    if(when) meta.appendChild(makeElement("span","",when));
+  }
+
+  const description = String(photo.description||"").trim();
+  const desc = document.getElementById("cpvDescription");
+  if(desc){
+    desc.textContent = description || "No description yet. Add a short note so everyone knows what this photo shows.";
+    desc.classList.toggle("is-empty", !description);
+    desc.hidden = false;
+  }
+  const editBtn = document.getElementById("cpvEditBtn");
+  const editLabel = document.getElementById("cpvEditBtnLabel");
+  if(editLabel) editLabel.textContent = description ? "Edit description" : "Add description";
+  if(editBtn) editBtn.hidden = false;
+  const editWrap = document.getElementById("cpvEditWrap");
+  if(editWrap) editWrap.hidden = true;
+  const status = document.getElementById("cpvStatus");
+  if(status){ status.textContent = ""; status.className = "cpv-status"; }
+  const saveBtn = document.getElementById("cpvSaveBtn");
+  if(saveBtn) saveBtn.disabled = false;
+
+  const prev = document.getElementById("cpvPrevBtn");
+  const next = document.getElementById("cpvNextBtn");
+  if(prev){ prev.style.display = photos.length > 1 ? "" : "none"; prev.disabled = i <= 0; }
+  if(next){ next.style.display = photos.length > 1 ? "" : "none"; next.disabled = i >= photos.length - 1; }
+}
+
+function casePhotoViewerStep(delta){
+  if(!casePhotoViewerState.open || casePhotoViewerState.editing) return;
+  const next = casePhotoViewerState.index + delta;
+  if(next < 0 || next >= casePhotoViewerState.items.length) return;
+  showCasePhotoViewerAt(casePhotoViewerState.items, next);
+  const body = document.getElementById("cpvBody");
+  if(body) body.scrollTop = 0;
+}
+
+function startCasePhotoDescriptionEdit(){
+  if(!casePhotoViewerState.open) return;
+  const photo = casePhotoViewerState.items[casePhotoViewerState.index];
+  if(!photo) return;
+  const desc = document.getElementById("cpvDescription");
+  const editBtn = document.getElementById("cpvEditBtn");
+  const wrap = document.getElementById("cpvEditWrap");
+  const input = document.getElementById("cpvDescriptionInput");
+  if(!wrap || !input) return;
+  casePhotoViewerState.editing = true;
+  if(desc) desc.hidden = true;
+  if(editBtn) editBtn.hidden = true;
+  wrap.hidden = false;
+  input.value = photo.description || "";
+  const count = document.getElementById("cpvCharCount");
+  if(count) count.textContent = `${input.value.length} / 600`;
+  const status = document.getElementById("cpvStatus");
+  if(status){ status.textContent = ""; status.className = "cpv-status"; }
+  const save = document.getElementById("cpvSaveBtn");
+  if(save) save.disabled = false;
+  input.focus({preventScroll:true});
+  if(typeof wrap.scrollIntoView === "function"){
+    wrap.scrollIntoView({block:"nearest",behavior:reduceMotion?"auto":"smooth"});
+  }
+}
+
+function cancelCasePhotoDescriptionEdit(){
+  if(!casePhotoViewerState.editing) return;
+  casePhotoViewerState.editing = false;
+  const wrap = document.getElementById("cpvEditWrap");
+  const desc = document.getElementById("cpvDescription");
+  const editBtn = document.getElementById("cpvEditBtn");
+  if(wrap) wrap.hidden = true;
+  if(desc) desc.hidden = false;
+  if(editBtn){ editBtn.hidden = false; editBtn.focus({preventScroll:true}); }
+}
+
+async function saveCasePhotoDescriptionFromViewer(){
+  if(!casePhotoViewerState.editing) return;
+  const photo = casePhotoViewerState.items[casePhotoViewerState.index];
+  const input = document.getElementById("cpvDescriptionInput");
+  const saveBtn = document.getElementById("cpvSaveBtn");
+  const status = document.getElementById("cpvStatus");
+  if(!photo || !input) return;
+  const description = String(input.value||"").trim();
   if(description.length > 600){
-    setStatus("caseStatus","Description must be 600 characters or fewer.","error");
+    if(status){ status.textContent = "Description must be 600 characters or fewer."; status.className = "cpv-status error"; }
     return;
   }
-  button.disabled = true;
-  setStatus("caseStatus","Saving description…");
+  if(saveBtn) saveBtn.disabled = true;
+  if(status){ status.textContent = "Saving description…"; status.className = "cpv-status"; }
   try{
     const {data,error} = await db.from("photos")
       .update({description: description || null})
@@ -9763,14 +10011,59 @@ async function saveCasePhotoDescription(photo, rawDescription, button){
     if(!data) throw new Error("Description was not saved.");
     photo.description = description || null;
     renderCasePhotoList(currentSearchFilter("photos"));
+    showCasePhotoViewerAt(casePhotoViewerState.items, casePhotoViewerState.index);
     setStatus("caseStatus","Description saved.","success");
     showToast("Description saved");
   }catch(error){
     console.error("Save case photo description:", error);
-    button.disabled = false;
-    setStatus("caseStatus",friendlyError(error,"Could not save description."),"error");
+    if(saveBtn) saveBtn.disabled = false;
+    const message = friendlyError(error,"Could not save description.");
+    if(status){ status.textContent = message; status.className = "cpv-status error"; }
+    setStatus("caseStatus",message,"error");
   }
 }
+
+function closeCasePhotoViewer(){
+  if(!casePhotoViewerState.open) return;
+  casePhotoViewerState.open = false;
+  casePhotoViewerState.editing = false;
+  const el = document.getElementById("casePhotoViewer");
+  if(el){ el.classList.remove("open"); el.setAttribute("aria-hidden","true"); }
+  lockBodyScroll(false);
+  [document.querySelector(".app-shell"), document.querySelector(".topbar"), document.querySelector(".bottom-nav")]
+    .forEach(node=>{ if(node) node.inert = false; });
+  const img = document.getElementById("cpvImage");
+  if(img){ img.removeAttribute("src"); img.dataset.casePhotoUrl = ""; img.hidden = false; }
+  const focusTarget = casePhotoViewerState.lastFocus;
+  casePhotoViewerState.lastFocus = null;
+  casePhotoViewerState.items = [];
+  casePhotoViewerState.index = -1;
+  casePhotoViewerState.photoId = null;
+  if(focusTarget && document.contains(focusTarget) && typeof focusTarget.focus === "function"){
+    focusTarget.focus();
+  }
+}
+
+document.addEventListener("keydown", event=>{
+  const viewer = document.getElementById("casePhotoViewer");
+  if(!viewer || !viewer.classList.contains("open")) return;
+  if(event.key === "Escape"){
+    event.preventDefault();
+    if(casePhotoViewerState.editing) cancelCasePhotoDescriptionEdit();
+    else closeCasePhotoViewer();
+    return;
+  }
+  if(event.key === "Tab"){ trapFocus(event, viewer); return; }
+  const tag = event.target && event.target.tagName ? event.target.tagName.toUpperCase() : "";
+  if(tag === "TEXTAREA" || tag === "INPUT") return;
+  if(event.key === "ArrowLeft"){ event.preventDefault(); casePhotoViewerStep(-1); }
+  else if(event.key === "ArrowRight"){ event.preventDefault(); casePhotoViewerStep(1); }
+});
+
+document.getElementById("cpvDescriptionInput")?.addEventListener("input", event=>{
+  const count = document.getElementById("cpvCharCount");
+  if(count) count.textContent = `${event.target.value.length} / 600`;
+});
 
 let caseFoldersRequest = 0;
 async function loadCaseFolders(silent=false){
@@ -10162,6 +10455,18 @@ async function loadCasePhotos(silent=false){
     lastPhotosData = data || [];
     if(!document.getElementById("casePhotoList")) return;
     renderCasePhotoList(currentSearchFilter("photos"));
+    if(casePhotoViewerState.open && !casePhotoViewerState.editing){
+      const currentId = casePhotoViewerState.photoId;
+      const allIndex = lastPhotosData.findIndex(p=>p.id === currentId);
+      if(allIndex === -1){
+        closeCasePhotoViewer();
+      } else {
+        const filtered = filteredCasePhotos(currentSearchFilter("photos"));
+        const filteredIndex = filtered.findIndex(p=>p.id === currentId);
+        if(filteredIndex !== -1) showCasePhotoViewerAt(filtered, filteredIndex);
+        else showCasePhotoViewerAt(lastPhotosData.slice(), allIndex);
+      }
+    }
   }catch(error){
     console.error("Case photos:", error);
     if(!silent && document.getElementById("casePhotoList")){
@@ -10173,7 +10478,7 @@ async function loadCasePhotos(silent=false){
 /* Realtime photo changes refresh quietly instead of rebuilding the whole page. */
 function refreshCaseStudiesFromRealtime(){
   if(currentPage !== "photos") return;
-  if(document.querySelector("#caseView .case-photo-edit")) return; /* keep unsaved descriptions */
+  if(casePhotoViewerState.open && casePhotoViewerState.editing) return; /* keep unsaved descriptions */
   if(selectedCase && selectedCase !== "new"){
     if(document.getElementById("casePhotoList")) loadCasePhotos(true);
   }else if(selectedCaseFolder && !selectedCase){
