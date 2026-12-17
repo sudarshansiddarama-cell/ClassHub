@@ -356,26 +356,49 @@ label.f-label{
 .notes-upload-body.collapsed{display:none}
 .notes-upload-btn{padding:9px 14px;font-size:12px}
 
-/* Custom PDF picker: clear selected-file state instead of the native "Choose File" input */
-.pdf-picker{
+/* Custom file picker: clear selected-file state instead of the native "Choose File" input */
+.file-picker{
   position:relative;display:flex;align-items:center;gap:10px;padding:9px 10px;
   border:1px solid var(--border);border-radius:8px;background:var(--bg);
   cursor:pointer;transition:background-color .12s,border-color .12s;
 }
-.pdf-picker:hover{border-color:var(--border-strong);background:var(--surface-hover)}
-.pdf-picker:focus-within{border-color:var(--accent)}
-.pdf-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.pdf-picker-icon{
+.file-picker:hover{border-color:var(--border-strong);background:var(--surface-hover)}
+.file-picker:focus-within{border-color:var(--accent)}
+.file-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.file-picker-icon{
   width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;
   border:1px solid var(--border);border-radius:7px;color:var(--muted);background:var(--surface);
 }
-.pdf-picker-text{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
-.pdf-picker-title{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pdf-picker-meta{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
-.pdf-picker-action{flex:0 0 auto;font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
-.pdf-picker[data-has-file="true"]{border-color:var(--accent);background:var(--accent-soft)}
-.pdf-picker[data-has-file="true"] .pdf-picker-icon{color:var(--accent);border-color:var(--accent);background:transparent}
-.pdf-picker[data-has-file="true"] .pdf-picker-action{color:var(--accent)}
+.file-picker-text{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px}
+.file-picker-title{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-picker-meta{font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
+.file-picker-action{flex:0 0 auto;font-family:var(--font-mono);font-size:10px;color:var(--muted2)}
+.file-picker[data-has-file="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.file-picker[data-has-file="true"] .file-picker-icon{color:var(--accent);border-color:var(--accent);background:transparent}
+.file-picker[data-has-file="true"] .file-picker-action{color:var(--accent)}
+
+/* Case studies photo gallery */
+.case-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px;align-items:start}
+.case-photo-card{
+  display:flex;flex-direction:column;min-width:0;overflow:hidden;
+  border:1px solid var(--border);border-radius:12px;background:var(--surface);
+}
+.case-photo-thumb{display:block;aspect-ratio:4/3;overflow:hidden;background:var(--bg-soft)}
+.case-photo-thumb img{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .12s}
+.case-photo-thumb:hover img{opacity:.9}
+.case-photo-body{display:flex;flex-direction:column;gap:4px;padding:10px;min-width:0;flex:1}
+.case-photo-meta{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
+.case-photo-name{font-size:11.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.case-photo-date{flex:0 0 auto;font-family:var(--font-mono);font-size:8.5px;color:var(--muted2);white-space:nowrap}
+.case-photo-desc{margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.case-photo-desc.is-empty{font-style:italic;color:var(--muted2)}
+.case-photo-desc-btn{align-self:flex-start;margin-top:2px;padding:3px 0;font-family:var(--font-mono);font-size:9.5px;color:var(--muted2)}
+.case-photo-desc-btn:hover{color:var(--text)}
+.case-photo-edit{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.case-photo-edit .field{min-height:64px;margin:0;padding:8px 9px;font-size:12px;line-height:1.45;resize:vertical}
+.case-photo-edit-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.case-photo-edit-actions .btn{padding:5px 10px;font-size:10.5px}
+.case-photo-grid .empty{grid-column:1/-1}
 
 /* Compact folder tools for test papers */
 .tp-folder-tools-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
@@ -3725,9 +3748,6 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
 
     <!-- CASE STUDIES -->
     <section id="photos" class="page">
-      <div class="section-head">
-        <p class="page-sub">Create a folder for each case study, then post photos inside it.</p>
-      </div>
       <div id="caseView"></div>
       <div id="caseStatus" class="status" aria-live="polite"></div>
     </section>
@@ -4594,17 +4614,17 @@ function formatFileSize(bytes){
 }
 /* Custom PDF picker so the selected file is obvious (no native "Choose File" text). */
 function makePdfPicker(inputId){
-  const label = makeElement("label","pdf-picker");
+  const label = makeElement("label","file-picker");
   const input = document.createElement("input");
   input.type = "file";
   input.accept = ".pdf,application/pdf";
   input.id = inputId;
   label.appendChild(input);
-  const icon = makeElement("span","pdf-picker-icon");
-  const text = makeElement("span","pdf-picker-text");
-  const title = makeElement("span","pdf-picker-title","Choose PDF");
-  const meta = makeElement("span","pdf-picker-meta","PDF · up to 50 MB");
-  const action = makeElement("span","pdf-picker-action","Browse");
+  const icon = makeElement("span","file-picker-icon");
+  const text = makeElement("span","file-picker-text");
+  const title = makeElement("span","file-picker-title","Choose PDF");
+  const meta = makeElement("span","file-picker-meta","PDF · up to 50 MB");
+  const action = makeElement("span","file-picker-action","Browse");
   text.append(title, meta);
   label.append(icon, text, action);
   const update = ()=>{
@@ -4631,6 +4651,55 @@ function makePdfUploadSection({inputId, upload, extra}){
   const uploadBtn = makeButton("Upload PDF",()=>upload(picker.input,uploadBtn),"btn full notes-upload-btn");
   body.append(picker.el, uploadBtn);
   if(extra) body.appendChild(extra);
+  header.addEventListener("click",()=>{
+    body.classList.toggle("collapsed");
+    const open = !body.classList.contains("collapsed");
+    header.setAttribute("aria-expanded", String(open));
+    const arrow = header.querySelector(".notes-upload-arrow");
+    if(arrow) arrow.textContent = open ? "▴" : "▾";
+  });
+  section.append(header, body);
+  return section;
+}
+/* Custom picker for case-study photos (one or more images). */
+function makePhotoPicker(inputId){
+  const label = makeElement("label","file-picker");
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "image/*";
+  input.multiple = true;
+  input.id = inputId;
+  label.appendChild(input);
+  const icon = makeElement("span","file-picker-icon");
+  const text = makeElement("span","file-picker-text");
+  const title = makeElement("span","file-picker-title","Choose photos");
+  const meta = makeElement("span","file-picker-meta","Images · select one or more");
+  const action = makeElement("span","file-picker-action","Browse");
+  text.append(title, meta);
+  label.append(icon, text, action);
+  const update = ()=>{
+    const files = Array.from(input.files || []);
+    const total = files.reduce((sum,file)=>sum+(file.size||0),0);
+    label.dataset.hasFile = files.length ? "true" : "false";
+    icon.innerHTML = `<svg class="ic ic-sm"><use href="#${files.length ? "i-image" : "i-upload"}"/></svg>`;
+    title.textContent = !files.length ? "Choose photos" : files.length===1 ? files[0].name : `${files.length} photos selected`;
+    meta.textContent = files.length ? `${formatFileSize(total)} · ready to upload` : "Images · select one or more";
+    action.textContent = files.length ? "Change" : "Browse";
+  };
+  input.addEventListener("change", update);
+  update();
+  return {el:label, input};
+}
+function makePhotoUploadSection({inputId, upload}){
+  const section = makeElement("div","notes-upload-section");
+  const header = makeElement("button","notes-upload-header");
+  header.type = "button";
+  header.setAttribute("aria-expanded","false");
+  header.innerHTML = `<svg class="ic ic-sm"><use href="#i-upload"/></svg><span>Add photos</span><span class="notes-upload-arrow">▾</span>`;
+  const body = makeElement("div","notes-upload-body collapsed");
+  const picker = makePhotoPicker(inputId);
+  const uploadBtn = makeButton("Upload photos",()=>upload(picker.input,uploadBtn),"btn full notes-upload-btn");
+  body.append(picker.el, uploadBtn);
   header.addEventListener("click",()=>{
     body.classList.toggle("collapsed");
     const open = !body.classList.contains("collapsed");
@@ -9339,70 +9408,76 @@ window.addEventListener("resize", ()=>{
 let selectedCaseFolder = null; /* null = folder list, "unfiled" = pseudo folder, object = open folder */
 let lastCaseFolders = [];
 
+function makeCaseFolderTools(){
+  const box = makeElement("div","tp-folder-tools");
+  const head = makeElement("div","tp-folder-tools-head");
+  head.appendChild(makeElement("h2","panel-title","Folders"));
+  const form = makeElement("div","tp-folder-form");
+  form.hidden = true;
+  const input = document.createElement("input");
+  input.className = "field"; input.maxLength = 100;
+  input.placeholder = "Case folder name (e.g. Kustha case)"; input.autocomplete = "off";
+  input.setAttribute("aria-label","New case study folder name");
+  const button = makeButton("Create",()=>createCaseFolder(input,button),"btn");
+  form.append(input,button);
+  const toggle = makeButton("+ New folder",()=>{
+    form.hidden = !form.hidden;
+    if(!form.hidden) input.focus();
+  },"link-btn tp-new-folder");
+  head.appendChild(toggle);
+  box.append(head,form);
+  return box;
+}
+
 function renderCaseStudiesView(){
   const root = document.getElementById("caseView");
   if(!root) return;
   root.replaceChildren();
+  setStatus("caseStatus","");
+  const caseSection = root.parentElement;
+  caseSection.querySelectorAll(".page-crumbs").forEach(e=>e.remove());
 
   if(!selectedCaseFolder){
-    const caseSection = root.parentElement;
-    caseSection.querySelectorAll(".page-crumbs").forEach(e=>e.remove());
     caseSection.insertBefore(makeBreadcrumb([
       {label:"Home", onClick:()=>openSection("home")},
       {label:"Case Studies"}
-    ]), root.parentElement.firstChild);
-    root.appendChild(makeElement("h2","panel-title","Case study folders"));
-    const panel = makeElement("div","panel");
-    const input = document.createElement("input");
-    input.className = "field"; input.id = "newCaseFolderName"; input.maxLength = 100;
-    input.placeholder = "New folder name (e.g. Kustha case – Virechana outcome)";
-    input.setAttribute("aria-label","New case study folder name");
-    input.autocomplete = "off";
-    const button = makeButton("Create Folder", ()=>createCaseFolder(input, button), "btn full");
-    panel.append(input, button);
-    root.appendChild(panel);
+    ]), caseSection.firstChild);
+    root.appendChild(makeCaseFolderTools());
     const grid = makeElement("div","option-grid");
     grid.id = "caseFolderGrid";
     skeletonList(grid, 2);
     root.appendChild(grid);
     loadCaseFolders();
-    setStatus("caseStatus","");
     return;
   }
 
   const isUnfiled = selectedCaseFolder === "unfiled";
-  const caseSection = root.parentElement;
-  caseSection.querySelectorAll(".page-crumbs").forEach(e=>e.remove());
+  const folderTitle = isUnfiled ? "Unfiled photos" : selectedCaseFolder.folder_name;
   caseSection.insertBefore(makeBreadcrumb([
     {label:"Home", onClick:()=>{ selectedCaseFolder=null; openSection("home"); }},
     {label:"Case Studies", onClick:()=>{ selectedCaseFolder=null; renderCaseStudiesView(); }},
-    {label:"All folders", onClick:()=>{ selectedCaseFolder=null; renderCaseStudiesView(); }},
-    {label:isUnfiled ? "Unfiled photos" : selectedCaseFolder.folder_name}
-  ]), root.parentElement.firstChild);
-  root.appendChild(makeElement("p","muted","Upload case study photos into this folder."));
+    {label:folderTitle}
+  ]), caseSection.firstChild);
 
-  const panel = makeElement("div","panel");
-  const label = makeElement("label","file-label","Choose photos");
-  const input = document.createElement("input");
-  input.type = "file"; input.accept = "image/*"; input.multiple = true; input.id = "casePhotoFiles";
-  label.appendChild(input);
-  const upload = makeButton("Upload Photos", ()=>uploadCasePhotos(input, upload), "btn full");
-  panel.append(label, upload);
-  root.appendChild(panel);
+  root.appendChild(makePhotoUploadSection({
+    inputId:"casePhotoFiles",
+    upload:uploadCasePhotos
+  }));
 
   const searchWrap = makeElement("div","search-wrap");
   searchWrap.innerHTML = `<svg class="ic"><use href="#i-search"/></svg>`;
   const searchInput = document.createElement("input");
-  searchInput.className = "field"; searchInput.placeholder = "Search photos in this folder…";
+  searchInput.className = "field";
+  searchInput.placeholder = "Search photos or descriptions…";
   searchInput.setAttribute("aria-label","Search photos in this folder");
-  searchInput.addEventListener("input", ()=>renderCasePhotoList(searchInput.value.trim().toLowerCase()));
+  searchInput.addEventListener("input",()=>renderCasePhotoList(searchInput.value.trim().toLowerCase()));
   searchWrap.appendChild(searchInput);
   root.appendChild(searchWrap);
 
   root.appendChild(makeElement("h2","panel-title","Photos in this folder"));
-  const list = makeElement("div","panel");
+  const list = makeElement("div","case-photo-grid");
   list.id = "casePhotoList";
-  skeletonList(list);
+  skeletonList(list,2);
   root.appendChild(list);
   loadCasePhotos();
 }
@@ -9410,29 +9485,97 @@ function renderCaseStudiesView(){
 function renderCasePhotoList(filter=""){
   const list = document.getElementById("casePhotoList");
   if(!list) return;
-  const data = lastPhotosData.filter(p=>!filter || (p.file_name||"").toLowerCase().includes(filter));
+  const q = (filter || "").toLowerCase();
+  const data = lastPhotosData.filter(p=>{
+    if(!q) return true;
+    return (p.file_name||"").toLowerCase().includes(q) || (p.description||"").toLowerCase().includes(q);
+  });
   list.replaceChildren();
   if(!data.length){
-    list.appendChild(makeEmptyState(filter?"No photos match your search.":"No photos here yet. Upload the first one.","i-image"));
+    list.appendChild(makeEmptyState(q?"No photos match your search.":"No photos here yet. Tap Add photos above to upload the first one.","i-image"));
     return;
   }
   data.forEach(photo=>{
-    const item = makeElement("div","item");
-    const icon = makeElement("div","item-icon");
-    icon.innerHTML = `<svg class="ic"><use href="#i-image"/></svg>`;
-    item.appendChild(icon);
-    const info = makeElement("div","item-info");
-    info.appendChild(makeElement("strong","",photo.file_name||"Case photo"));
-    info.appendChild(makeElement("small","",formatDate(photo.created_at)));
-    const actions = makeElement("div","item-actions");
-    if(photo.file_url){
-      const link = makeElement("a","link-btn","View");
-      link.href = safeUrl(photo.file_url); link.target="_blank"; link.rel="noopener noreferrer";
-      actions.appendChild(link);
+    const card = makeElement("article","case-photo-card");
+    const url = safeUrl(photo.file_url||"");
+    const description = (photo.description||"").trim();
+    if(url){
+      const link = makeElement("a","case-photo-thumb");
+      link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      link.setAttribute("aria-label",`Open ${photo.file_name||"photo"} in a new tab`);
+      const img = document.createElement("img");
+      img.loading = "lazy";
+      img.alt = description || photo.file_name || "Case study photo";
+      img.src = url;
+      link.appendChild(img);
+      card.appendChild(link);
     }
-    item.append(info,actions);
-    list.appendChild(item);
+    const body = makeElement("div","case-photo-body");
+    const meta = makeElement("div","case-photo-meta");
+    const name = makeElement("strong","case-photo-name",photo.file_name||"Case photo");
+    name.title = photo.file_name || "Case photo";
+    const date = makeElement("span","case-photo-date",relativeTime(photo.created_at)||"");
+    date.title = formatDate(photo.created_at)||"";
+    meta.append(name,date);
+    const desc = makeElement("p","case-photo-desc"+(description?"":" is-empty"),description||"No description yet.");
+    const editBtn = makeButton(description?"Edit description":"Add description",
+      ()=>openCaseDescriptionEditor(photo,body,desc,editBtn),"link-btn case-photo-desc-btn");
+    body.append(meta,desc,editBtn);
+    card.appendChild(body);
+    list.appendChild(card);
   });
+}
+
+function openCaseDescriptionEditor(photo, body, descEl, editBtn){
+  if(body.querySelector(".case-photo-edit")) return;
+  descEl.hidden = true;
+  editBtn.hidden = true;
+  const box = makeElement("div","case-photo-edit");
+  const field = document.createElement("textarea");
+  field.className = "field";
+  field.rows = 3;
+  field.maxLength = 600;
+  field.placeholder = "Write a description for this photo…";
+  field.value = photo.description || "";
+  field.setAttribute("aria-label","Description for "+(photo.file_name||"photo"));
+  const actions = makeElement("div","case-photo-edit-actions");
+  const cancel = makeButton("Cancel",()=>{
+    box.remove();
+    descEl.hidden = false;
+    editBtn.hidden = false;
+  },"btn ghost");
+  const save = makeButton("Save",()=>saveCasePhotoDescription(photo,field.value,save),"btn");
+  actions.append(cancel,save);
+  box.append(field,actions);
+  body.appendChild(box);
+  field.focus();
+}
+
+async function saveCasePhotoDescription(photo, rawDescription, button){
+  const description = String(rawDescription||"").trim();
+  if(description.length > 600){
+    setStatus("caseStatus","Description must be 600 characters or fewer.","error");
+    return;
+  }
+  button.disabled = true;
+  setStatus("caseStatus","Saving description…");
+  try{
+    const {data,error} = await db.from("photos")
+      .update({description: description || null})
+      .eq("id",photo.id)
+      .select("id")
+      .maybeSingle();
+    if(error) throw error;
+    if(!data) throw new Error("Description was not saved.");
+    photo.description = description || null;
+    renderCasePhotoList(currentSearchFilter("photos"));
+    setStatus("caseStatus","Description saved.","success");
+    showToast("Description saved");
+  }catch(error){
+    console.error("Save case photo description:", error);
+    button.disabled = false;
+    setStatus("caseStatus",friendlyError(error,"Could not save description."),"error");
+  }
 }
 
 async function loadCaseFolders(){
@@ -9440,12 +9583,12 @@ async function loadCaseFolders(){
   if(!grid) return;
   skeletonList(grid, 2);
   try{
-    const {data, error} = await db.from("case_folders").select("*").order("created_at",{ascending:false});
+    const {data,error} = await db.from("case_folders").select("*").order("created_at",{ascending:false});
     if(error) throw error;
     lastCaseFolders = data || [];
     grid.replaceChildren();
     if(!lastCaseFolders.length){
-      grid.appendChild(makeEmptyState("No folders yet. Create one above.","i-folder"));
+      grid.appendChild(makeEmptyState("No folders yet. Tap + New folder to create one.","i-folder"));
     }
     lastCaseFolders.forEach(folder=>{
       const btn = makeElement("button","option-card");
@@ -9454,8 +9597,8 @@ async function loadCaseFolders(){
       strong.innerHTML = `<svg class="ic ic-sm" style="vertical-align:-3px"><use href="#i-folder"/></svg> `;
       strong.appendChild(document.createTextNode(folder.folder_name));
       btn.appendChild(strong);
-      btn.appendChild(makeElement("small","",formatDate(folder.created_at)));
-      btn.addEventListener("click", ()=>{ selectedCaseFolder = folder; renderCaseStudiesView(); });
+      btn.appendChild(makeElement("small","","Open folder"));
+      btn.addEventListener("click",()=>{ selectedCaseFolder = folder; renderCaseStudiesView(); });
       grid.appendChild(btn);
     });
     const {count} = await db.from("photos").select("id",{count:"exact",head:true}).is("folder_id",null);
@@ -9467,7 +9610,7 @@ async function loadCaseFolders(){
       strong.appendChild(document.createTextNode("Unfiled photos"));
       btn.appendChild(strong);
       btn.appendChild(makeElement("small","",`${count} photo(s) not in any folder`));
-      btn.addEventListener("click", ()=>{ selectedCaseFolder = "unfiled"; renderCaseStudiesView(); });
+      btn.addEventListener("click",()=>{ selectedCaseFolder = "unfiled"; renderCaseStudiesView(); });
       grid.appendChild(btn);
     }
   }catch(error){
@@ -9485,6 +9628,8 @@ async function createCaseFolder(input, button){
     const {error} = await db.from("case_folders").insert({folder_name:folderName});
     if(error) throw error;
     input.value = "";
+    const form = input.closest(".tp-folder-form");
+    if(form) form.hidden = true;
     setStatus("caseStatus","Folder created.","success");
     showToast("Folder created");
     await loadCaseFolders();
@@ -9528,11 +9673,12 @@ async function uploadCasePhotos(input, button){
       }
     }
     input.value = "";
+    input.dispatchEvent(new Event("change"));
     if(uploaded){
       await loadCasePhotos();
       showToast("Photos uploaded");
     }
-    let message = `${uploaded} photo(s) uploaded.`;
+    let message = `${uploaded} photo${uploaded===1?"":"s"} uploaded.`;
     if(failed) message += ` ${failed} failed.`;
     if(skipped) message += ` ${skipped} skipped (not images).`;
     setStatus("caseStatus", message, failed ? "error" : "success");

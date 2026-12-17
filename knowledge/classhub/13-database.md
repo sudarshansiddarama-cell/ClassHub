@@ -59,8 +59,9 @@ Used by both Notes and Test Papers. A GIN index `pdfs_search_idx` supports full-
 - `file_url` text not null.
 - `created_at` timestamptz default now.
 - `folder_id` uuid nullable.
+- `description` text nullable.
 
-`folder_id` is logically a case folder id, but the live schema has no foreign key from `photos.folder_id` to `case_folders.id`. The UI relies on matching ids only.
+`folder_id` is logically a case folder id, but the live schema has no foreign key from `photos.folder_id` to `case_folders.id`. The UI relies on matching ids only. `description` stores the caption shown below each case-study photo.
 
 ## notices
 
@@ -169,8 +170,8 @@ Indexes: `(conversation_id, created_at)` and `(user_id, created_at desc)`.
 - `profiles`: authenticated read; own insert/update; role protected by triggers.
 - `pdfs`: public read; anonymous and authenticated insert; update allowed for re-scan; CR-only delete.
 - `test_paper_folders`: public read and insert with category/name checks; no update/delete policy.
-- `case_folders`: public read, insert, and delete policies; no update policy.
-- `photos`: public read and insert; no delete policy.
+- `case_folders`: authenticated class-scoped read, insert, and delete policies; no update policy.
+- `photos`: authenticated class-scoped read, insert, and update policies; no delete policy.
 - `notices`: public read; CR-only insert/delete.
 - `chat_messages`: public read; anonymous and authenticated insert with length checks; no update/delete policy.
 - `chat_reactions`: public read; anonymous and authenticated insert/delete.
