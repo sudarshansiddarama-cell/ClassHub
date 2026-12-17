@@ -9891,11 +9891,9 @@ function showCasePhotoViewerAt(items, index){
   const img = document.getElementById("cpvImage");
   const missing = document.getElementById("cpvMissing");
   if(img && hasUrl){
-    img.crossOrigin = "anonymous";
-    if(img.dataset.casePhotoUrl !== url){
-      img.dataset.casePhotoUrl = url;
-      img.src = url;
-    }
+    img.setAttribute("crossorigin", "anonymous");
+    img.dataset.casePhotoUrl = url;
+    img.src = url;
     img.alt = photo.description || photo.file_name || "Case study photo";
     img.hidden = false;
     if(missing) missing.hidden = true;
