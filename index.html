@@ -417,7 +417,7 @@ label.f-label{
 
 /* Compact folder tools for test papers */
 .tp-folder-tools-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
-.tp-folder-tools-head .panel-title{margin:0}
+.tp-folder-tools-head .panel-title,.tp-folder-tools-head .notes-list-title{margin:0}
 .tp-new-folder{font-size:10px;padding:4px 8px;border-radius:6px}
 .tp-folder-form{display:flex;align-items:center;gap:6px;margin:0 0 10px}
 .tp-folder-form .field{flex:1;min-width:0;height:44px;padding:0 10px;font-size:12px}
@@ -9467,7 +9467,7 @@ window.addEventListener("resize", ()=>{
 });
 
 /* ================= CASE STUDIES (folder-wise photo library) ================= */
-let selectedCaseFolder = null; /* null = folder list, "unfiled" = pseudo folder, object = open folder */
+let selectedCaseFolder = null; /* null = folder list, "new" = add case form, object = open folder */
 let lastCaseFolders = [];
 let lastCasePapers = [];
 
@@ -9479,13 +9479,30 @@ function renderCaseStudiesView(){
   const caseSection = root.parentElement;
   caseSection.querySelectorAll(".page-crumbs").forEach(e=>e.remove());
 
+  if(selectedCaseFolder === "new"){
+    caseSection.insertBefore(makeBreadcrumb([
+      {label:"Home", onClick:()=>{ selectedCaseFolder=null; openSection("home"); }},
+      {label:"Case Studies", onClick:()=>{ selectedCaseFolder=null; renderCaseStudiesView(); }},
+      {label:"New case"}
+    ]), caseSection.firstChild);
+    root.appendChild(makeCaseStudyUploadSection());
+    return;
+  }
+
   if(!selectedCaseFolder){
     caseSection.insertBefore(makeBreadcrumb([
       {label:"Home", onClick:()=>openSection("home")},
       {label:"Case Studies"}
     ]), caseSection.firstChild);
-    root.appendChild(makeCaseStudyUploadSection());
-    root.appendChild(makeElement("h2","notes-list-title","Case studies"));
+    const tools = makeElement("div","tp-folder-tools");
+    const head = makeElement("div","tp-folder-tools-head");
+    head.appendChild(makeElement("h2","notes-list-title","Case studies"));
+    head.appendChild(makeButton("+ New case",()=>{
+      selectedCaseFolder = "new";
+      renderCaseStudiesView();
+    },"link-btn tp-new-folder"));
+    tools.appendChild(head);
+    root.appendChild(tools);
     const grid = makeElement("div","option-grid");
     grid.id = "caseFolderGrid";
     skeletonList(grid, 2);
@@ -9494,15 +9511,14 @@ function renderCaseStudiesView(){
     return;
   }
 
-  const isUnfiled = selectedCaseFolder === "unfiled";
-  const folderTitle = isUnfiled ? "Unfiled photos" : selectedCaseFolder.folder_name;
+  const folderTitle = selectedCaseFolder.folder_name;
   caseSection.insertBefore(makeBreadcrumb([
     {label:"Home", onClick:()=>{ selectedCaseFolder=null; openSection("home"); }},
     {label:"Case Studies", onClick:()=>{ selectedCaseFolder=null; renderCaseStudiesView(); }},
     {label:folderTitle}
   ]), caseSection.firstChild);
 
-  const folderDescription = isUnfiled ? "" : String(selectedCaseFolder.description || "").trim();
+  const folderDescription = String(selectedCaseFolder.description || "").trim();
   if(folderDescription) root.appendChild(makeElement("p","page-sub case-folder-desc-full",folderDescription));
 
   root.appendChild(makePhotoUploadSection({
@@ -9527,22 +9543,20 @@ function renderCaseStudiesView(){
   root.appendChild(list);
   loadCasePhotos();
 
-  if(!isUnfiled){
-    const papers = makeElement("div","case-papers-section");
-    papers.appendChild(makeElement("h2","panel-title","Case papers"));
-    papers.appendChild(makePdfUploadSection({
-      inputId:"casePaperFile",
-      upload:uploadCasePaper,
-      title:"Add case paper",
-      buttonLabel:"Upload case paper"
-    }));
-    const paperList = makeElement("div","panel notes-pdf-list case-paper-list");
-    paperList.id = "casePaperList";
-    skeletonList(paperList,2);
-    papers.appendChild(paperList);
-    root.appendChild(papers);
-    loadCasePapers();
-  }
+  const papers = makeElement("div","case-papers-section");
+  papers.appendChild(makeElement("h2","panel-title","Case papers"));
+  papers.appendChild(makePdfUploadSection({
+    inputId:"casePaperFile",
+    upload:uploadCasePaper,
+    title:"Add case paper",
+    buttonLabel:"Upload case paper"
+  }));
+  const paperList = makeElement("div","panel notes-pdf-list case-paper-list");
+  paperList.id = "casePaperList";
+  skeletonList(paperList,2);
+  papers.appendChild(paperList);
+  root.appendChild(papers);
+  loadCasePapers();
 }
 
 function renderCasePhotoList(filter=""){
@@ -9659,13 +9673,11 @@ async function loadCaseFolders(silent=false){
   try{
     const {data,error} = await db.from("case_folders").select("*").order("created_at",{ascending:false});
     if(error) throw error;
-    const {count,error:unfiledError} = await db.from("photos").select("id",{count:"exact",head:true}).is("folder_id",null);
-    if(unfiledError) throw unfiledError;
     if(requestId !== caseFoldersRequest || !grid.isConnected) return;
     lastCaseFolders = data || [];
     grid.replaceChildren();
     if(!lastCaseFolders.length){
-      grid.appendChild(makeEmptyState("No case studies yet. Tap Add case study above to upload the first one.","i-folder"));
+      grid.appendChild(makeEmptyState("No case studies yet. Tap + New case above to create the first one.","i-folder"));
     }
     lastCaseFolders.forEach(folder=>{
       const btn = makeElement("button","option-card case-folder-card");
@@ -9684,17 +9696,6 @@ async function loadCaseFolders(silent=false){
       btn.addEventListener("click",()=>{ selectedCaseFolder = folder; renderCaseStudiesView(); });
       grid.appendChild(btn);
     });
-    if(count && count>0){
-      const btn = makeElement("button","option-card");
-      btn.type = "button";
-      const strong = makeElement("strong");
-      strong.innerHTML = `<svg class="ic ic-sm" style="vertical-align:-3px"><use href="#i-image"/></svg> `;
-      strong.appendChild(document.createTextNode("Unfiled photos"));
-      btn.appendChild(strong);
-      btn.appendChild(makeElement("small","",`${count} photo(s) not in any folder`));
-      btn.addEventListener("click",()=>{ selectedCaseFolder = "unfiled"; renderCaseStudiesView(); });
-      grid.appendChild(btn);
-    }
   }catch(error){
     console.error("Case folders:", error);
     if(!silent && requestId === caseFoldersRequest && grid.isConnected){
@@ -9750,7 +9751,7 @@ async function resolveCasePhotos(files){
   return {items,skipped};
 }
 async function uploadCasePhotoItems(items, folderId, options={}){
-  const folderPart = folderId || "unfiled";
+  const folderPart = folderId;
   let uploaded = 0, failed = 0, firstError = null;
   for(let i=0;i<items.length;i++){
     const {file,mime} = items[i];
@@ -9764,8 +9765,7 @@ async function uploadCasePhotoItems(items, folderId, options={}){
       if(uploadError) throw uploadError;
       stored = true;
       const {data:urlData} = db.storage.from("photos").getPublicUrl(path);
-      const rec = {file_name:rawName, file_url:urlData.publicUrl};
-      if(folderId) rec.folder_id = folderId;
+      const rec = {file_name:rawName, file_url:urlData.publicUrl, folder_id:folderId};
       if(options.description) rec.description = options.description;
       const {error:insertError} = await db.from("photos").insert(rec);
       if(insertError) throw insertError;
@@ -9813,8 +9813,8 @@ async function uploadCasePaperFile(file, folderId){
 async function uploadCasePhotos(input, button){
   const files = Array.from(input.files || []);
   if(!files.length){ setStatus("caseStatus","Choose at least one photo.","error"); return; }
-  if(!selectedCaseFolder){ setStatus("caseStatus","Choose a folder first.","error"); return; }
-  const folderId = selectedCaseFolder === "unfiled" ? null : selectedCaseFolder.id;
+  if(!selectedCaseFolder || selectedCaseFolder === "new"){ setStatus("caseStatus","Choose a folder first.","error"); return; }
+  const folderId = selectedCaseFolder.id;
   button.disabled = true;
   setStatus("caseStatus","Preparing photos…");
   try{
@@ -9841,7 +9841,7 @@ async function uploadCasePhotos(input, button){
 async function uploadCasePaper(input, button){
   const file = input.files && input.files[0];
   if(!file){ setStatus("caseStatus","Choose a PDF case paper first.","error"); return; }
-  if(!selectedCaseFolder || selectedCaseFolder === "unfiled"){
+  if(!selectedCaseFolder || selectedCaseFolder === "new"){
     setStatus("caseStatus","Open a case folder first.","error");
     return;
   }
@@ -9890,7 +9890,7 @@ async function uploadNewCaseStudy(button){
     setStatus("caseStatus","Creating case study…");
     const {data:folder,error:folderError} = await db.from("case_folders")
       .insert({folder_name:title, description: description || null})
-      .select("id")
+      .select("*")
       .single();
     if(folderError) throw folderError;
     folderId = folder.id;
@@ -9921,7 +9921,6 @@ async function uploadNewCaseStudy(button){
     photoInput.dispatchEvent(new Event("change"));
     paperInput.value = "";
     paperInput.dispatchEvent(new Event("change"));
-    await loadCaseFolders(true);
     const parts = [];
     if(photoResult.uploaded) parts.push(`${photoResult.uploaded} photo${photoResult.uploaded===1?"":"s"}`);
     if(paperUploaded) parts.push("case paper");
@@ -9929,7 +9928,7 @@ async function uploadNewCaseStudy(button){
     let hasProblem = false;
     if(photoResult.failed){
       hasProblem = true;
-      message += ` ${photoResult.failed} photo${photoResult.failed===1?"":"s"} failed${photoResult.firstError?" ("+friendlyError(photoResult.firstError)+")":""}.`;
+      message += ` ${photoResult.failed} photo${photoResult.failed===1?"":"s"} failed${photoResult.firstError?(" ("+friendlyError(photoResult.firstError)+")"):""}.`;
     }
     if(paperError){
       hasProblem = true;
@@ -9939,6 +9938,8 @@ async function uploadNewCaseStudy(button){
       hasProblem = true;
       message += ` ${skipped} non-image file${skipped===1?"":"s"} skipped.`;
     }
+    selectedCaseFolder = folder;
+    renderCaseStudiesView();
     setStatus("caseStatus", message, hasProblem ? "error" : "success");
     showToast(paperUploaded && !photoResult.uploaded ? "Case paper uploaded" : "Case study uploaded");
   }catch(error){
@@ -9987,7 +9988,7 @@ function renderCasePaperList(){
 }
 async function loadCasePapers(silent=false){
   const list = document.getElementById("casePaperList");
-  if(!list || !selectedCaseFolder || selectedCaseFolder === "unfiled") return;
+  if(!list || !selectedCaseFolder || selectedCaseFolder === "new") return;
   if(!silent) skeletonList(list,2);
   try{
     const {data,error} = await db.from("case_papers")
@@ -10006,19 +10007,19 @@ async function loadCasePapers(silent=false){
   }
 }
 function refreshCasePapersFromRealtime(){
-  if(currentPage !== "photos" || !selectedCaseFolder || selectedCaseFolder === "unfiled") return;
+  if(currentPage !== "photos" || !selectedCaseFolder || selectedCaseFolder === "new") return;
   if(document.getElementById("casePaperList")) loadCasePapers(true);
 }
 
 async function loadCasePhotos(silent=false){
   const list = document.getElementById("casePhotoList");
-  if(!list || !selectedCaseFolder) return;
+  if(!list || !selectedCaseFolder || selectedCaseFolder === "new") return;
   if(!silent) skeletonList(list);
   try{
-    let query = db.from("photos").select("*").order("created_at",{ascending:false});
-    if(selectedCaseFolder === "unfiled") query = query.is("folder_id",null);
-    else query = query.eq("folder_id", selectedCaseFolder.id);
-    const {data,error} = await query;
+    const {data,error} = await db.from("photos")
+      .select("*")
+      .eq("folder_id", selectedCaseFolder.id)
+      .order("created_at",{ascending:false});
     if(error) throw error;
     lastPhotosData = data || [];
     if(!document.getElementById("casePhotoList")) return;

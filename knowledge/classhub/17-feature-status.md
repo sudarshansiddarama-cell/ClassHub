@@ -26,7 +26,7 @@ These features are implemented in the front end and backed by working Supabase t
 - **CR tools**: publish notices, delete any community post, see anonymous post authors, and see account emails.
 - **Notes library**: five hard-coded subjects, subcategories, PDF browsing, filename search, upload, public open link, and re-scan.
 - **Test Papers library**: PYQ and Current Year collections, folders, PDF upload, browsing, filename search, and re-scan.
-- **Case Studies library**: case folders, multi-photo upload, unfiled photos, and public view links.
+- **Case Studies library**: case folders, unified New case upload (title, description, photos, case paper), photo descriptions, case paper links, and public view links.
 - **PDF text extraction and OCR** with PDF.js and Tesseract.js, stored in `pdfs.content_text` with page markers.
 - **Topic Search** across all PDFs using substring search, spelling variants, full-text search, client-side hit extraction, page numbers, and an in-app PDF viewer with highlights.
 - **Notices**: public reading, CR publishing, realtime toast/sound, unread badge, and browser notifications while the page is open.

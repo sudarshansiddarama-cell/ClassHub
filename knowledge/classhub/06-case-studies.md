@@ -2,12 +2,14 @@
 id: case-studies
 title: Case Studies section
 status: verified
-keywords: case studies, case, patient, photos, images, photo, picture, folder, upload, unfiled, case_folders, photos table, case_papers, case paper, pdf, description, storage, gallery, realtime
+keywords: case studies, case, patient, photos, images, photo, picture, folder, upload, new case, case_folders, photos table, case_papers, case paper, pdf, description, storage, gallery, realtime
 ---
 
 ## What the Case Studies section does
 
-Case Studies is a folder-based case library. On the landing view, students upload one case study in a single form: the case title, a case description, one or more case photos, and a PDF case paper. That upload creates the case folder and attaches everything to it. Inside a folder, students can add more photos, edit a description below each photo, and attach more PDF case papers. The page ID is `photos`, while the visible title is Case Studies.
+Case Studies is a folder-based case library. The landing view shows only the case folder list and a **+ New case** button. Tapping **+ New case** opens a dedicated **New case** screen where the student uploads the case title, a case description, one or more case photos, and a PDF case paper in a single form. That upload creates the case folder and attaches everything to it, then opens the new folder. Inside a folder, students can add more photos, edit a description below each photo, and attach more PDF case papers. The page ID is `photos`, while the visible title is Case Studies.
+
+All case-study content lives inside folders. There is no "Unfiled photos" pseudo-folder in the UI; all uploads target a real case folder.
 
 ## Data model used by the UI
 
@@ -27,11 +29,11 @@ Photos live in `photos`:
 - `file_name` text
 - `file_url` text
 - `created_at` timestamptz
-- `folder_id` uuid, nullable
+- `folder_id` uuid, nullable in the schema; the UI always sets it to a real case folder id
 - `class_id` uuid, defaults to `current_class_id()`
 - `description` text, nullable
 
-A null `folder_id` means the photo is "unfiled". `description` is an optional caption written below the photo (UI limit 600 characters). Photos uploaded in the unified upload form are seeded with the case description.
+`description` is an optional caption written below the photo (UI limit 600 characters). Photos uploaded in the unified upload form are seeded with the case description.
 
 Case papers live in `case_papers`:
 
@@ -44,25 +46,25 @@ Case papers live in `case_papers`:
 
 Migration: `supabase/migrations/20261217020000_add_case_papers.sql`.
 
-## Landing view: Add case study and folder list
+## Landing view: folder list and New case button
 
-The landing view shows a breadcrumb (`Home / Case Studies`), an expanded-by-default collapsible **Add case study** panel, and a **Case studies** heading styled like the Notes and Test Papers lists.
+The landing view shows a breadcrumb (`Home / Case Studies`), a **Case studies** heading styled like the Notes and Test Papers lists with a **+ New case** button on the same row, and the folder list. The unified upload form is not shown on the landing page.
 
-The **Add case study** form contains, in one place:
+The folder list is ordered by creation date, newest first. Each folder card shows the folder icon, title, a one-line description snippet when `description` is set, and "Open case". With no folders, the list shows "No case studies yet. Tap + New case above to create the first one."
+
+There is no rename, delete, reorder, or cover image UI for case folders, and no edit UI for the folder description.
+
+`loadCaseFolders()` fetches the folder list before rendering and uses a request token (`caseFoldersRequest`) so stale responses are ignored. This prevents duplicate folder cards when a local reload and a realtime reload overlap.
+
+## New case screen and unified upload
+
+Tapping **+ New case** sets `selectedCaseFolder = "new"` and renders a breadcrumb (`Home / Case Studies / New case`) with the expanded-by-default collapsible **Add case study** panel. The panel contains, in one place:
 
 - **Title of the case** (`caseTitleInput`, text input, max 100 characters)
 - **Description** (`caseDescriptionInput`, textarea, max 600 characters)
 - **Case photos** (`casePhotoFiles`, multi-image picker)
 - **Case paper** (`casePaperFile`, single PDF picker)
 - **Upload case study** button
-
-The folder list is ordered by creation date, newest first. Each folder card shows the folder icon, title, a one-line description snippet when `description` is set, and "Open case". If any photos have `folder_id = null`, the page also shows an "Unfiled photos" card with the count. Selecting it opens a pseudo-folder that lists those photos. With no folders and no unfiled photos, the list shows "No case studies yet. Tap Add case study above to upload the first one."
-
-There is no separate "+ New folder" form: folders are created by the unified case-study upload. There is no rename, delete, reorder, or cover image UI for case folders, and no edit UI for the folder description. Case papers are only available inside real folders, not in the "Unfiled photos" pseudo-folder.
-
-`loadCaseFolders()` fetches both the folder list and the unfiled photo count before rendering and uses a request token (`caseFoldersRequest`) so stale responses are ignored. This prevents duplicate folder or unfiled cards when a local reload and a realtime reload overlap.
-
-## Unified Add case study upload
 
 Validation before uploading:
 
@@ -75,21 +77,21 @@ Upload flow (`uploadNewCaseStudy`):
 
 1. Resolve each selected photo's MIME type using the shared `resolveCasePhotos()` helper (`File.type`, then filename extension, then magic bytes). Non-images are counted as skipped.
 2. If no valid photos remain and there is no case paper, stop with "Selected photos are not images."
-3. Insert `{ folder_name: title, description: description || null }` into `case_folders` and read back the new folder id.
+3. Insert `{ folder_name: title, description: description || null }` into `case_folders` and read back the new folder row.
 4. Upload valid photos through the shared `uploadCasePhotoItems()` helper with that `folder_id`, setting each photo's initial `description` to the case description when provided.
 5. If a case paper was chosen, upload it through the shared `uploadCasePaperFile()` helper into the same folder.
-6. If nothing was uploaded (no photo succeeded and the case paper failed), delete the newly created empty `case_folders` row and show an error.
-7. If at least one item uploaded, keep the folder, clear the form and pickers, silently reload the folder list, and show a summary such as "Case study uploaded with 2 photos and case paper." Partial photo/paper failures and skipped non-images are appended to the message; a toast confirms the upload.
+6. If nothing was uploaded (no photo succeeded and the case paper failed), delete the newly created empty `case_folders` row and show an error while staying on the New case screen.
+7. If at least one item uploaded, keep the folder, clear the form and pickers, select the created folder, render its folder view, and show a summary such as "Case study uploaded with 2 photos and case paper." Partial photo/paper failures and skipped non-images are appended to the message; a toast confirms the upload.
 
 ## Photo uploads inside a folder
 
-Inside a real folder (or the "Unfiled photos" pseudo-folder), a collapsible **Add photos** panel accepts multiple image files at once and starts open automatically when a folder has no photos yet. This uses the same `uploadCasePhotos()` flow and shared helpers:
+Inside a folder, a collapsible **Add photos** panel accepts multiple image files at once and starts open automatically when a folder has no photos yet. This uses the same `uploadCasePhotos()` flow and shared helpers:
 
 1. Resolve the MIME type from `File.type`, then the filename extension, then file magic bytes (PNG, JPEG, GIF, WebP, BMP, AVIF, HEIC) because Android file providers can return an empty MIME type.
 2. Skip anything that is still not an image.
-3. Upload to the public `photos` bucket at `case-studies/<folderId or "unfiled">/<timestamp>_<unique-id>_<sanitized-name>`.
+3. Upload to the public `photos` bucket at `case-studies/<folderId>/<timestamp>_<unique-id>_<sanitized-name>`.
 4. Get the public URL.
-5. Insert `{ file_name, file_url }` into `photos`, adding `folder_id` only when the folder is a real folder.
+5. Insert `{ file_name, file_url, folder_id }` into `photos`.
 6. Count success or failure for each file.
 
 `uniqueFileId()` uses `crypto.randomUUID()` when available and falls back to `crypto.getRandomValues()` or `Math.random()` on older Android WebViews.
@@ -98,7 +100,7 @@ If the database insert fails after a storage upload, the app tries to remove tha
 
 ## Viewing photos, descriptions, and case description
 
-Inside a real folder, the full case description appears at the top of the folder view when set.
+Inside a folder, the full case description appears at the top of the folder view when set.
 
 Photos are shown as a responsive card gallery with a thumbnail, filename, relative upload date, and description below the image. A search field filters the folder by filename or description.
 
@@ -108,7 +110,7 @@ There is no in-app lightbox, swipe viewer, zoom, download button, or tag. Tappin
 
 ## Case papers
 
-Inside every real case folder, below the photos, a "Case papers" section lists the PDFs attached to that folder. It has its own collapsible "Add case paper" panel with the shared custom PDF picker, plus an "Upload case paper" button. Case papers can also be attached when the case is created via the unified **Add case study** form; both paths share `isCasePaperFile()` and `uploadCasePaperFile()`.
+Inside every case folder, below the photos, a "Case papers" section lists the PDFs attached to that folder. It has its own collapsible "Add case paper" panel with the shared custom PDF picker, plus an "Upload case paper" button. Case papers can also be attached when the case is created via the unified **Add case study** form; both paths share `isCasePaperFile()` and `uploadCasePaperFile()`.
 
 Uploading a case paper inside a folder:
 
@@ -139,7 +141,7 @@ Realtime subscriptions exist for `photos`, `pdfs`, and `case_papers` with a 600 
 - There is no delete UI for folders, photos, or case papers.
 - RLS requires a signed-in class member even though the UI does not gate the upload buttons behind a sign-in prompt.
 
-Status: verified for unified case-study uploads, folders with descriptions, multi-image uploads with MIME fallback, unfiled photos, gallery viewing, photo descriptions, case paper uploads, and realtime refreshes. Partial for management: no delete, rename, reorder, or folder-description editing.
+Status: verified for the New case unified upload, folders with descriptions, multi-image uploads with MIME fallback, gallery viewing, photo descriptions, case paper uploads, and realtime refreshes. Partial for management: no delete, rename, reorder, or folder-description editing.
 
 ## Common errors
 

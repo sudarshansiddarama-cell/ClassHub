@@ -46,7 +46,7 @@ A folder-based library with two collections: PYQs and Current Year. Students cre
 
 ## Case Studies
 
-A folder-based photo library. Students create case folders, upload multiple images, and view them through their public URLs. There is also an "Unfiled photos" pseudo-folder for photos with no folder. Status: verified but partial: there is no rename or delete UI, no captions, and no in-app gallery/lightbox.
+A folder-based case library. The landing view shows only case folders plus a "+ New case" button. The New case screen collects the case title, description, photos, and PDF case paper in one unified upload, creates the folder, and opens it. Inside folders students can add photos and case papers, edit per-photo descriptions, and view everything through public URLs. There is no "Unfiled photos" pseudo-folder. Status: verified but partial: there is no rename or delete UI, and no in-app gallery/lightbox.
 
 ## Notices
 
