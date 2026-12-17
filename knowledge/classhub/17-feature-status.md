@@ -27,7 +27,7 @@ These features are implemented in the front end and backed by working Supabase t
 - **Notes library**: five hard-coded subjects, subcategories, PDF browsing, filename search, upload, public open link, and re-scan.
 - **Test Papers library**: PYQ and Current Year collections, folders, PDF upload, browsing, filename search, and re-scan.
 - **Case Studies library**: case folders with New folder creation, cases inside folders with unified New case upload (title, description, photos, image or PDF case paper), photo descriptions, case paper links, and public view links.
-- **Timetable**: weekly Day/Start/End/Subject/Room slots with a Today card showing the current class, next upcoming class today, or "No classes today."; CR-only unlimited slot add/delete; Home Today card mirrors the same summary.
+- **Timetable**: weekly Day/Start/End/Subject/Room slots with a Today card showing the current class and next upcoming class today when present, or "No classes today."; CR-only unlimited slot add/delete; Home Today card mirrors the same summary with separate Current and Upcoming lines.
 - **PDF text extraction and OCR** with PDF.js and Tesseract.js, stored in `pdfs.content_text` with page markers.
 - **Topic Search** across all PDFs using substring search, spelling variants, full-text search, client-side hit extraction, page numbers, and an in-app PDF viewer with highlights.
 - **Notices**: public reading, CR publishing, CR deletion with confirmation, realtime toast/sound, unread badge, and browser notifications while the page is open.

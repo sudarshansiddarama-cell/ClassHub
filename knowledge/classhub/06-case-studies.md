@@ -103,7 +103,8 @@ Case papers are listed with a file or image icon, name, a type-and-date label (`
 
 - Photos upload to the public `photos` bucket at `case-studies/<caseId>/<timestamp>_<unique-id>_<sanitized-name>`.
 - Case papers (images or PDFs) upload to the public `pdfs` bucket at `case-studies/<caseId>/papers/<timestamp>_<unique-id>_<sanitized-name>`.
-- `resolveCasePhotos()` resolves image MIME with extension and magic-byte fallback (PNG, JPEG, GIF, WebP, BMP, AVIF, HEIC) because Android file providers can return an empty MIME type.
+- `resolveCasePhotos()` resolves image MIME with extension and magic-byte fallback (PNG, JPEG, GIF, WebP, BMP, AVIF, HEIC) because Android file providers can return an empty MIME type. `uploadCasePhotoItems()` re-wraps the upload in a `File` carrying the resolved MIME type when the original `File.type` is missing, so photos are served as `image/...`.
+- The custom photo and case-paper pickers are clickable `role="button"` boxes that call `input.click()` on a hidden file input (plus Enter/Space keyboard support) instead of relying on a `<label>` wrapper, which is more reliable in the Android WebView app. The selected file name or photo count updates on both `change` and `input` events.
 - `casePaperMimeType()` accepts `application/pdf`, image MIME types, `.pdf` filenames, PDF magic bytes (`%PDF-`), and falls back to `photoMimeType()` for images. `uploadCasePaperFile()` re-wraps the upload in a `File` carrying the resolved MIME type when the original `File.type` is missing, so the public object is served as `image/...` or `application/pdf` instead of `application/octet-stream`.
 - `uniqueFileId()` uses `crypto.randomUUID()` when available and falls back to `crypto.getRandomValues()` or `Math.random()`.
 - If a database insert fails after a storage upload, the app tries to remove that storage object.

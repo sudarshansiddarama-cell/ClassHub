@@ -54,7 +54,7 @@ A list of class announcements, newest first. The CR can publish and delete notic
 
 ## Timetable
 
-A weekly class schedule grouped by day. A **Today** summary card at the top shows the current class if one is running, otherwise the next upcoming class today, otherwise "No classes today." The CR sees an add-slot form (Day, Start, End, Subject, optional Room) and Delete buttons on every slot; the form allows unlimited slots, defaults Day to today, and keeps Day selected after each add so multiple current/upcoming classes can be added quickly. Home's Today card uses the same current/upcoming/no-classes logic. Status: verified.
+A weekly class schedule grouped by day. A **Today** summary card at the top shows the current class if one is running and the next upcoming class today when present, otherwise "No classes today." The CR sees an add-slot form (Day, Start, End, Subject, optional Room) and Delete buttons on every slot; the form allows unlimited slots, defaults Day to today, and keeps Day selected after each add so multiple current/upcoming classes can be added quickly. Home's Today card uses the same logic and lists both Current and Upcoming class lines when both exist. Status: verified.
 
 ## Class Community
 
