@@ -2,17 +2,17 @@
 id: case-studies
 title: Case Studies section
 status: verified
-keywords: case studies, case, patient, photos, images, photo, picture, folder, new folder, new case, upload, case_folders, parent_folder_id, photos table, case_papers, case paper, pdf, description, storage, gallery, realtime
+keywords: case studies, case, patient, photos, images, photo, picture, folder, new folder, new case, upload, case_folders, parent_folder_id, photos table, case_papers, case paper, pdf, image, description, storage, gallery, realtime
 ---
 
 ## What the Case Studies section does
 
-Case Studies is a two-level library: **folders** contain **cases**, and each case contains photos and PDF case papers.
+Case Studies is a two-level library: **folders** contain **cases**, and each case contains photos and image-or-PDF case papers.
 
 - The landing view shows only the top-level folder list and a **+ New folder** option above it.
 - Opening a folder shows a **Cases** list and a **+ New case** option. There are no photo or case-paper upload panels at folder level.
-- **+ New case** opens a unified form with Title of the case, Description, Case photos, and Case paper. Uploading creates the case inside the open folder and opens the case view.
-- The case view shows the case description, photos (with per-photo description editing), and PDF case papers with Open links. It has no upload panels.
+- **+ New case** opens a unified form with Title of the case, Description, Case photos, and Case paper (image or PDF). Uploading creates the case inside the open folder and opens the case view.
+- The case view shows the case description, photos (with per-photo description editing), and case papers with Open links. It has no upload panels.
 
 The page ID is `photos`, while the visible title is Case Studies. There is no "Unfiled photos" pseudo-folder; all content lives inside folders and cases.
 
@@ -54,7 +54,7 @@ Migration: `supabase/migrations/20261217020000_add_case_papers.sql`.
 
 The landing view shows a breadcrumb (`Home / Case Studies`), a **Case studies** heading with a **+ New folder** toggle on the same row, and the folder list. The toggle opens a one-line form with a folder-name input and **Create** button (max 100 characters). Creating a folder inserts `{ folder_name }` into `case_folders`, clears the form, shows "Folder created.", and silently reloads the list.
 
-Top-level folders are queried with `parent_folder_id is null`, newest first. Each folder card shows the folder icon, folder name, optional description snippet, and "Open folder". With no folders, the list shows "No case folders yet. Tap + New folder above to create the first one."
+Top-level folders are queried with `parent_folder_id is null`, newest first. Each folder card shows the folder icon, folder name, optional description snippet, and "Open folder". With no folders, the list shows "No case folders yet. Tap + New folder above to create the first one." Long folder and case names wrap inside their own grid column (`minmax(0,1fr)`) with `min-width:0`/`overflow-wrap:anywhere` so they never overlap the "Open folder" / "Open case" label on narrow phones.
 
 `loadCaseFolders()` uses a request token (`caseFoldersRequest`) so stale responses are ignored and overlapping local/realtime refreshes do not duplicate cards. There is no rename, delete, reorder, or cover image UI for folders.
 
@@ -71,7 +71,7 @@ Tapping **+ New case** opens breadcrumb `Home / Case Studies / <folder name> / N
 - **Title of the case** (`caseTitleInput`, text input, max 100 characters)
 - **Description** (`caseDescriptionInput`, textarea, max 600 characters)
 - **Case photos** (`casePhotoFiles`, multi-image picker)
-- **Case paper** (`casePaperFile`, single PDF picker)
+- **Case paper** (`casePaperFile`, single image-or-PDF picker with accept `.pdf,application/pdf,image/*`)
 - **Upload case study** button
 
 Validation before uploading:
@@ -79,7 +79,7 @@ Validation before uploading:
 1. Title is required and must be 100 characters or fewer.
 2. Description must be 600 characters or fewer (it may be empty).
 3. At least one case photo or the case paper must be chosen.
-4. If a case paper is chosen, it must be a PDF (MIME type `application/pdf` or a `.pdf` filename) and 50 MB or smaller.
+4. If a case paper is chosen, it must be an image or a PDF (resolved via MIME type, filename extension, or magic bytes) and 50 MB or smaller.
 
 Upload flow (`uploadNewCaseStudy`):
 
@@ -87,7 +87,7 @@ Upload flow (`uploadNewCaseStudy`):
 2. If no valid photos remain and there is no case paper, stop with "Selected photos are not images."
 3. Insert `{ folder_name: title, description: description || null, parent_folder_id: <open folder id> }` into `case_folders` and read back the new case row.
 4. Upload valid photos through `uploadCasePhotoItems()` with `folder_id = case row id`, seeding each photo's `description` with the case description when provided.
-5. If a case paper was chosen, upload it through `uploadCasePaperFile()` with `folder_id = case row id`.
+5. If a case paper was chosen, resolve its MIME type with `casePaperMimeType()` and upload it through `uploadCasePaperFile()` with `folder_id = case row id`. Image and PDF case papers both use the public `pdfs` bucket under `case-studies/<caseId>/papers/...`, with the resolved content type preserved on the stored object so images open inline.
 6. If nothing was uploaded (no photo succeeded and the case paper failed), delete the newly created case row and show an error while staying on the New case form.
 7. If at least one item uploaded, keep the case, clear the form, open the case view, and show a summary such as "Case uploaded with 2 photos and case paper." Partial failures and skipped non-images are appended; a toast confirms the upload.
 
@@ -97,13 +97,14 @@ The case view shows breadcrumb `Home / Case Studies / <folder name> / <case titl
 
 Photos are shown as responsive cards with thumbnail, filename, relative upload date, and description. A search field filters by filename or description. Each card has an "Add description" / "Edit description" action that opens an inline textarea with Save and Cancel; saving updates `photos.description` (empty input clears it to null), re-renders the gallery, and shows "Description saved." Tapping a thumbnail opens the public URL in a new tab; there is no in-app lightbox, swipe viewer, zoom, download button, or tag.
 
-Case papers are listed with a file icon, name, "PDF · date", and an **Open** link that opens the public URL in a new tab. There is no delete UI for folders, cases, photos, or case papers, and no edit UI for the case or folder description.
+Case papers are listed with a file or image icon, name, a type-and-date label (`Image · date`, `PDF · date`, or `File · date` when the type cannot be inferred from the filename/URL), and an **Open** link that opens the public URL in a new tab. There is no delete UI for folders, cases, photos, or case papers, and no edit UI for the case or folder description.
 
 ## Storage and helpers
 
 - Photos upload to the public `photos` bucket at `case-studies/<caseId>/<timestamp>_<unique-id>_<sanitized-name>`.
-- Case papers upload to the public `pdfs` bucket at `case-studies/<caseId>/papers/<timestamp>_<unique-id>_<sanitized-name>`.
+- Case papers (images or PDFs) upload to the public `pdfs` bucket at `case-studies/<caseId>/papers/<timestamp>_<unique-id>_<sanitized-name>`.
 - `resolveCasePhotos()` resolves image MIME with extension and magic-byte fallback (PNG, JPEG, GIF, WebP, BMP, AVIF, HEIC) because Android file providers can return an empty MIME type.
+- `casePaperMimeType()` accepts `application/pdf`, image MIME types, `.pdf` filenames, PDF magic bytes (`%PDF-`), and falls back to `photoMimeType()` for images. `uploadCasePaperFile()` re-wraps the upload in a `File` carrying the resolved MIME type when the original `File.type` is missing, so the public object is served as `image/...` or `application/pdf` instead of `application/octet-stream`.
 - `uniqueFileId()` uses `crypto.randomUUID()` when available and falls back to `crypto.getRandomValues()` or `Math.random()`.
 - If a database insert fails after a storage upload, the app tries to remove that storage object.
 - The status at the top of the Case Studies page shows progress ("Creating case…", "Uploading case photo 1 of 2…", "Uploading case paper…") and a final summary; a toast confirms success.
@@ -127,7 +128,7 @@ Realtime subscriptions exist for `photos`, `pdfs`, and `case_papers` with a 600 
 - Storage cleanup delete policies let authenticated uploaders remove their own objects under `photos/case-studies/...` and `pdfs/case-studies/...` if a database insert fails.
 - RLS requires a signed-in class member even though the UI does not gate the upload buttons behind a sign-in prompt.
 
-Status: verified for folder creation, folder-to-case hierarchy, unified New case upload, case viewing with photo descriptions and case paper links, and realtime refreshes. Partial for management: no delete, rename, reorder, or description editing for folders/cases.
+Status: verified for folder creation, folder-to-case hierarchy, unified New case upload with image or PDF case papers, case viewing with photo descriptions and case paper links, narrow-phone folder card wrapping, and realtime refreshes. Partial for management: no delete, rename, reorder, or description editing for folders/cases.
 
 ## Common errors
 
@@ -140,7 +141,7 @@ Status: verified for folder creation, folder-to-case hierarchy, unified New case
 - "Choose at least one case photo or case paper." Neither a photo nor a paper was selected.
 - "Selected photos are not images." No valid image remained and no case paper was selected.
 - "Could not create case: …" The case insert or all uploads failed; the empty case row is cleaned up.
-- "Please choose a PDF file for the case paper." The selected case paper is not a PDF.
-- "Case paper must be 50 MB or smaller." The PDF exceeds the 50 MB limit.
+- "Please choose an image or PDF file for the case paper." The selected case paper is neither an image nor a PDF.
+- "Case paper must be 50 MB or smaller." The image or PDF exceeds the 50 MB limit.
 - "Could not load folders", "Could not load cases", "Could not load photos", or "Could not load case papers" usually means a network or permission problem.
 - "You don't have permission to do that." usually means the signed-in account is not a member of the class.

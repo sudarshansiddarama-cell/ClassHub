@@ -23,13 +23,14 @@ These features are implemented in the front end and backed by working Supabase t
 - **Google sign-in and sign-out** through Supabase Auth.
 - **Student profiles**: display name, bio, status, Google avatar, and profile row creation.
 - **Accounts directory** for signed-in students, with search by name, status, and bio.
-- **CR tools**: publish notices, delete any community post, see anonymous post authors, and see account emails.
+- **CR tools**: publish and delete notices, add and delete timetable slots, delete any community post, see anonymous post authors, and see account emails.
 - **Notes library**: five hard-coded subjects, subcategories, PDF browsing, filename search, upload, public open link, and re-scan.
 - **Test Papers library**: PYQ and Current Year collections, folders, PDF upload, browsing, filename search, and re-scan.
-- **Case Studies library**: case folders with New folder creation, cases inside folders with unified New case upload (title, description, photos, case paper), photo descriptions, case paper links, and public view links.
+- **Case Studies library**: case folders with New folder creation, cases inside folders with unified New case upload (title, description, photos, image or PDF case paper), photo descriptions, case paper links, and public view links.
+- **Timetable**: weekly Day/Start/End/Subject/Room slots with a Today card showing the current class, next upcoming class today, or "No classes today."; CR-only unlimited slot add/delete; Home Today card mirrors the same summary.
 - **PDF text extraction and OCR** with PDF.js and Tesseract.js, stored in `pdfs.content_text` with page markers.
 - **Topic Search** across all PDFs using substring search, spelling variants, full-text search, client-side hit extraction, page numbers, and an in-app PDF viewer with highlights.
-- **Notices**: public reading, CR publishing, realtime toast/sound, unread badge, and browser notifications while the page is open.
+- **Notices**: public reading, CR publishing, CR deletion with confirmation, realtime toast/sound, unread badge, and browser notifications while the page is open.
 - **Class Chat**: one shared room, latest 100 messages, sign-in gate, sending, and realtime inserts.
 - **Class Community**: signed-in text posts, optional anonymity, likes, anonymous comments, CR moderation, and realtime likes/comments.
 - **ClassHub AI**: private conversations, saved messages, streaming replies, Stop, retry, conversation history, delete chat, and automatic titles.
@@ -42,9 +43,9 @@ These features work but have important limits or missing related actions:
 
 - **Notes lifecycle**: no delete, rename, move, or subject-edit UI. Only one upload job at a time. OCR is English-only by default.
 - **Test Papers lifecycle**: no rename, delete, move, or reorder UI for folders or papers.
-- **Case Studies management**: no rename, delete, caption, tag, or in-app gallery. Photos open in a new tab. `photos.folder_id` has no foreign key.
+- **Case Studies management**: no rename or delete UI for folders/cases, no tag support, and no in-app gallery. Photos open in a new tab. `photos.folder_id` has no foreign key.
 - **Topic Search coverage**: depends on extracted text; image-only PDFs without successful OCR are not searchable. Extraction is capped at 2,000 pages and about 9 million characters.
-- **Notices management**: no edit, delete, pin, schedule, rich text, or attachments. Browser notifications work only while the page is open.
+- **Notices management**: no edit, pin, schedule, rich text, or attachments. Browser notifications work only while the page is open.
 - **Class Chat**: no direct messages, rooms, threads, attachments, editing, deletion, moderation UI, or reactions. Authorship is not stored as a user id.
 - **Community identity and privacy**: comments are labelled anonymous but store `user_id`; anonymous post authors are hidden only from non-CR users. No post or comment editing UI; comments cannot be deleted in the UI.
 - **Community media**: database columns and a private bucket exist, but there is no upload flow.
@@ -74,7 +75,7 @@ These objects exist but are not active user-facing features:
 These are commonly assumed but are not present:
 
 - Teacher, admin, principal, or parent dashboards.
-- Attendance, marks, fees, timetable, assignments, or exams modules.
+- Attendance, marks, fees, assignments, or exams modules (the class timetable only stores weekly schedule slots; assignment completion checkboxes are stored separately).
 - Password/email login, password reset, account deletion, phone login, or account registration forms.
 - Direct messages between individual students.
 - Push notifications when the app is closed.

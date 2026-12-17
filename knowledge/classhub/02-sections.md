@@ -8,9 +8,9 @@ keywords: sections, pages, navigation, home, topic search, notes, test papers, c
 ## Available sections
 <!-- keywords: what sections are available, list of sections, pages, navigation, features -->
 
-ClassHub has twelve sections: Home, Topic Search, Notes, Test Papers, Case Studies, Notices, Class Community, Student Profile, Accounts, Class Chat, ClassHub AI, and MCQ Practice. The main navigation also includes a More sheet on mobile and a top bar with notices, theme, and account controls.
+ClassHub has fourteen sections: Home, Topic Search, Notes, Test Papers, Case Studies, Notices, Assignments, Timetable, Class Community, Student Profile, Accounts, Class Chat, ClassHub AI, and MCQ Practice. The main navigation also includes a More sheet on mobile and a top bar with notices, theme, and account controls.
 
-The page IDs are `home`, `search`, `notes`, `pdfs`, `photos`, `notices`, `community`, `profile`, `accounts`, `chat`, `ai`, and `mcq-practice`. The `pdfs` page is Test Papers; the `photos` page is Case Studies.
+The page IDs are `home`, `search`, `notes`, `pdfs`, `photos`, `notices`, `assignments`, `timetable`, `community`, `profile`, `accounts`, `chat`, `ai`, and `mcq-practice`. The `pdfs` page is Test Papers; the `photos` page is Case Studies.
 
 ## Home
 
@@ -46,11 +46,15 @@ A folder-based library with two collections: PYQs and Current Year. Students cre
 
 ## Case Studies
 
-A folder-based case library. The landing view shows top-level case folders plus a "+ New folder" option. Opening a folder shows its cases and a "+ New case" option; New case collects title, description, photos, and PDF case paper in one unified upload, creates the case inside that folder, and opens it. Case view shows the description, photo gallery with per-photo descriptions, and case papers with Open links. There is no "Unfiled photos" pseudo-folder and no upload panels inside the folder/case view. Status: verified but partial: there is no rename or delete UI, and no in-app gallery/lightbox.
+A folder-based case library. The landing view shows top-level case folders plus a "+ New folder" option. Opening a folder shows its cases and a "+ New case" option; New case collects title, description, photos, and an image-or-PDF case paper in one unified upload, creates the case inside that folder, and opens it. Case view shows the description, photo gallery with per-photo descriptions, and case papers (image or PDF) with Open links. There is no "Unfiled photos" pseudo-folder and no upload panels inside the folder/case view. Status: verified but partial: there is no rename or delete UI, and no in-app gallery/lightbox.
 
 ## Notices
 
-A list of class announcements, newest first. The CR can publish notices; everyone can read them. New notices arrive through Supabase Realtime while the page is open, with an in-app toast, a sound, and an optional browser notification. Status: verified. There is no notice editing, deleting, scheduling, rich text, or attachment support in the UI.
+A list of class announcements, newest first. The CR can publish and delete notices; everyone can read them. New notices arrive through Supabase Realtime while the page is open, with an in-app toast, a sound, and an optional browser notification. Status: verified. There is no notice editing, scheduling, rich text, or attachment support in the UI.
+
+## Timetable
+
+A weekly class schedule grouped by day. A **Today** summary card at the top shows the current class if one is running, otherwise the next upcoming class today, otherwise "No classes today." The CR sees an add-slot form (Day, Start, End, Subject, optional Room) and Delete buttons on every slot; the form allows unlimited slots, defaults Day to today, and keeps Day selected after each add so multiple current/upcoming classes can be added quickly. Home's Today card uses the same current/upcoming/no-classes logic. Status: verified.
 
 ## Class Community
 

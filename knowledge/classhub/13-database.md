@@ -66,7 +66,7 @@ Stores both top-level case folders (`parent_folder_id` null) and case studies in
 - `created_at` timestamptz nullable, default now.
 - `class_id` uuid not null, default `current_class_id()`.
 
-Stores PDF case papers attached to a case row. Index: `case_papers_folder_id_idx` on `(folder_id)`. In the `supabase_realtime` publication.
+Stores image or PDF case papers attached to a case row. Index: `case_papers_folder_id_idx` on `(folder_id)`. In the `supabase_realtime` publication.
 
 ## photos
 
@@ -179,7 +179,7 @@ Indexes: `(conversation_id, created_at)` and `(user_id, created_at desc)`.
 
 ## Storage buckets
 
-- `pdfs`: public. Holds notes at `notes/...`, test papers at `test-papers/<category>/<folderId>/...`, and case papers at `case-studies/<folderId>/papers/...`.
+- `pdfs`: public. Holds notes at `notes/...`, test papers at `test-papers/<category>/<folderId>/...`, and image or PDF case papers at `case-studies/<caseId>/papers/...` (stored with their resolved image or PDF MIME type).
 - `photos`: public. Holds case photos at `case-studies/<caseId>/...`.
 - `community-media`: private. Authenticated users can upload into a folder named after their user id and read community media. No UI uses it.
 
