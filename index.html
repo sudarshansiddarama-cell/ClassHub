@@ -363,7 +363,7 @@ label.f-label{
   cursor:pointer;transition:background-color .12s,border-color .12s;
 }
 .file-picker:hover{border-color:var(--border-strong);background:var(--surface-hover)}
-.file-picker:focus-within{border-color:var(--accent)}
+.file-picker:focus-within,.file-picker:focus-visible{border-color:var(--accent);outline:none}
 .file-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .file-picker-icon{
   width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;
@@ -1462,6 +1462,8 @@ html[data-theme="dark"] .progress-mcq-card .progress-chip.more{background:var(--
 }
 .tt-now-badge.is-current{color:var(--green);background:var(--green-soft)}
 .tt-now-when{font-family:var(--font-mono);font-size:10px;color:var(--muted)}
+.tt-now-block{display:flex;flex-direction:column;gap:4px}
+.tt-now-block + .tt-now-block{margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
 .tt-now-subject{display:block;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere}
 .tt-now-meta{display:block;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);line-height:1.5}
 .tt-now-empty-text{font-size:13.5px;font-weight:500;color:var(--text)}
@@ -3257,7 +3259,7 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
 .dash-card-chev{display:grid;place-items:center;flex:0 0 auto;color:var(--dash-chev);opacity:.9}
 .dash-card-chev .ic{width:clamp(15px,4vw,20px);height:clamp(15px,4vw,20px);stroke-width:1.7}
 .dash-card-wide{min-height:clamp(80px,21vw,100px)}
-.dash-card-wide .dash-card-copy small{white-space:normal}
+.dash-card-wide .dash-card-copy small{white-space:pre-line}
 
 /* ---------- MORE FEATURES ---------- */
 .dash-section{margin-top:clamp(4px,1.4vw,8px)}
@@ -4665,30 +4667,39 @@ function makePdfPicker(inputId, options){
   const placeholderTitle = opts.title || "Choose PDF";
   const placeholderMeta = opts.meta || "PDF · up to 50 MB";
   const selectedKind = opts.selectedKind || "PDF selected";
-  const label = makeElement("label","file-picker");
+  const box = makeElement("div","file-picker");
+  box.tabIndex = 0;
+  box.setAttribute("role","button");
   const input = document.createElement("input");
   input.type = "file";
   input.accept = accept;
   input.id = inputId;
-  label.appendChild(input);
+  input.tabIndex = -1;
+  box.appendChild(input);
   const icon = makeElement("span","file-picker-icon");
   const text = makeElement("span","file-picker-text");
   const title = makeElement("span","file-picker-title",placeholderTitle);
   const meta = makeElement("span","file-picker-meta",placeholderMeta);
   const action = makeElement("span","file-picker-action","Browse");
   text.append(title, meta);
-  label.append(icon, text, action);
+  box.append(icon, text, action);
   const update = ()=>{
     const file = input.files && input.files[0];
-    label.dataset.hasFile = file ? "true" : "false";
+    box.dataset.hasFile = file ? "true" : "false";
     icon.innerHTML = `<svg class="ic ic-sm"><use href="#${file ? "i-file" : "i-upload"}"/></svg>`;
     title.textContent = file ? file.name : placeholderTitle;
     meta.textContent = file ? `${formatFileSize(file.size)} · ${selectedKind}` : placeholderMeta;
     action.textContent = file ? "Change" : "Browse";
   };
+  const openPicker = ()=>input.click();
+  box.addEventListener("click", event=>{ if(event.target !== input) openPicker(); });
+  box.addEventListener("keydown", event=>{
+    if(event.key === "Enter" || event.key === " "){ event.preventDefault(); openPicker(); }
+  });
   input.addEventListener("change", update);
+  input.addEventListener("input", update);
   update();
-  return {el:label, input};
+  return {el:box, input};
 }
 /* Collapsible upload panel shared by Notes, Test Papers, and Case Studies. */
 function makePdfUploadSection({inputId, upload, extra, title="Upload PDF", buttonLabel="Upload PDF"}){
@@ -4715,32 +4726,41 @@ function makePdfUploadSection({inputId, upload, extra, title="Upload PDF", butto
 }
 /* Custom picker for case-study photos (one or more images). */
 function makePhotoPicker(inputId){
-  const label = makeElement("label","file-picker");
+  const box = makeElement("div","file-picker");
+  box.tabIndex = 0;
+  box.setAttribute("role","button");
   const input = document.createElement("input");
   input.type = "file";
   input.accept = "image/*";
   input.multiple = true;
   input.id = inputId;
-  label.appendChild(input);
+  input.tabIndex = -1;
+  box.appendChild(input);
   const icon = makeElement("span","file-picker-icon");
   const text = makeElement("span","file-picker-text");
   const title = makeElement("span","file-picker-title","Choose photos");
   const meta = makeElement("span","file-picker-meta","Images · select one or more");
   const action = makeElement("span","file-picker-action","Browse");
   text.append(title, meta);
-  label.append(icon, text, action);
+  box.append(icon, text, action);
   const update = ()=>{
     const files = Array.from(input.files || []);
     const total = files.reduce((sum,file)=>sum+(file.size||0),0);
-    label.dataset.hasFile = files.length ? "true" : "false";
+    box.dataset.hasFile = files.length ? "true" : "false";
     icon.innerHTML = `<svg class="ic ic-sm"><use href="#${files.length ? "i-image" : "i-upload"}"/></svg>`;
     title.textContent = !files.length ? "Choose photos" : files.length===1 ? files[0].name : `${files.length} photos selected`;
     meta.textContent = files.length ? `${formatFileSize(total)} · ready to upload` : "Images · select one or more";
     action.textContent = files.length ? "Change" : "Browse";
   };
+  const openPicker = ()=>input.click();
+  box.addEventListener("click", event=>{ if(event.target !== input) openPicker(); });
+  box.addEventListener("keydown", event=>{
+    if(event.key === "Enter" || event.key === " "){ event.preventDefault(); openPicker(); }
+  });
   input.addEventListener("change", update);
+  input.addEventListener("input", update);
   update();
-  return {el:label, input};
+  return {el:box, input};
 }
 function makePhotoUploadSection({inputId, upload}){
   const section = makeElement("div","notes-upload-section");
@@ -4780,10 +4800,8 @@ function makeCaseStudyUploadSection(){
   descInput.className = "field"; descInput.id = "caseDescriptionInput";
   descInput.rows = 3; descInput.maxLength = 600; descInput.placeholder = "Short description of the case…";
   const photosLabel = makeElement("label","f-label","Case photos");
-  photosLabel.htmlFor = "casePhotoFiles";
   const photoPicker = makePhotoPicker("casePhotoFiles");
   const paperLabel = makeElement("label","f-label","Case paper");
-  paperLabel.htmlFor = "casePaperFile";
   const paperPicker = makePdfPicker("casePaperFile", {
     accept: ".pdf,application/pdf,image/*",
     title: "Choose image or PDF",
@@ -9884,9 +9902,14 @@ async function uploadCasePhotoItems(items, folderId, options={}){
     const rawName = String(file.name || `photo-${Date.now()}.jpg`);
     const safeName = rawName.replace(/[^\w.\-]/g,"_").slice(-120);
     const path = `case-studies/${folderPart}/${Date.now()}_${uniqueFileId()}_${safeName}`;
+    let uploadFile = file;
+    if(String(file.type || "").toLowerCase() !== mime){
+      try{ uploadFile = new File([file], rawName, {type: mime}); }
+      catch(e){ uploadFile = file; }
+    }
     let stored = false;
     try{
-      const {error:uploadError} = await db.storage.from("photos").upload(path,file,{cacheControl:"3600",upsert:false,contentType:mime});
+      const {error:uploadError} = await db.storage.from("photos").upload(path,uploadFile,{cacheControl:"3600",upsert:false,contentType:mime});
       if(uploadError) throw uploadError;
       stored = true;
       const {data:urlData} = db.storage.from("photos").getPublicUrl(path);
@@ -10721,11 +10744,11 @@ function timetableTodayState(rows, now){
     .slice()
     .sort((a, b) => timeToMinutes(a.start_time) - timeToMinutes(b.start_time));
   const mins = date.getHours() * 60 + date.getMinutes();
-  const current = todaySlots.find(slot => mins >= timeToMinutes(slot.start_time) && mins < timeToMinutes(slot.end_time));
-  if(current) return {kind:"current", slot:current};
-  const next = todaySlots.find(slot => timeToMinutes(slot.start_time) > mins);
-  if(next) return {kind:"upcoming", slot:next};
-  return {kind:"none", slot:null};
+  const current = todaySlots.find(slot => mins >= timeToMinutes(slot.start_time) && mins < timeToMinutes(slot.end_time)) || null;
+  const upcoming = todaySlots.find(slot => timeToMinutes(slot.start_time) > mins) || null;
+  if(current) return {kind:"current", slot:current, current, upcoming};
+  if(upcoming) return {kind:"upcoming", slot:upcoming, current:null, upcoming};
+  return {kind:"none", slot:null, current:null, upcoming:null};
 }
 function renderTimetableTodayMessage(message){
   const box = document.getElementById("timetableNow");
@@ -10746,14 +10769,18 @@ function renderTimetableToday(rows){
     box.appendChild(makeElement("strong", "tt-now-empty-text", "No classes today."));
     return;
   }
-  const isCurrent = state.kind === "current";
-  const slot = state.slot;
-  head.appendChild(makeElement("span", "tt-now-badge" + (isCurrent ? " is-current" : ""), isCurrent ? "Current class" : "Upcoming class"));
   box.appendChild(head);
-  box.appendChild(makeElement("strong", "tt-now-subject", slot.subject || "Class"));
-  const meta = [formatTimeLabel(slot.start_time) + " – " + formatTimeLabel(slot.end_time)];
-  if(slot.room) meta.push(slot.room);
-  box.appendChild(makeElement("div", "tt-now-meta", meta.join(" · ")));
+  const addSlot = (slot, isCurrent)=>{
+    const block = makeElement("div", "tt-now-block");
+    block.appendChild(makeElement("span", "tt-now-badge" + (isCurrent ? " is-current" : ""), isCurrent ? "Current class" : "Upcoming class"));
+    block.appendChild(makeElement("strong", "tt-now-subject", slot.subject || "Class"));
+    const meta = [formatTimeLabel(slot.start_time) + " – " + formatTimeLabel(slot.end_time)];
+    if(slot.room) meta.push(slot.room);
+    block.appendChild(makeElement("div", "tt-now-meta", meta.join(" · ")));
+    box.appendChild(block);
+  };
+  if(state.current) addSlot(state.current, true);
+  if(state.upcoming) addSlot(state.upcoming, false);
 }
 
 async function loadTimetable(){
@@ -10890,30 +10917,41 @@ async function deleteTimetableSlot(id, button){
   }
 }
 
+let lastHomeTodayRows = [];
+function renderHomeToday(rows){
+  const el = document.getElementById("homeTodaySummary");
+  if(!el) return;
+  const state = timetableTodayState(rows);
+  const lines = [];
+  if(state.current){
+    let line = "Current: " + state.current.subject + " · until " + formatTimeLabel(state.current.end_time);
+    if(state.current.room) line += " · " + state.current.room;
+    lines.push(line);
+  }
+  if(state.upcoming){
+    let line = "Upcoming: " + state.upcoming.subject + " · at " + formatTimeLabel(state.upcoming.start_time);
+    if(state.upcoming.room) line += " · " + state.upcoming.room;
+    lines.push(line);
+  }
+  el.textContent = lines.length ? lines.join("\n") : "No classes today.";
+}
 async function loadHomeToday(){
   const el = document.getElementById("homeTodaySummary");
   if(!el) return;
-  if(!currentUser){ el.textContent = "Sign in to see your class day"; return; }
-  if(!currentProfile?.class_id){ el.textContent = "Join your class to see it"; return; }
+  if(!currentUser){ lastHomeTodayRows = []; el.textContent = "Sign in to see your class day"; return; }
+  if(!currentProfile?.class_id){ lastHomeTodayRows = []; el.textContent = "Join your class to see it"; return; }
   try{
     const today = isoDayOf(new Date());
     const {data, error} = await db.from("class_timetable")
-      .select("day_of_week,start_time,end_time,subject")
+      .select("day_of_week,start_time,end_time,subject,room")
       .eq("day_of_week", today)
       .order("start_time", {ascending:true});
     if(error) throw error;
-    const state = timetableTodayState(data || []);
-    if(state.kind === "current"){
-      el.textContent = "Now · " + state.slot.subject + " until " + formatTimeLabel(state.slot.end_time);
-      return;
-    }
-    if(state.kind === "upcoming"){
-      el.textContent = "Next · " + state.slot.subject + " at " + formatTimeLabel(state.slot.start_time);
-      return;
-    }
-    el.textContent = "No classes today.";
+    lastHomeTodayRows = data || [];
+    renderHomeToday(lastHomeTodayRows);
   }catch(error){
     console.warn("Today timetable:", error.message);
+    lastHomeTodayRows = [];
     el.textContent = "Timetable unavailable";
   }
 }
@@ -16588,6 +16626,9 @@ setInterval(updateHomeDate, 60 * 60 * 1000);
 setInterval(()=>{
   if(currentPage === "timetable" && currentUser && lastTimetableRows.length){
     renderTimetableToday(lastTimetableRows);
+  }
+  if(currentPage === "home" && currentUser && lastHomeTodayRows.length){
+    renderHomeToday(lastHomeTodayRows);
   }
 }, 30000);
 document.addEventListener("keydown", event=>{
