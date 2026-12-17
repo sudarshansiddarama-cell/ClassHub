@@ -408,10 +408,12 @@ label.f-label{
 .case-study-form .f-label:first-child{margin-top:0}
 .case-study-form .field{margin:0}
 .case-study-form .notes-upload-btn{margin-top:12px}
-.case-folder-card{grid-template-areas:"title meta arrow" "desc desc desc";row-gap:3px}
-.case-folder-card strong{grid-area:title}
-.case-folder-card small{grid-area:meta}
-.case-folder-card::after{grid-area:arrow}
+.case-folder-card{grid-template-columns:minmax(0,1fr) auto 14px;grid-template-areas:"title meta arrow" "desc desc desc";column-gap:10px;row-gap:3px}
+.case-folder-card strong{grid-area:title;min-width:0;overflow:hidden;align-items:flex-start;line-height:1.4}
+.case-folder-card strong .ic{flex:0 0 14px;margin-top:2px}
+.case-folder-name{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.case-folder-card small{grid-area:meta;align-self:start;padding-top:1px}
+.case-folder-card::after{grid-area:arrow;align-self:start;padding-top:1px}
 .case-folder-desc{grid-area:desc;font-size:12px;line-height:1.45;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .case-folder-desc-full{margin:-4px 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
 
@@ -1450,6 +1452,20 @@ html[data-theme="dark"] .progress-mcq-card .progress-chip.more{background:var(--
 .assignment-done-btn:disabled{opacity:.6}
 
 /* ---------- CLASS TIMETABLE ---------- */
+.tt-now{display:flex;flex-direction:column;gap:6px}
+.tt-now .empty{margin:0;padding:4px 0;text-align:left;font-family:var(--font-sans);font-size:12.5px;line-height:1.5}
+.tt-now-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tt-now-kicker{font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;color:var(--muted2);text-transform:uppercase}
+.tt-now-badge{
+  font-family:var(--font-mono);font-size:9px;font-weight:800;letter-spacing:.06em;
+  color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:3px 8px;
+}
+.tt-now-badge.is-current{color:var(--green);background:var(--green-soft)}
+.tt-now-when{font-family:var(--font-mono);font-size:10px;color:var(--muted)}
+.tt-now-subject{display:block;font-size:17px;line-height:1.3;font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere}
+.tt-now-meta{display:block;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);line-height:1.5}
+.tt-now-empty-text{font-size:13.5px;font-weight:500;color:var(--text)}
+.tt-compose-hint{font-size:11px;margin:0 0 10px;line-height:1.45}
 .tt-day{margin-top:16px}
 .tt-day:first-child{margin-top:0}
 .tt-day-head{
@@ -3833,8 +3849,12 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
       <div class="section-head">
         <p class="page-sub">Your class schedule. The CR keeps it up to date.</p>
       </div>
+      <div id="timetableNow" class="panel tt-now" aria-live="polite">
+        <div class="empty">Loading today's class…</div>
+      </div>
       <div class="panel">
         <div id="timetableCompose" class="auth-hidden">
+          <p class="muted tt-compose-hint">Add a current or upcoming class for today, or any weekly slot. You can add as many as you need.</p>
           <label class="f-label" for="ttDay">Day</label>
           <select id="ttDay" class="field">
             <option value="1">Monday</option>
@@ -4638,18 +4658,23 @@ function formatFileSize(bytes){
   if(bytes >= 1048576) return (bytes/1048576).toFixed(1) + " MB";
   return Math.max(1, Math.round(bytes/1024)) + " KB";
 }
-/* Custom PDF picker so the selected file is obvious (no native "Choose File" text). */
-function makePdfPicker(inputId){
+/* Custom file picker so the selected file is obvious (no native "Choose File" text). */
+function makePdfPicker(inputId, options){
+  const opts = options || {};
+  const accept = opts.accept || ".pdf,application/pdf";
+  const placeholderTitle = opts.title || "Choose PDF";
+  const placeholderMeta = opts.meta || "PDF · up to 50 MB";
+  const selectedKind = opts.selectedKind || "PDF selected";
   const label = makeElement("label","file-picker");
   const input = document.createElement("input");
   input.type = "file";
-  input.accept = ".pdf,application/pdf";
+  input.accept = accept;
   input.id = inputId;
   label.appendChild(input);
   const icon = makeElement("span","file-picker-icon");
   const text = makeElement("span","file-picker-text");
-  const title = makeElement("span","file-picker-title","Choose PDF");
-  const meta = makeElement("span","file-picker-meta","PDF · up to 50 MB");
+  const title = makeElement("span","file-picker-title",placeholderTitle);
+  const meta = makeElement("span","file-picker-meta",placeholderMeta);
   const action = makeElement("span","file-picker-action","Browse");
   text.append(title, meta);
   label.append(icon, text, action);
@@ -4657,8 +4682,8 @@ function makePdfPicker(inputId){
     const file = input.files && input.files[0];
     label.dataset.hasFile = file ? "true" : "false";
     icon.innerHTML = `<svg class="ic ic-sm"><use href="#${file ? "i-file" : "i-upload"}"/></svg>`;
-    title.textContent = file ? file.name : "Choose PDF";
-    meta.textContent = file ? `${formatFileSize(file.size)} · PDF selected` : "PDF · up to 50 MB";
+    title.textContent = file ? file.name : placeholderTitle;
+    meta.textContent = file ? `${formatFileSize(file.size)} · ${selectedKind}` : placeholderMeta;
     action.textContent = file ? "Change" : "Browse";
   };
   input.addEventListener("change", update);
@@ -4759,7 +4784,12 @@ function makeCaseStudyUploadSection(){
   const photoPicker = makePhotoPicker("casePhotoFiles");
   const paperLabel = makeElement("label","f-label","Case paper");
   paperLabel.htmlFor = "casePaperFile";
-  const paperPicker = makePdfPicker("casePaperFile");
+  const paperPicker = makePdfPicker("casePaperFile", {
+    accept: ".pdf,application/pdf,image/*",
+    title: "Choose image or PDF",
+    meta: "Image or PDF · up to 50 MB",
+    selectedKind: "ready to upload"
+  });
   const uploadBtn = makeButton("Upload case study",()=>uploadNewCaseStudy(uploadBtn),"btn full notes-upload-btn");
   body.append(titleLabel,titleInput,descLabel,descInput,photosLabel,photoPicker.el,paperLabel,paperPicker.el,uploadBtn);
   header.addEventListener("click",()=>{
@@ -5003,7 +5033,10 @@ function openSection(pageId, opts={}){
   if(pageId==="photos") renderCaseStudiesView();
   if(pageId==="notices") loadNotices();
   if(pageId==="assignments") loadAssignments();
-  if(pageId==="home" && isCRUser() && currentProfile?.class_id) loadHomeReportsCount();
+  if(pageId==="home"){
+    if(currentUser) loadHomeToday();
+    if(isCRUser() && currentProfile?.class_id) loadHomeReportsCount();
+  }
   if(pageId==="timetable") loadTimetable();
   if(pageId==="pdf-reports") loadPdfReports();
   if(pageId==="chat") { if(currentUser) { loadChatMessages(); setTimeout(scrollChatToBottom, 300); } else waitForAuthThen(()=>{ loadChatMessages(); setTimeout(scrollChatToBottom, 300); }); }
@@ -9736,8 +9769,8 @@ async function loadCaseFolders(silent=false){
       const btn = makeElement("button","option-card case-folder-card");
       btn.type = "button";
       const strong = makeElement("strong");
-      strong.innerHTML = `<svg class="ic ic-sm" style="vertical-align:-3px"><use href="#i-folder"/></svg> `;
-      strong.appendChild(document.createTextNode(folder.folder_name));
+      strong.innerHTML = `<svg class="ic ic-sm"><use href="#i-folder"/></svg>`;
+      strong.appendChild(makeElement("span","case-folder-name",folder.folder_name));
       btn.appendChild(strong);
       const desc = String(folder.description || "").trim();
       if(desc){
@@ -9783,8 +9816,8 @@ async function loadCaseItems(silent=false){
       const btn = makeElement("button","option-card case-folder-card");
       btn.type = "button";
       const strong = makeElement("strong");
-      strong.innerHTML = `<svg class="ic ic-sm" style="vertical-align:-3px"><use href="#i-folder"/></svg> `;
-      strong.appendChild(document.createTextNode(item.folder_name));
+      strong.innerHTML = `<svg class="ic ic-sm"><use href="#i-folder"/></svg>`;
+      strong.appendChild(makeElement("span","case-folder-name",item.folder_name));
       btn.appendChild(strong);
       const desc = String(item.description || "").trim();
       if(desc){
@@ -9874,16 +9907,29 @@ async function uploadCasePhotoItems(items, folderId, options={}){
   }
   return {uploaded,failed,firstError};
 }
-function isCasePaperFile(file){
-  return !!file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name || ""));
+/* Case papers accept either an image or a PDF. Android file providers may omit File.type. */
+async function casePaperMimeType(file){
+  if(!file) return "";
+  const type = String(file.type || "").toLowerCase();
+  if(type === "application/pdf") return "application/pdf";
+  if(type.startsWith("image/") && type !== "image/*") return type;
+  if(/\.pdf$/i.test(String(file.name || ""))) return "application/pdf";
+  try{
+    const bytes = new Uint8Array(await file.slice(0,5).arrayBuffer());
+    if(bytes.length >= 5 && bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46 && bytes[4] === 0x2D){
+      return "application/pdf";
+    }
+  }catch(e){}
+  return await photoMimeType(file);
 }
-async function uploadCasePaperFile(file, folderId){
-  const rawName = String(file.name || "Case paper.pdf");
+async function uploadCasePaperFile(file, folderId, mime){
+  const rawName = String(file.name || "Case paper");
   const safeName = rawName.replace(/[^\w.\-]/g,"_").slice(-120);
   const path = `case-studies/${folderId}/papers/${Date.now()}_${uniqueFileId()}_${safeName}`;
+  const contentType = mime || (await casePaperMimeType(file)) || "application/octet-stream";
   let stored = false;
   try{
-    const {error:uploadError} = await db.storage.from("pdfs").upload(path,file,{cacheControl:"3600",upsert:false,contentType:"application/pdf"});
+    const {error:uploadError} = await db.storage.from("pdfs").upload(path,file,{cacheControl:"3600",upsert:false,contentType});
     if(uploadError) throw uploadError;
     stored = true;
     const {data:urlData} = db.storage.from("pdfs").getPublicUrl(path);
@@ -9920,8 +9966,10 @@ async function uploadNewCaseStudy(button){
   const photoFiles = Array.from(photoInput.files || []);
   const paperFile = paperInput.files && paperInput.files[0];
   if(!photoFiles.length && !paperFile){ setStatus("caseStatus","Choose at least one case photo or case paper.","error"); return; }
+  let paperMime = "";
   if(paperFile){
-    if(!isCasePaperFile(paperFile)){ setStatus("caseStatus","Please choose a PDF file for the case paper.","error"); return; }
+    paperMime = await casePaperMimeType(paperFile);
+    if(!paperMime){ setStatus("caseStatus","Please choose an image or PDF file for the case paper.","error"); return; }
     if(paperFile.size > MAX_PDF_SIZE){ setStatus("caseStatus","Case paper must be 50 MB or smaller.","error"); return; }
   }
   button.disabled = true;
@@ -9949,7 +9997,7 @@ async function uploadNewCaseStudy(button){
     let paperUploaded = false, paperError = null;
     if(paperFile){
       setStatus("caseStatus","Uploading case paper…");
-      try{ await uploadCasePaperFile(paperFile, caseId); paperUploaded = true; }
+      try{ await uploadCasePaperFile(paperFile, caseId, paperMime); paperUploaded = true; }
       catch(error){ paperError = error; console.error("Case paper upload:", error); }
     }
     if(!photoResult.uploaded && !paperUploaded){
@@ -9996,17 +10044,27 @@ async function uploadNewCaseStudy(button){
     setStatus("caseStatus","Could not create case: "+friendlyError(error,"Please try again."),"error");
   }finally{ button.disabled = false; }
 }
+function casePaperKind(paper){
+  const name = String(paper.file_name || "");
+  if(/\.pdf$/i.test(name)) return "PDF";
+  if(/\.(jpe?g|png|gif|webp|bmp|svg|heic|heif|avif)$/i.test(name)) return "Image";
+  const url = String(paper.file_url || "").split(/[?#]/)[0];
+  if(/\.pdf$/i.test(url)) return "PDF";
+  if(/\.(jpe?g|png|gif|webp|bmp|svg|heic|heif|avif)$/i.test(url)) return "Image";
+  return "File";
+}
 function casePaperItem(paper){
+  const kind = casePaperKind(paper);
   const item = makeElement("div","item");
   const icon = makeElement("div","item-icon");
-  icon.innerHTML = `<svg class="ic"><use href="#i-file"/></svg>`;
+  icon.innerHTML = `<svg class="ic"><use href="#${kind === "Image" ? "i-image" : "i-file"}"/></svg>`;
   item.appendChild(icon);
   const info = makeElement("div","item-info");
   const name = makeElement("strong","",paper.file_name || "Case paper");
   name.title = paper.file_name || "Case paper";
   info.appendChild(name);
   const date = formatDate(paper.created_at);
-  info.appendChild(makeElement("small","",date ? `PDF · ${date}` : "PDF"));
+  info.appendChild(makeElement("small","",date ? `${kind} · ${date}` : kind));
   item.appendChild(info);
   const url = safeUrl(paper.file_url || "");
   if(url){
@@ -10115,6 +10173,25 @@ async function addNotice(){
     setStatus("noticeStatus","Could not publish notice: "+friendlyError(error),"error");
   }finally{ button.disabled = false; }
 }
+async function deleteNotice(id, button){
+  if(!currentUser || !isCRUser()){
+    showToast("Only the CR can delete notices");
+    return;
+  }
+  if(!confirm("Delete this notice?")) return;
+  button.disabled = true;
+  try{
+    const {data,error} = await db.from("notices").delete().eq("id", id).select("id");
+    if(error) throw error;
+    if(!data || !data.length) throw new Error("Only the CR can delete notices.");
+    showToast("Notice deleted");
+    await loadNotices();
+  }catch(error){
+    console.error("Delete notice:", error);
+    showToast(friendlyError(error,"Could not delete notice."));
+    button.disabled = false;
+  }
+}
 async function loadNotices(){
   const list = document.getElementById("noticesList");
   if(!list) return;
@@ -10161,6 +10238,15 @@ async function loadNotices(){
         info.querySelector("strong").appendChild(tag);
       }
       card.appendChild(info);
+      if(currentUser && isCRUser()){
+        const actions = makeElement("div","item-actions");
+        const del = makeElement("button","link-btn danger","Delete");
+        del.type = "button";
+        del.title = "Delete this notice";
+        del.addEventListener("click",()=>deleteNotice(notice.id, del));
+        actions.appendChild(del);
+        card.appendChild(actions);
+      }
       list.appendChild(card);
     });
   }catch(error){
@@ -10613,11 +10699,64 @@ function formatTimeLabel(value){
   const hour = hours % 12 || 12;
   return hour + ":" + String(minutes).padStart(2, "0") + " " + suffix;
 }
+let lastTimetableRows = [];
+let timetableDayInitialised = false;
+function initTimetableDay(){
+  if(timetableDayInitialised) return;
+  const select = document.getElementById("ttDay");
+  if(!select) return;
+  select.value = String(isoDayOf(new Date()));
+  timetableDayInitialised = true;
+}
+function timetableTodayState(rows, now){
+  const date = now || new Date();
+  const today = isoDayOf(date);
+  const todaySlots = (rows || [])
+    .filter(row => Number(row.day_of_week) === today)
+    .slice()
+    .sort((a, b) => timeToMinutes(a.start_time) - timeToMinutes(b.start_time));
+  const mins = date.getHours() * 60 + date.getMinutes();
+  const current = todaySlots.find(slot => mins >= timeToMinutes(slot.start_time) && mins < timeToMinutes(slot.end_time));
+  if(current) return {kind:"current", slot:current};
+  const next = todaySlots.find(slot => timeToMinutes(slot.start_time) > mins);
+  if(next) return {kind:"upcoming", slot:next};
+  return {kind:"none", slot:null};
+}
+function renderTimetableTodayMessage(message){
+  const box = document.getElementById("timetableNow");
+  if(!box) return;
+  box.removeAttribute("data-state");
+  box.replaceChildren(makeElement("div", "empty", message));
+}
+function renderTimetableToday(rows){
+  const box = document.getElementById("timetableNow");
+  if(!box) return;
+  const state = timetableTodayState(rows);
+  box.dataset.state = state.kind;
+  box.replaceChildren();
+  const head = makeElement("div", "tt-now-head");
+  head.appendChild(makeElement("span", "tt-now-kicker", "Today"));
+  if(state.kind === "none"){
+    box.appendChild(head);
+    box.appendChild(makeElement("strong", "tt-now-empty-text", "No classes today."));
+    return;
+  }
+  const isCurrent = state.kind === "current";
+  const slot = state.slot;
+  head.appendChild(makeElement("span", "tt-now-badge" + (isCurrent ? " is-current" : ""), isCurrent ? "Current class" : "Upcoming class"));
+  box.appendChild(head);
+  box.appendChild(makeElement("strong", "tt-now-subject", slot.subject || "Class"));
+  const meta = [formatTimeLabel(slot.start_time) + " – " + formatTimeLabel(slot.end_time)];
+  if(slot.room) meta.push(slot.room);
+  box.appendChild(makeElement("div", "tt-now-meta", meta.join(" · ")));
+}
 
 async function loadTimetable(){
   const list = document.getElementById("timetableList");
   if(!list) return;
+  initTimetableDay();
   if(!currentUser){
+    renderTimetableTodayMessage("Sign in to see your class day.");
     list.replaceChildren(makeEmptyState("Sign in to see your class timetable.", "i-calendar"));
     return;
   }
@@ -10629,12 +10768,15 @@ async function loadTimetable(){
       .order("start_time", {ascending:true});
     if(error) throw error;
     const rows = data || [];
+    lastTimetableRows = rows;
+    renderTimetableToday(rows);
     list.replaceChildren();
     if(!rows.length){
       list.appendChild(makeEmptyState(
         currentProfile?.class_id ? "No timetable yet. Your CR can add the class schedule." : "Join your class to see its timetable.",
         "i-calendar"
       ));
+      loadHomeToday();
       return;
     }
     const today = isoDayOf(new Date());
@@ -10681,6 +10823,8 @@ async function loadTimetable(){
     });
   }catch(error){
     console.error("Timetable:", error);
+    lastTimetableRows = [];
+    renderTimetableTodayMessage("Timetable unavailable");
     list.replaceChildren(makeEmptyState(friendlyError(error, "Could not load the timetable. Please try again."), "i-calendar"));
   }
   loadHomeToday();
@@ -10749,25 +10893,20 @@ async function loadHomeToday(){
   try{
     const today = isoDayOf(new Date());
     const {data, error} = await db.from("class_timetable")
-      .select("start_time,end_time,subject")
+      .select("day_of_week,start_time,end_time,subject")
       .eq("day_of_week", today)
       .order("start_time", {ascending:true});
     if(error) throw error;
-    const slots = data || [];
-    if(!slots.length){ el.textContent = "No classes today"; return; }
-    const now = new Date();
-    const mins = now.getHours() * 60 + now.getMinutes();
-    const current = slots.find(slot=>mins >= timeToMinutes(slot.start_time) && mins < timeToMinutes(slot.end_time));
-    if(current){
-      el.textContent = "Now · " + current.subject + " until " + formatTimeLabel(current.end_time);
+    const state = timetableTodayState(data || []);
+    if(state.kind === "current"){
+      el.textContent = "Now · " + state.slot.subject + " until " + formatTimeLabel(state.slot.end_time);
       return;
     }
-    const next = slots.find(slot=>timeToMinutes(slot.start_time) > mins);
-    if(next){
-      el.textContent = "Next · " + next.subject + " at " + formatTimeLabel(next.start_time);
+    if(state.kind === "upcoming"){
+      el.textContent = "Next · " + state.slot.subject + " at " + formatTimeLabel(state.slot.start_time);
       return;
     }
-    el.textContent = "Done for today · " + slots.length + (slots.length === 1 ? " class" : " classes");
+    el.textContent = "No classes today.";
   }catch(error){
     console.warn("Today timetable:", error.message);
     el.textContent = "Timetable unavailable";
@@ -16441,6 +16580,11 @@ async function extractPdfText(file, onProgress, signal){
 /* ================= ATELIER UI EXTRAS ================= */
 updateHomeDate();
 setInterval(updateHomeDate, 60 * 60 * 1000);
+setInterval(()=>{
+  if(currentPage === "timetable" && currentUser && lastTimetableRows.length){
+    renderTimetableToday(lastTimetableRows);
+  }
+}, 30000);
 document.addEventListener("keydown", event=>{
   if((event.metaKey || event.ctrlKey) && String(event.key).toLowerCase() === "k"){
     event.preventDefault();
