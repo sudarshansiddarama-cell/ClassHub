@@ -2,7 +2,7 @@
 id: database
 title: Database structure and relationships
 status: verified
-keywords: database, supabase, postgres, schema, tables, columns, relationships, foreign keys, indexes, triggers, functions, RPC, view, profiles, pdfs, notes, notices, photos, chat_messages, community_posts, post_likes, post_comments, ai_conversations, ai_messages, storage buckets, RLS
+keywords: database, supabase, postgres, schema, tables, columns, relationships, foreign keys, indexes, triggers, functions, RPC, view, profiles, pdfs, notes, notices, photos, case_folders, case_papers, chat_messages, community_posts, post_likes, post_comments, ai_conversations, ai_messages, storage buckets, RLS
 ---
 
 ## Overview
@@ -49,9 +49,10 @@ Used by both Notes and Test Papers. A GIN index `pdfs_search_idx` supports full-
 ## case_folders
 
 - `id` uuid primary key, default gen_random_uuid.
-- `folder_name` text not null.
+- `folder_name` text not null. Set to the case title from the unified "Add case study" upload.
 - `created_at` timestamptz nullable, default now.
 - `class_id` uuid not null, default `current_class_id()`.
+- `description` text nullable. Set to the case description from the unified "Add case study" upload; shown on the folder card and at the top of the folder view. Migration: `supabase/migrations/20261217030000_add_case_folder_description.sql`.
 
 ## case_papers
 
@@ -74,7 +75,7 @@ Stores PDF case papers attached to a case folder. Index: `case_papers_folder_id_
 - `class_id` uuid not null, default `current_class_id()`.
 - `description` text nullable.
 
-`folder_id` is logically a case folder id, but the live schema has no foreign key from `photos.folder_id` to `case_folders.id`. The UI relies on matching ids only. `description` stores the caption shown below each case-study photo. In the `supabase_realtime` publication.
+`folder_id` is logically a case folder id, but the live schema has no foreign key from `photos.folder_id` to `case_folders.id`. The UI relies on matching ids only. `description` stores the caption shown below each case-study photo; photos uploaded through the unified "Add case study" form start with the case description and can be edited per photo afterward. In the `supabase_realtime` publication.
 
 ## notices
 
