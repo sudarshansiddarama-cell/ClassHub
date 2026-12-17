@@ -9817,6 +9817,7 @@ function renderCasePhotoList(filter=""){
       const img = document.createElement("img");
       img.loading = "lazy";
       img.decoding = "async";
+      img.crossOrigin = "anonymous";
       img.alt = description || photo.file_name || "Case study photo";
       img.src = url;
       open.appendChild(img);
@@ -9890,6 +9891,7 @@ function showCasePhotoViewerAt(items, index){
   const img = document.getElementById("cpvImage");
   const missing = document.getElementById("cpvMissing");
   if(img && hasUrl){
+    img.crossOrigin = "anonymous";
     if(img.dataset.casePhotoUrl !== url){
       img.dataset.casePhotoUrl = url;
       img.src = url;
