@@ -10022,7 +10022,6 @@ async function saveCasePhotoDescriptionFromViewer(){
 }
 
 function loadCasePhotoBlob(url, img, missing){
-  img.src = url;
   img.onload = ()=>{
     img.hidden = false;
     if(missing) missing.hidden = true;
@@ -10032,6 +10031,7 @@ function loadCasePhotoBlob(url, img, missing){
     if(missing) missing.hidden = false;
     img.hidden = true;
   };
+  img.src = url;
 }
 
 function closeCasePhotoViewer(){
