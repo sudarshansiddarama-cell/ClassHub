@@ -401,6 +401,8 @@ label.f-label{
 .case-photo-edit-actions .btn{padding:5px 10px;font-size:10.5px}
 .case-photo-grid .empty{grid-column:1/-1}
 .case-photo-card [hidden]{display:none!important}
+.case-papers-section{margin-top:24px}
+.case-paper-list .empty{padding:16px 8px}
 
 /* Compact folder tools for test papers */
 .tp-folder-tools-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
@@ -3751,8 +3753,8 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
 
     <!-- CASE STUDIES -->
     <section id="photos" class="page">
-      <div id="caseView"></div>
       <div id="caseStatus" class="status" aria-live="polite"></div>
+      <div id="caseView"></div>
     </section>
 
     <!-- NOTICES -->
@@ -4610,6 +4612,16 @@ function makeTextToPdfEntry(getContext){
   });
   return b;
 }
+/* crypto.randomUUID is missing on older Android WebViews. */
+function uniqueFileId(){
+  try{
+    if(window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+  }catch(e){}
+  const bytes = new Uint8Array(16);
+  try{ window.crypto.getRandomValues(bytes); }
+  catch(e){ for(let i=0;i<bytes.length;i++) bytes[i] = Math.floor(Math.random()*256); }
+  return Array.from(bytes, b=>b.toString(16).padStart(2,"0")).join("");
+}
 function formatFileSize(bytes){
   if(!bytes) return "";
   if(bytes >= 1048576) return (bytes/1048576).toFixed(1) + " MB";
@@ -4642,16 +4654,17 @@ function makePdfPicker(inputId){
   update();
   return {el:label, input};
 }
-/* Collapsible upload panel shared by Notes and Test Papers. */
-function makePdfUploadSection({inputId, upload, extra}){
+/* Collapsible upload panel shared by Notes, Test Papers, and Case Studies. */
+function makePdfUploadSection({inputId, upload, extra, title="Upload PDF", buttonLabel="Upload PDF"}){
   const section = makeElement("div","notes-upload-section");
   const header = makeElement("button","notes-upload-header");
   header.type = "button";
   header.setAttribute("aria-expanded","false");
-  header.innerHTML = `<svg class="ic ic-sm"><use href="#i-upload"/></svg><span>Upload PDF</span><span class="notes-upload-arrow">▾</span>`;
+  header.innerHTML = `<svg class="ic ic-sm"><use href="#i-upload"/></svg><span></span><span class="notes-upload-arrow">▾</span>`;
+  header.querySelector("span").textContent = title;
   const body = makeElement("div","notes-upload-body collapsed");
   const picker = makePdfPicker(inputId);
-  const uploadBtn = makeButton("Upload PDF",()=>upload(picker.input,uploadBtn),"btn full notes-upload-btn");
+  const uploadBtn = makeButton(buttonLabel,()=>upload(picker.input,uploadBtn),"btn full notes-upload-btn");
   body.append(picker.el, uploadBtn);
   if(extra) body.appendChild(extra);
   header.addEventListener("click",()=>{
@@ -5891,7 +5904,7 @@ async function uploadNotePDF(input,button){
   setPdfProgress("Uploading PDF…", 0.02);
   let path = null, saved = false;
   try{
-    path = `notes/${Date.now()}_${crypto.randomUUID()}_${file.name.replace(/[^\w.\-]/g,"_")}`;
+    path = `notes/${Date.now()}_${uniqueFileId()}_${file.name.replace(/[^\w.\-]/g,"_")}`;
     /* ---- STORAGE UPLOAD (bucket: "pdfs") ---- */
     const {error:uploadError} = await db.storage.from("pdfs").upload(path,file,{cacheControl:"3600",upsert:false,contentType:"application/pdf"});
     if(uploadError){
@@ -6237,7 +6250,7 @@ async function uploadTestPDF(input,button){
   setPdfProgress("Uploading PDF…", 0.02);
   let path = null, saved = false;
   try{
-    path = `test-papers/${category}/${folder.id}/${Date.now()}_${crypto.randomUUID()}_${file.name.replace(/[^\w.\-]/g,"_")}`;
+    path = `test-papers/${category}/${folder.id}/${Date.now()}_${uniqueFileId()}_${file.name.replace(/[^\w.\-]/g,"_")}`;
     const {error:uploadError} = await db.storage.from("pdfs").upload(path,file,{cacheControl:"3600",upsert:false,contentType:"application/pdf"});
     if(uploadError){ path = null; throw uploadError; }
     throwIfAborted(controller.signal);
@@ -9410,6 +9423,7 @@ window.addEventListener("resize", ()=>{
 /* ================= CASE STUDIES (folder-wise photo library) ================= */
 let selectedCaseFolder = null; /* null = folder list, "unfiled" = pseudo folder, object = open folder */
 let lastCaseFolders = [];
+let lastCasePapers = [];
 
 function makeCaseFolderTools(){
   const box = makeElement("div","tp-folder-tools");
@@ -9483,6 +9497,23 @@ function renderCaseStudiesView(){
   skeletonList(list,2);
   root.appendChild(list);
   loadCasePhotos();
+
+  if(!isUnfiled){
+    const papers = makeElement("div","case-papers-section");
+    papers.appendChild(makeElement("h2","panel-title","Case papers"));
+    papers.appendChild(makePdfUploadSection({
+      inputId:"casePaperFile",
+      upload:uploadCasePaper,
+      title:"Add case paper",
+      buttonLabel:"Upload case paper"
+    }));
+    const paperList = makeElement("div","panel notes-pdf-list case-paper-list");
+    paperList.id = "casePaperList";
+    skeletonList(paperList,2);
+    papers.appendChild(paperList);
+    root.appendChild(papers);
+    loadCasePapers();
+  }
 }
 
 function renderCasePhotoList(filter=""){
@@ -9613,7 +9644,8 @@ async function loadCaseFolders(silent=false){
       btn.addEventListener("click",()=>{ selectedCaseFolder = folder; renderCaseStudiesView(); });
       grid.appendChild(btn);
     });
-    const {count} = await db.from("photos").select("id",{count:"exact",head:true}).is("folder_id",null);
+    const {count,error:unfiledError} = await db.from("photos").select("id",{count:"exact",head:true}).is("folder_id",null);
+    if(unfiledError) throw unfiledError;
     if(count && count>0){
       const btn = makeElement("button","option-card");
       btn.type = "button";
@@ -9651,17 +9683,41 @@ async function createCaseFolder(input, button){
   }finally{ button.disabled = false; }
 }
 
-/* Android file providers sometimes return an empty File.type; fall back to the extension. */
-function photoMimeType(file){
+/* Android file providers sometimes return an empty File.type; resolve from extension or bytes. */
+async function photoMimeType(file){
   const type = String((file && file.type) || "").toLowerCase();
   if(type.startsWith("image/") && type !== "image/*") return type;
   const match = /\.([a-z0-9]+)$/i.exec(String((file && file.name) || ""));
   const ext = match ? match[1].toLowerCase() : "";
-  return {
+  const byExt = {
     jpg:"image/jpeg", jpeg:"image/jpeg", png:"image/png", gif:"image/gif",
     webp:"image/webp", bmp:"image/bmp", svg:"image/svg+xml",
     heic:"image/heic", heif:"image/heif", avif:"image/avif"
-  }[ext] || "";
+  };
+  if(byExt[ext]) return byExt[ext];
+  try{
+    const bytes = new Uint8Array(await file.slice(0,16).arrayBuffer());
+    if(bytes.length>=4 && bytes[0]===0x89 && bytes[1]===0x50 && bytes[2]===0x4E && bytes[3]===0x47) return "image/png";
+    if(bytes.length>=3 && bytes[0]===0xFF && bytes[1]===0xD8 && bytes[2]===0xFF) return "image/jpeg";
+    if(bytes.length>=4 && bytes[0]===0x47 && bytes[1]===0x49 && bytes[2]===0x46 && bytes[3]===0x38) return "image/gif";
+    if(bytes.length>=12 && bytes[0]===0x52 && bytes[1]===0x49 && bytes[2]===0x46 && bytes[3]===0x46
+      && bytes[8]===0x57 && bytes[9]===0x45 && bytes[10]===0x42 && bytes[11]===0x50) return "image/webp";
+    if(bytes.length>=2 && bytes[0]===0x42 && bytes[1]===0x4D) return "image/bmp";
+    if(bytes.length>=12 && bytes[4]===0x66 && bytes[5]===0x74 && bytes[6]===0x79 && bytes[7]===0x70){
+      const brand = String.fromCharCode(bytes[8],bytes[9],bytes[10],bytes[11]).toLowerCase();
+      if(brand==="avif" || brand==="avis") return "image/avif";
+      if(["heic","heix","hevc","hevx","mif1","msf1"].includes(brand)) return "image/heic";
+    }
+  }catch(e){}
+  return "";
+}
+/* Collapsible "Add photos" panel starts open when a folder has no photos yet. */
+function expandCasePhotoUpload(){
+  const section = document.querySelector("#caseView > .notes-upload-section");
+  if(!section) return;
+  const body = section.querySelector(".notes-upload-body");
+  const header = section.querySelector(".notes-upload-header");
+  if(body && header && body.classList.contains("collapsed")) header.click();
 }
 async function uploadCasePhotos(input, button){
   const files = Array.from(input.files || []);
@@ -9670,27 +9726,32 @@ async function uploadCasePhotos(input, button){
   const folderId = selectedCaseFolder === "unfiled" ? null : selectedCaseFolder.id;
   const folderPart = folderId || "unfiled";
   button.disabled = true;
-  let uploaded = 0, failed = 0, skipped = 0;
+  let uploaded = 0, failed = 0, skipped = 0, firstError = null;
   setStatus("caseStatus","Uploading photos…");
   try{
-    for(const file of files){
-      const mime = photoMimeType(file);
+    for(let i=0;i<files.length;i++){
+      const file = files[i];
+      setStatus("caseStatus",`Uploading photo ${i+1} of ${files.length}…`);
+      const mime = await photoMimeType(file);
       if(!mime){ skipped++; continue; }
-      const path = `case-studies/${folderPart}/${Date.now()}_${crypto.randomUUID()}_${file.name.replace(/[^\w.\-]/g,"_")}`;
+      const rawName = String(file.name || `photo-${Date.now()}.jpg`);
+      const safeName = rawName.replace(/[^\w.\-]/g,"_").slice(-120);
+      const path = `case-studies/${folderPart}/${Date.now()}_${uniqueFileId()}_${safeName}`;
       let stored = false;
       try{
         const {error:uploadError} = await db.storage.from("photos").upload(path,file,{cacheControl:"3600",upsert:false,contentType:mime});
         if(uploadError) throw uploadError;
         stored = true;
         const {data:urlData} = db.storage.from("photos").getPublicUrl(path);
-        const rec = {file_name:file.name, file_url:urlData.publicUrl};
+        const rec = {file_name:rawName, file_url:urlData.publicUrl};
         if(folderId) rec.folder_id = folderId;
         const {error:insertError} = await db.from("photos").insert(rec);
         if(insertError) throw insertError;
         uploaded++;
       }catch(error){
         failed++;
-        console.error("Photo upload failed:", file.name, error);
+        if(!firstError) firstError = error;
+        console.error("Photo upload failed:", rawName, error);
         if(stored){
           try{ await db.storage.from("photos").remove([path]); }
           catch(cleanupError){ console.error("Photo cleanup failed:", cleanupError); }
@@ -9701,16 +9762,118 @@ async function uploadCasePhotos(input, button){
     input.dispatchEvent(new Event("change"));
     if(uploaded){
       await loadCasePhotos();
-      showToast("Photos uploaded");
+      showToast(uploaded===1 ? "Photo uploaded" : `${uploaded} photos uploaded`);
     }
     let message = `${uploaded} photo${uploaded===1?"":"s"} uploaded.`;
-    if(failed) message += ` ${failed} failed.`;
-    if(skipped) message += ` ${skipped} skipped (not images).`;
-    setStatus("caseStatus", message, failed ? "error" : "success");
+    if(failed) message += ` ${failed} failed${firstError?" ("+friendlyError(firstError)+")":""}.`;
+    if(skipped) message += ` ${skipped} skipped (not an image).`;
+    const level = (failed || !uploaded) ? "error" : "success";
+    setStatus("caseStatus", message, level);
   }catch(error){
     console.error("Photo upload:", error);
     setStatus("caseStatus","Upload failed: "+friendlyError(error),"error");
   }finally{ button.disabled = false; }
+}
+async function uploadCasePaper(input, button){
+  const file = input.files && input.files[0];
+  if(!file){ setStatus("caseStatus","Choose a PDF case paper first.","error"); return; }
+  if(!selectedCaseFolder || selectedCaseFolder === "unfiled"){
+    setStatus("caseStatus","Open a case folder first.","error");
+    return;
+  }
+  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name || "");
+  if(!isPdf){ setStatus("caseStatus","Please choose a PDF file for the case paper.","error"); return; }
+  if(file.size > MAX_PDF_SIZE){ setStatus("caseStatus","Case paper must be 50 MB or smaller.","error"); return; }
+  const folderId = selectedCaseFolder.id;
+  const rawName = String(file.name || "Case paper.pdf");
+  const safeName = rawName.replace(/[^\w.\-]/g,"_").slice(-120);
+  const path = `case-studies/${folderId}/papers/${Date.now()}_${uniqueFileId()}_${safeName}`;
+  button.disabled = true;
+  setStatus("caseStatus","Uploading case paper…");
+  let stored = false;
+  try{
+    const {error:uploadError} = await db.storage.from("pdfs").upload(path,file,{cacheControl:"3600",upsert:false,contentType:"application/pdf"});
+    if(uploadError) throw uploadError;
+    stored = true;
+    const {data:urlData} = db.storage.from("pdfs").getPublicUrl(path);
+    const {error:insertError} = await db.from("case_papers").insert({
+      folder_id:folderId,
+      file_name:rawName,
+      file_url:urlData.publicUrl
+    });
+    if(insertError) throw insertError;
+    input.value = "";
+    input.dispatchEvent(new Event("change"));
+    await loadCasePapers();
+    setStatus("caseStatus","Case paper uploaded.","success");
+    showToast("Case paper uploaded");
+  }catch(error){
+    console.error("Case paper upload:", error);
+    if(stored){
+      try{ await db.storage.from("pdfs").remove([path]); }
+      catch(cleanupError){ console.error("Case paper cleanup failed:", cleanupError); }
+    }
+    setStatus("caseStatus","Could not upload case paper: "+friendlyError(error,"Please try again."),"error");
+  }finally{ button.disabled = false; }
+}
+function casePaperItem(paper){
+  const item = makeElement("div","item");
+  const icon = makeElement("div","item-icon");
+  icon.innerHTML = `<svg class="ic"><use href="#i-file"/></svg>`;
+  item.appendChild(icon);
+  const info = makeElement("div","item-info");
+  const name = makeElement("strong","",paper.file_name || "Case paper");
+  name.title = paper.file_name || "Case paper";
+  info.appendChild(name);
+  const date = formatDate(paper.created_at);
+  info.appendChild(makeElement("small","",date ? `PDF · ${date}` : "PDF"));
+  item.appendChild(info);
+  const url = safeUrl(paper.file_url || "");
+  if(url){
+    const actions = makeElement("div","item-actions");
+    const link = makeElement("a","link-btn","Open");
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label",`Open ${paper.file_name || "case paper"} in a new tab`);
+    actions.appendChild(link);
+    item.appendChild(actions);
+  }
+  return item;
+}
+function renderCasePaperList(){
+  const list = document.getElementById("casePaperList");
+  if(!list) return;
+  list.replaceChildren();
+  if(!lastCasePapers.length){
+    list.appendChild(makeEmptyState("No case papers yet. Tap Add case paper above to attach a PDF.","i-file"));
+    return;
+  }
+  lastCasePapers.forEach(paper=>list.appendChild(casePaperItem(paper)));
+}
+async function loadCasePapers(silent=false){
+  const list = document.getElementById("casePaperList");
+  if(!list || !selectedCaseFolder || selectedCaseFolder === "unfiled") return;
+  if(!silent) skeletonList(list,2);
+  try{
+    const {data,error} = await db.from("case_papers")
+      .select("*")
+      .eq("folder_id",selectedCaseFolder.id)
+      .order("created_at",{ascending:false});
+    if(error) throw error;
+    lastCasePapers = data || [];
+    if(!document.getElementById("casePaperList")) return;
+    renderCasePaperList();
+  }catch(error){
+    console.error("Case papers:", error);
+    if(!silent && document.getElementById("casePaperList")){
+      list.replaceChildren(makeEmptyState(friendlyError(error,"Could not load case papers. Please try again."),"i-file"));
+    }
+  }
+}
+function refreshCasePapersFromRealtime(){
+  if(currentPage !== "photos" || !selectedCaseFolder || selectedCaseFolder === "unfiled") return;
+  if(document.getElementById("casePaperList")) loadCasePapers(true);
 }
 
 async function loadCasePhotos(silent=false){
@@ -9726,6 +9889,7 @@ async function loadCasePhotos(silent=false){
     lastPhotosData = data || [];
     if(!document.getElementById("casePhotoList")) return;
     renderCasePhotoList(currentSearchFilter("photos"));
+    if(!silent && !lastPhotosData.length) expandCasePhotoUpload();
   }catch(error){
     console.error("Case photos:", error);
     if(!silent && document.getElementById("casePhotoList")){
@@ -11210,7 +11374,7 @@ async function uploadAiPhoto(file){
   updateAiComposer();
   setStatus("aiStatus","Uploading photo…","");
   try{
-    const path = `${currentUser.id}/${crypto.randomUUID()}.jpg`;
+    const path = `${currentUser.id}/${uniqueFileId()}.jpg`;
     const {error} = await db.storage.from("ai-media").upload(path, file, {
       contentType: "image/jpeg",
       cacheControl: "3600"
@@ -15702,12 +15866,13 @@ function subscribeToNotices(){
 }
 const contentTimers = {};
 function subscribeToContent(){
-  ["photos","pdfs"].forEach(tableName=>{
+  ["photos","pdfs","case_papers"].forEach(tableName=>{
     const channel = db.channel("classhub-"+tableName)
       .on("postgres_changes",{event:"*",schema:"public",table:tableName},()=>{
         clearTimeout(contentTimers[tableName]);
         contentTimers[tableName] = setTimeout(()=>{
           if(tableName==="photos") refreshCaseStudiesFromRealtime();
+          if(tableName==="case_papers") refreshCasePapersFromRealtime();
           if(tableName==="pdfs") refreshActivePDFViews();
         }, 600);
       })
