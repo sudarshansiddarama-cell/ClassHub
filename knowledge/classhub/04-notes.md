@@ -2,7 +2,7 @@
 id: notes
 title: Notes section
 status: verified
-keywords: notes, subject, subcategory, pdf, upload, library, book, file, 50 MB, storage, content_text, text extraction, OCR, re-scan, rescan, searchable text, Sanskrit, Padarth Vijnana, Samhita Adhyayan, Rachana Sharira, Kriya Sharira, reading mode, reader, headings, contents, clean up
+keywords: notes, subject, subcategory, pdf, upload, library, book, file, 50 MB, storage, content_text, text extraction, OCR, re-scan, rescan, searchable text, Sanskrit, Padarth Vijnana, Samhita Adhyayan, Rachana Sharira, Kriya Sharira, reading mode, reader, headings, contents, clean up, highlight
 ---
 
 ## What the Notes section does
@@ -71,6 +71,7 @@ The book icon in the PDF viewer opens a text-first reading mode built from the P
 - Heading detection uses PDF font size and bold flags, all-caps lines, numbering patterns (`1.2`, `Chapter`, `Unit`, `अध्याय`, etc.), extra vertical gaps, and PDF bookmarks/outline titles.
 - A section bar above the text shows the current heading and page, with previous/next heading buttons and a Contents sheet. Contents combines PDF outline entries, cached AI headings, and headings found on built pages; tapping an entry jumps to that heading.
 - The Clean up button asks the `format-pdf` Edge Function to re-clean the current page with `force: true`, replacing the cached `formatted_pages` entry and improving heading Markdown. The AI prompt requires every chapter/section/subsection title to be marked as a Markdown heading.
+- Highlights: turning on highlight mode lets the reader tap any paragraph or heading to highlight it in a chosen color (yellow, green, blue, pink, orange), remove a highlight by tapping again, clear highlights for the current page, or clear all highlights. Highlights are saved per book in `localStorage` (`classhub_reader_highlights_v1`) and persist across page navigation and sessions. Highlight mode also disables tap-to-fullscreen so tapping text highlights it instead.
 - The original-page toggle, report button, CR edit actions, and Topic Search highlight still apply on top of reading mode.
 
 ## Permissions and limits
