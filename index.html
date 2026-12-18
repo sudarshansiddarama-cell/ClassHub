@@ -8705,7 +8705,11 @@ async function readerBuildPageJob(n, s){
       if(s.closed || gen !== reader.gen) return;
     }
 
-    const autoOriginal = info.table || (info.graphics && info.lines <= 18);
+    /* Only fall back to the page image when there is almost nothing to read:
+       a diagram page with a real text body should stay in reading mode. */
+    const rawChars = rawBlocks.reduce((sum,b)=>sum + String(b.text || "").length, 0);
+    const autoOriginal = info.table ||
+      (info.graphics && info.lines <= 8 && rawChars < 300);
     /* Prefer the AI-cleaned page when it exists. Tables, diagrams, rotated
        scans and Sanskrit pages keep the layout-aware raw extraction. */
     const canUseFormatted = !hasCrop && !autoOriginal && !readerBlocksAreDevanagari(rawBlocks);
