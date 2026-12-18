@@ -2425,8 +2425,8 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .rd-p{margin:0 0 1.1em;text-wrap:pretty}
 .rd-p:last-child{margin-bottom:0}
 .rd-li{padding-left:1.5em;text-indent:-1.5em;margin-bottom:.6em}
-.rd-fig{margin:1.4em 0}
-.rd-fig canvas{display:block;max-width:100%;height:auto;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border)}
+.rd-fig{margin:1.4em 0;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.rd-fig canvas{display:block;max-width:none;margin-inline:auto;height:auto;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border)}
 .rd-note{font-family:var(--font-mono);font-size:10px;line-height:1.6;color:var(--muted);margin:0 0 1em}
 .rd-full{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
 .rd-orig{margin:0 0 1.6em;padding:0 0 1.4em;border-bottom:1px solid var(--border)}
