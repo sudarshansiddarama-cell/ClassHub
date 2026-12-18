@@ -67,6 +67,8 @@ A re-scan downloads the existing public PDF, extracts its text again with the cu
 The book icon in the PDF viewer opens a text-first reading mode built from the PDF's own text layer. It keeps its own position per book in `localStorage` (`classhub_reader_positions_v1`) and its text size, line spacing, page width, and light/sepia/dark theme in `classhub_reader_settings_v1` (falling back to the app theme).
 
 - Text is rebuilt page by page. Tables, diagrams, rotated pages, and damaged or Devanagari text pages keep a layout-aware raw view or the original page image; other pages can use AI-cleaned Markdown cached in `pdfs.formatted_pages`.
+- Pinching the text (or Ctrl+wheel on desktop) zooms the reader between 14 and 26 px. It drives the same text-size setting as the Aa panel, so text, spacing and verse images scale together and the setting is remembered.
+- Page boundaries are a quiet rule; the page number itself lives in the small section bar and the footer controls.
 - Shloka lines (Devanagari with a danda or double danda) are shown as a boxed crop of the rendered page even when the text layer is intact, because plain-text Devanagari loses conjunct shaping. Consecutive verse lines are kept in one image, and a very wide image is fitted to the column width. This is done at read time, so it applies to every note, including ones uploaded earlier.
 - Headings use a strong visual hierarchy: `#`/`##`/`###` have distinct sizes, an accent rule, and larger spacing before a heading than between a heading and its own content.
 - Heading detection uses PDF font size and bold flags, all-caps lines, numbering patterns (`1.2`, `Chapter`, `Unit`, `अध्याय`, etc.), extra vertical gaps, and PDF bookmarks/outline titles.

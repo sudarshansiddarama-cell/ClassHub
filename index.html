@@ -2370,6 +2370,7 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .rd-scroll{
   flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);
+  touch-action:pan-y;   /* let reading mode handle two-finger pinch itself */
 }
 .rd-col{
   width:100%;max-width:var(--rd-width);margin:0 auto;
@@ -2382,6 +2383,7 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .rd-ph{min-height:900px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:9px;color:var(--muted2)}
 .rd-divider{display:flex;align-items:center;gap:10px;margin:36px 0 26px;font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
 .rd-divider::before,.rd-divider::after{content:"";height:1px;flex:1;background:var(--border)}
+.rd-page-rule{height:1px;background:var(--border);margin:32px 0 24px}
 .rd-page > :first-child{margin-top:0}
 .rd-h1{
   font-family:var(--font-sans);font-size:1.62em;font-weight:700;
@@ -8709,7 +8711,7 @@ async function readerBuildPageJob(n, s){
     let blocks = formattedUsed ? parsedFormatted : rawBlocks;
 
     const frag = document.createDocumentFragment();
-    if(n > 1) frag.appendChild(makeElement("div","rd-divider","Page " + n));
+    if(n > 1) frag.appendChild(makeElement("div","rd-page-rule"));
     if(!blocks.length){
       const node = await readerPageImage(pg, gen);
       if(s.closed || gen !== reader.gen) return;
@@ -8869,6 +8871,7 @@ async function openReadingMode(startPage, options){
     readerLoadOutline();
     readerRefreshObservers();
     readerAttachFullscreenTap();
+    readerAttachZoom();
     updateReaderChrome();
     readerUpdateProgress();
 
@@ -9234,6 +9237,60 @@ function readerToggleFullscreen(){
   if(!pane) return;
   pane.classList.toggle("rd-fullscreen");
 }
+/* --- reading mode pinch / ctrl-wheel zoom ---
+   Zoom drives the same text-size setting as the Aa panel, so the text,
+   spacing and shloka images all scale together and stay in sync. */
+function readerAttachZoom(){
+  const scroll = document.getElementById("rdScroll");
+  if(!scroll || reader._zoomAttached) return;
+  let pinch = null;
+  let raf = 0;
+  const distance = touches=>Math.hypot(
+    touches[0].clientX - touches[1].clientX,
+    touches[0].clientY - touches[1].clientY
+  );
+  const applyLive = ()=>{
+    raf = 0;
+    if(reader.on) readerApplySettings();
+  };
+  scroll.addEventListener("touchstart", e=>{
+    if(!reader.on || e.touches.length !== 2) return;
+    pinch = {
+      dist: Math.max(1, distance(e.touches)),
+      font: reader.settings.fontSize,
+      page: reader.page,
+      frac: readerReadFraction()
+    };
+  }, {passive:true});
+  scroll.addEventListener("touchmove", e=>{
+    if(!pinch || e.touches.length !== 2) return;
+    if(e.cancelable) e.preventDefault();
+    const ratio = distance(e.touches) / pinch.dist;
+    const next = Math.min(READER_FONT_MAX, Math.max(READER_FONT_MIN, Math.round(pinch.font * ratio)));
+    if(next === reader.settings.fontSize) return;
+    reader.settings.fontSize = next;
+    if(!raf) raf = requestAnimationFrame(applyLive);
+  }, {passive:false});
+  const finish = ()=>{
+    if(!pinch) return;
+    const anchor = pinch;
+    pinch = null;
+    readerSaveSettings();
+    readerApplySettings();
+    readerScheduleReflow();
+    setTimeout(()=>{ if(reader.on) readerScrollTo(anchor.page, anchor.frac, {build:false}); }, 0);
+  };
+  scroll.addEventListener("touchend", finish, {passive:true});
+  scroll.addEventListener("touchcancel", finish, {passive:true});
+  /* Trackpad pinch and Ctrl+wheel on desktop */
+  scroll.addEventListener("wheel", e=>{
+    if(!reader.on || !e.ctrlKey) return;
+    e.preventDefault();
+    readerStepFont(e.deltaY < 0 ? 1 : -1);
+  }, {passive:false});
+  reader._zoomAttached = true;
+}
+
 /* --- reading mode click-to-fullscreen (single tap on content area) --- */
 function readerAttachFullscreenTap(){
   const scroll = document.getElementById("rdScroll");
