@@ -87,24 +87,6 @@ body.t2p-open{overflow:hidden}
   margin:0;overflow-wrap:anywhere;
 }
 .t2p-hint code{font-family:inherit;color:var(--muted);background:var(--surface);padding:0 3px;border-radius:3px}
-.t2p-ai-row{
-  display:flex;align-items:flex-start;gap:9px;margin-top:2px;padding:9px 10px;
-  border:1px solid var(--border);border-radius:8px;background:var(--bg-soft);
-  cursor:pointer;transition:border-color .12s,background-color .12s;
-}
-.t2p-ai-row:hover{border-color:var(--border-strong)}
-.t2p-ai-row:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
-.t2p-ai-row input{
-  width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;accent-color:var(--accent);
-}
-.t2p-ai-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-.t2p-ai-title{font-size:12px;font-weight:500;color:var(--text);line-height:1.3}
-.t2p-ai-title .t2p-ai-tag{
-  margin-left:6px;padding:1px 5px;border:1px solid var(--border-strong);border-radius:99px;
-  font-family:var(--font-mono);font-size:8.5px;font-weight:400;color:var(--muted2);
-  text-transform:uppercase;letter-spacing:.04em;vertical-align:1px;
-}
-.t2p-ai-hint{font-family:var(--font-mono);font-size:9px;line-height:1.5;color:var(--muted2)}
 .t2p-file-row{display:flex;align-items:center;gap:8px;margin-top:2px}
 .t2p-file-row label{
   flex:0 0 auto;font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);

@@ -15,7 +15,7 @@ export interface KnowledgeChunk {
   source: string;
 }
 
-export const KNOWLEDGE_VERSION = "100d07dae9d1";
+export const KNOWLEDGE_VERSION = "9631fe77a097";
 export const KNOWLEDGE_CHUNK_COUNT = 175;
 
 export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
@@ -438,7 +438,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Text to PDF",
     "status": "verified",
     "keywords": [],
-    "text": "Text to PDF\n\nUpload panels include a Text to PDF helper: paste exam-paper or notes text, preview it, then download or save the generated PDF into Notes or Test Papers. The generator parses HTML-like/Markdown formatting safely (never executes it), recognises exam structure (institution, title, meta pairs, sections, questions, options, lists, tables), and lays out A4 pages with pdf-lib and embedded Noto fonts, so Sanskrit/Devanagari is preserved.\n\nThe Smart structure (AI) toggle sends the pasted text to the `structure-text` Edge Function (OpenRouter, model set by `STRUCTURE_TEXT_MODEL`, default `z-ai/glm-5.3:free`, with an automatic fallback model). The AI only classifies blocks (heading, section, question, options, table, paragraph); the deterministic layout engine still positions everything. AI output is validated against the source text (word overlap and length ratio), cached by text hash for the session, and if the AI is unavailable or fails validation the built-in heuristic formatter is used automatically.",
+    "text": "Text to PDF\n\nUpload panels include a Text to PDF helper: paste exam-paper or notes text, preview it, then download or save the generated PDF into Notes or Test Papers. The generator parses HTML-like/Markdown formatting safely (never executes it), recognises exam structure (institution, title, meta pairs, sections, questions, options, lists, tables), and lays out A4 pages with pdf-lib and embedded Noto fonts, so Sanskrit/Devanagari is preserved.\n\nBlocks can also be marked by hand with a symbol on both sides of a line: `=== chapter ===` becomes a chapter heading (h1, centred), `== section ==` a section heading (h2), `= sub-heading =` a sub-heading (h3), and `~ shloka ~` a shloka (centred italic verse style). The markers are stripped from the output text and the content keeps its original styling. Normal Markdown (`#`, `>`, lists, tables) and HTML tags still work alongside them.",
     "source": "knowledge/classhub/04-notes.md"
   },
   {
