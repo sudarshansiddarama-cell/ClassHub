@@ -399,15 +399,39 @@
         out.push(line);
         continue;
       }
+      /* Flowchart block: [flow] ... [/flow]
+         One node per line; "? " marks a decision and a leading "-> " is
+         optional decoration. Nodes are drawn top to bottom with arrows. */
+      if(/^\s*\[flow\]\s*$/i.test(text)){
+        const nodes = [];
+        let j = i + 1;
+        for(; j < elements.length; j++){
+          if(elements[j].kind !== "line") break;
+          const inner = textOfRuns(elements[j].runs).trim();
+          if(/^\s*\[\/flow\]\s*$/i.test(inner)){ j++; break; }
+          if(!inner) continue;
+          let kind = "process";
+          let label = inner;
+          if(/^\?/.test(label)){ kind = "decision"; label = label.replace(/^\?\s*/, ""); }
+          label = label.replace(/^->\s*/, "").trim();
+          if(label) nodes.push({ kind, text:label });
+        }
+        out.push({ kind:"flow", nodes });
+        i = j - 1;
+        continue;
+      }
       /* Markdown table: header + separator */
       if(i + 1 < elements.length && elements[i+1].kind === "line" && text.includes("|")){
         const nextText = textOfRuns(elements[i+1].runs);
         if(/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(nextText)){
-          const rows = [splitTableRow(text, null)];
           const aligns = splitTableAligns(nextText);
+          const rows = [{
+            header:true,
+            cells:splitTableRow(text, aligns).map(cell=>({ ...cell, header:true }))
+          }];
           let j = i + 2;
           while(j < elements.length && elements[j].kind === "line" && textOfRuns(elements[j].runs).includes("|")){
-            rows.push(splitTableRow(textOfRuns(elements[j].runs), aligns));
+            rows.push({ header:false, cells:splitTableRow(textOfRuns(elements[j].runs), aligns) });
             j++;
           }
           out.push({ kind:"table", rows, markdown:true });
@@ -783,6 +807,11 @@
       if(el.kind === "table"){
         closeQuestion(); listMode = false;
         addBlock({ kind:"table", rows:el.rows });
+        continue;
+      }
+      if(el.kind === "flow"){
+        closeQuestion(); listMode = false;
+        addBlock({ kind:"flow", nodes:el.nodes });
         continue;
       }
       if(el.kind === "list"){
@@ -1365,6 +1394,7 @@
         }
         case "list": return this.drawList(block.items);
         case "table": return this.drawTable(block.rows);
+        case "flow": return this.drawFlow(block.nodes);
         default: return;
       }
     }
@@ -1663,6 +1693,62 @@
         this.drawTableRow(row, layout, 0, Math.max(1, ...row.cells.map(c=>c.lines.length)), row.header);
       });
       this.y -= 6;
+    }
+    drawArrowHead(cx, tipY){
+      this.page.drawLine({ start:{ x:cx - 4, y:tipY + 5 }, end:{ x:cx, y:tipY }, thickness:0.9, color:this.black });
+      this.page.drawLine({ start:{ x:cx + 4, y:tipY + 5 }, end:{ x:cx, y:tipY }, thickness:0.9, color:this.black });
+    }
+    drawFlow(nodes){
+      if(!nodes || !nodes.length) return;
+      const maxW = Math.min(PAGE.contentWidth * .78, 360);
+      const size = 10.5, lineHeight = 14, padX = 12, padY = 8, arrowGap = 18;
+      const cx = PAGE.left + PAGE.contentWidth / 2;
+      const white = this.rgb(1,1,1);
+      let hasPrev = false;
+      this.y -= 6;
+      for(const node of nodes){
+        const text = String(node.text || "").trim();
+        if(!text) continue;
+        const runs = [{ text, bold:false, italic:false, underline:false }];
+        const lines = layoutParagraph(runs, maxW - padX * 2, size, this.fonts);
+        const widest = Math.max(20, ...lines.map(l=>l.width));
+        const w = Math.min(maxW, widest + padX * 2);
+        const h = Math.max(1, lines.length) * lineHeight + padY * 2;
+        const arrow = hasPrev ? arrowGap : 0;
+        const newPage = this.ensureSpace(h + arrow + 4);
+        if(newPage) hasPrev = false;
+        if(hasPrev){
+          const top = this.y;
+          this.page.drawLine({ start:{ x:cx, y:top }, end:{ x:cx, y:top - arrowGap + 4 }, thickness:0.9, color:this.black });
+          this.drawArrowHead(cx, top - arrowGap + 4);
+          this.y -= arrowGap;
+        }
+        const x = cx - w / 2;
+        if(node.kind === "decision"){
+          const dh = h + 8;
+          this.page.drawSvgPath(`M ${w / 2} 0 L ${w} ${dh / 2} L ${w / 2} ${dh} L 0 ${dh / 2} Z`, {
+            x: x, y: this.y, borderColor:this.black, borderWidth:0.9, color: white
+          });
+          lines.forEach((line, idx)=>{
+            const top = this.y - dh / 2 + (idx - (lines.length - 1) / 2) * lineHeight;
+            this.drawLine(line, x + padX, top, w - padX * 2, size, "center", this.black);
+            this.addPageText(line.segments.map(s=>s.text).join(""));
+          });
+          this.y -= dh;
+        }else{
+          this.page.drawRectangle({
+            x, y:this.y - h, width:w, height:h,
+            borderColor:this.black, borderWidth:0.9, color: white
+          });
+          lines.forEach((line, idx)=>{
+            this.drawLine(line, x + padX, this.y - padY - idx * lineHeight, w - padX * 2, size, "center", this.black);
+            this.addPageText(line.segments.map(s=>s.text).join(""));
+          });
+          this.y -= h;
+        }
+        hasPrev = true;
+      }
+      this.y -= 8;
     }
     finalize(){
       this.drawFooter();
@@ -1981,6 +2067,17 @@
     setPreviewEmpty(message || "Choose Update preview to see the formatted pages.");
   }
 
+  function insertAtCursor(textarea, text){
+    if(!textarea) return;
+    const start = Number.isFinite(textarea.selectionStart) ? textarea.selectionStart : textarea.value.length;
+    const end = Number.isFinite(textarea.selectionEnd) ? textarea.selectionEnd : start;
+    textarea.value = textarea.value.slice(0, start) + text + textarea.value.slice(end);
+    const pos = start + text.length;
+    textarea.selectionStart = textarea.selectionEnd = pos;
+    textarea.dispatchEvent(new Event("input"));
+    textarea.focus();
+  }
+
   function updateCount(){
     if(!els.count || !els.source) return;
     const n = els.source.value.length;
@@ -2294,6 +2391,12 @@
             <textarea id="t2pSource" class="t2p-source" spellcheck="false" autocapitalize="sentences" placeholder="Paste your exam paper or notes here…&#10;&#10;HTML tags like <div align=&quot;center&quot;>, <br>, <b>, <i> and Markdown headings, lists and tables are formatted. Nothing is executed."></textarea>
             <p class="t2p-hint">Formatting tags are read, never run. Wording, numbering, Sanskrit and Devanagari are preserved. Use <code>1x6=6</code> or <code>[3]</code> for marks.</p>
             <p class="t2p-hint">Mark blocks with a symbol on both sides: <code>=== chapter ===</code>, <code>== section ==</code>, <code>= sub-heading =</code>, <code>~ shloka ~</code>.</p>
+            <div class="t2p-insert-row">
+              <span class="t2p-pane-label">Insert</span>
+              <button type="button" class="t2p-link" id="t2pInsertTable">Table</button>
+              <button type="button" class="t2p-link" id="t2pInsertFlow">Flowchart</button>
+              <span class="t2p-insert-hint"><code>[flow] … [/flow]</code></span>
+            </div>
             <div class="t2p-file-row">
               <label for="t2pFileName">File name</label>
               <input id="t2pFileName" type="text" inputmode="text" autocomplete="off" value="exam-paper" aria-label="PDF file name">
@@ -2341,6 +2444,8 @@
     els.count = $("t2pCount");
     els.status = $("t2pStatus");
     els.example = $("t2pExample");
+    els.insertTable = $("t2pInsertTable");
+    els.insertFlow = $("t2pInsertFlow");
     els.previewBtn = $("t2pPreviewBtn");
     els.generateBtn = $("t2pGenerate");
     els.downloadBtn = $("t2pDownload");
@@ -2357,6 +2462,10 @@
       switchTab("edit");
       els.source.focus();
     });
+    els.insertTable.addEventListener("click", ()=>insertAtCursor(els.source,
+      "\n| Column 1 | Column 2 |\n| --- | --- |\n| Value 1 | Value 2 |\n"));
+    els.insertFlow.addEventListener("click", ()=>insertAtCursor(els.source,
+      "\n[flow]\nStart\n-> Step 1\n? Decision\n-> Step 2\n[/flow]\n"));
     els.example.addEventListener("click", ()=>{
       if(els.source.value.trim() && !confirm("Replace the current text with the example paper?")) return;
       els.source.value = EXAMPLE_TEXT;
