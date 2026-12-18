@@ -2257,7 +2257,7 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 #pdfViewer.reading .pv-body,
 #pdfViewer.reading .pv-foot{display:none}
 .pv-read{
-  display:none;flex:1;min-height:0;flex-direction:column;
+  display:none;flex:1;min-height:0;flex-direction:column;position:relative;
   background:var(--bg);color:var(--text);
 }
 #pdfViewer.reading .pv-read{display:flex}
@@ -2279,6 +2279,82 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .rd-title{flex:1;min-width:0;text-align:center;font-family:var(--font-mono);font-size:10px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rd-bar{height:3px;background:var(--border);flex-shrink:0}
 .rd-bar i{display:block;height:100%;width:0;background:var(--accent)}
+.rd-nav{
+  display:flex;align-items:center;gap:5px;padding:6px 12px;
+  border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;
+}
+.rd-nav[hidden]{display:none}
+.rd-nav-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  height:30px;padding:0 8px;border-radius:var(--r-md);
+  border:1px solid transparent;background:transparent;color:var(--muted);
+  font-family:var(--font-mono);font-size:9px;font-weight:500;
+  letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;
+  transition:background-color .12s,border-color .12s,color .12s;
+}
+.rd-nav-btn:hover:not(:disabled){color:var(--text);background:var(--surface-hover);border-color:var(--border)}
+.rd-nav-btn:disabled{opacity:.3;cursor:default}
+.rd-nav-btn[aria-busy="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.rd-nav-current{
+  flex:1;min-width:0;display:flex;align-items:center;gap:8px;
+  height:30px;padding:0 9px;border-radius:var(--r-md);
+  border:1px solid transparent;background:transparent;color:var(--text);
+  text-align:left;transition:background-color .12s,border-color .12s;
+}
+.rd-nav-current:hover{background:var(--surface-hover);border-color:var(--border)}
+.rd-nav-current::before{
+  content:"";width:5px;height:5px;border-radius:50%;
+  background:var(--accent);flex-shrink:0;
+}
+.rd-nav-current-text{
+  flex:1;min-width:0;font-family:var(--font-sans);font-size:11.5px;
+  font-weight:500;letter-spacing:-.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.rd-nav-current-page{
+  font-family:var(--font-mono);font-size:9px;color:var(--muted2);
+  flex-shrink:0;
+}
+.rd-nav-clean{color:var(--accent)}
+.rd-nav-clean:hover:not(:disabled){color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.rd-contents{position:absolute;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center}
+.rd-contents[hidden]{display:none}
+.rd-contents-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.48)}
+.rd-contents-panel{
+  position:relative;z-index:1;display:flex;flex-direction:column;
+  width:min(560px,100%);max-height:min(74vh,640px);
+  background:var(--surface);border:1px solid var(--border);border-bottom:0;
+  border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.28);
+  padding-bottom:env(safe-area-inset-bottom);
+  animation:rd-sheet-in .18s ease-out;
+}
+@keyframes rd-sheet-in{from{transform:translateY(20px);opacity:.5}to{transform:none;opacity:1}}
+.rd-contents-head{
+  display:flex;align-items:center;gap:10px;padding:14px 16px 10px;
+  border-bottom:1px solid var(--border);
+}
+.rd-contents-title{flex:1;font-size:14px;font-weight:600;letter-spacing:-.02em}
+.rd-contents-close{
+  width:32px;height:32px;border-radius:8px;display:grid;place-items:center;
+  color:var(--muted);border:1px solid transparent;background:transparent;
+}
+.rd-contents-close:hover{color:var(--text);border-color:var(--border);background:var(--surface-hover)}
+.rd-contents-list{flex:1;min-height:0;overflow:auto;padding:6px 8px 12px;overscroll-behavior:contain}
+.rd-toc-item{
+  display:flex;align-items:baseline;gap:10px;width:100%;text-align:left;
+  padding:9px 10px;border-radius:8px;border:0;background:transparent;color:var(--text);
+  font-family:var(--font-sans);font-size:12.5px;line-height:1.35;
+}
+.rd-toc-item:hover{background:var(--surface-hover)}
+.rd-toc-item[aria-current="true"]{background:var(--accent-soft);color:var(--accent)}
+.rd-toc-item.l2{padding-left:24px;font-size:12px;color:var(--muted)}
+.rd-toc-item.l3{padding-left:38px;font-size:11.5px;color:var(--muted)}
+.rd-toc-item[aria-current="true"].l2,
+.rd-toc-item[aria-current="true"].l3{color:var(--accent)}
+.rd-toc-text{flex:1;min-width:0}
+.rd-toc-page{font-family:var(--font-mono);font-size:9px;color:var(--muted2);flex-shrink:0}
+.rd-contents-empty{padding:24px 18px;text-align:center;font-size:12px;line-height:1.6;color:var(--muted)}
+.rd-contents-foot{padding:8px 14px 12px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:9px;color:var(--muted2)}
 .rd-settings{
   padding:10px 14px 12px;border-bottom:1px solid var(--border);
   background:var(--surface);flex-shrink:0;max-height:44vh;overflow:auto;
@@ -2308,17 +2384,45 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
   font-size:var(--rd-font);line-height:var(--rd-leading);letter-spacing:0;color:var(--text);
   overflow-wrap:break-word;text-rendering:optimizeLegibility;
 }
-.rd-page{min-height:1px}
+.rd-page{min-height:1px;display:flow-root}
 .rd-ph{min-height:900px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:9px;color:var(--muted2)}
 .rd-divider{display:flex;align-items:center;gap:10px;margin:36px 0 26px;font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted2)}
 .rd-divider::before,.rd-divider::after{content:"";height:1px;flex:1;background:var(--border)}
 .rd-page > :first-child{margin-top:0}
-.rd-h1{font-family:var(--font-sans);font-size:1.5em;font-weight:600;letter-spacing:-.025em;line-height:1.25;margin:0 0 .75em;text-wrap:balance;color:var(--text)}
-.rd-h2{font-family:var(--font-sans);font-size:1.2em;font-weight:600;letter-spacing:-.02em;line-height:1.3;margin:1.8em 0 .6em;text-wrap:balance;color:var(--text)}
-.rd-h3{font-family:var(--font-sans);font-size:1.06em;font-weight:600;letter-spacing:-.015em;line-height:1.35;margin:1.6em 0 .5em;text-wrap:balance;color:var(--text)}
-.rd-focus-heading{background:var(--accent-soft);box-shadow:-3px 0 0 var(--accent);border-radius:3px;scroll-margin-top:90px;animation:rd-focus-in 1s ease-out}
+.rd-h1{
+  font-family:var(--font-sans);font-size:1.62em;font-weight:700;
+  letter-spacing:-.03em;line-height:1.22;color:var(--text);
+  margin:2.3em 0 .7em;padding:0 0 .42em;
+  border-bottom:2px solid var(--accent);
+  text-wrap:balance;scroll-margin-top:96px;
+}
+.rd-h2{
+  font-family:var(--font-sans);font-size:1.26em;font-weight:700;
+  letter-spacing:-.022em;line-height:1.3;color:var(--text);
+  margin:2.15em 0 .5em;padding:.08em 0 .08em .62em;
+  border-left:3px solid var(--accent);
+  text-wrap:balance;scroll-margin-top:96px;
+}
+.rd-h3{
+  font-family:var(--font-sans);font-size:.98em;font-weight:600;
+  letter-spacing:.045em;line-height:1.45;color:var(--text);
+  text-transform:uppercase;
+  margin:1.75em 0 .42em;padding:.05em 0 .05em .62em;
+  border-left:2px solid var(--border-strong);
+  text-wrap:balance;scroll-margin-top:96px;
+}
+.rd-h1 + .rd-h2,.rd-h1 + .rd-h3,.rd-h2 + .rd-h3{margin-top:.85em}
+.rd-h1 + .rd-p,.rd-h2 + .rd-p,.rd-h3 + .rd-p,
+.rd-h1 + .rd-li,.rd-h2 + .rd-li,.rd-h3 + .rd-li{margin-top:0}
+.rd-focus-heading{
+  background:var(--accent-soft);border-radius:4px;
+  box-shadow:0 0 0 4px var(--accent-soft);
+  animation:rd-focus-in 1s ease-out;
+}
 @keyframes rd-focus-in{0%{background:var(--accent);color:var(--accent-ink)}100%{background:var(--accent-soft);color:var(--text)}}
-.rd-p{margin:0 0 1.1em}
+.rd-heading-flash{animation:rd-heading-flash 1.4s ease-out}
+@keyframes rd-heading-flash{0%{background:var(--accent);color:var(--accent-ink)}100%{background:transparent;color:inherit}}
+.rd-p{margin:0 0 1.1em;text-wrap:pretty}
 .rd-p:last-child{margin-bottom:0}
 .rd-li{padding-left:1.5em;text-indent:-1.5em;margin-bottom:.6em}
 .rd-fig{margin:1.4em 0}
@@ -2352,7 +2456,13 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 #rdCol mark.hl-text{background:var(--accent);color:var(--accent-ink);border-radius:2px;padding:0 2px}
 @media (max-width:640px){
   .rd-col{padding:24px 18px 80px}
-  .rd-h1{font-size:1.4em}
+  .rd-h1{font-size:1.44em;margin-top:2em}
+  .rd-h2{font-size:1.18em;margin-top:1.9em}
+  .rd-nav{padding:5px 8px;gap:3px}
+  .rd-nav-btn{padding:0 7px}
+  .rd-nav-btn .rd-nav-btn-text{display:none}
+  .rd-nav-current{padding:0 7px}
+  .rd-nav-current-text{font-size:11px}
   .rd-head{padding-left:8px;padding-right:8px}
   .rd-settings{padding:8px 10px 10px}
   .rd-set-row{grid-template-columns:72px minmax(0,1fr);gap:8px}
@@ -3594,6 +3704,9 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
   <symbol id="i-report" viewBox="0 0 24 24"><path d="M12 2c-3.2 0-6 2.2-6 5s3 5 6 5 6-2.2 6-5-2.8-5-6-5zm2 17H4v-2h10zm-2-5l-4 4 2 2 4-4"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01" stroke-width="2.6"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></symbol>
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h7M17 8h3M4 16h3M13 16h7"/><circle cx="14" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></symbol>
@@ -4418,6 +4531,20 @@ Q: Next question... Ans: A
       <button class="pv-btn" type="button" id="rdSizeBtn" onclick="readerToggleSettings()" aria-expanded="false" aria-controls="rdSettings" aria-label="Reading settings">Aa</button>
     </div>
     <div class="rd-bar" id="rdBarWrap" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="rdBar"></i></div>
+    <div class="rd-nav" id="rdNav" hidden>
+      <button class="rd-nav-btn" type="button" id="rdContentsBtn" onclick="readerOpenContents()" aria-label="Open contents">
+        <svg class="ic ic-sm"><use href="#i-list"/></svg><span class="rd-nav-btn-text">Contents</span>
+      </button>
+      <button class="rd-nav-current" type="button" id="rdCurrentHeading" onclick="readerOpenContents()" aria-label="Current section — open contents">
+        <span class="rd-nav-current-text" id="rdCurrentText">Page 1</span>
+        <span class="rd-nav-current-page" id="rdCurrentPage"></span>
+      </button>
+      <button class="rd-nav-btn" type="button" id="rdPrevHeading" onclick="readerHeadingStep(-1)" aria-label="Previous heading" title="Previous heading"><svg class="ic ic-sm"><use href="#i-up"/></svg></button>
+      <button class="rd-nav-btn" type="button" id="rdNextHeading" onclick="readerHeadingStep(1)" aria-label="Next heading" title="Next heading"><svg class="ic ic-sm"><use href="#i-down"/></svg></button>
+      <button class="rd-nav-btn rd-nav-clean" type="button" id="rdEnhanceBtn" onclick="readerEnhanceCurrentPage()" aria-label="Clean up this page and improve its headings" title="Clean up this page and improve its headings">
+        <svg class="ic ic-sm"><use href="#i-spark"/></svg><span class="rd-nav-btn-text" id="rdEnhanceLabel">Clean up</span>
+      </button>
+    </div>
     <div class="rd-settings" id="rdSettings" hidden>
       <div class="rd-settings-inner">
         <div class="rd-set-row">
@@ -4456,6 +4583,17 @@ Q: Next question... Ans: A
     </div>
     <div class="rd-scroll" id="rdScroll">
       <div class="rd-col" id="rdCol"></div>
+    </div>
+    <div class="rd-contents" id="rdContents" hidden>
+      <div class="rd-contents-backdrop" onclick="readerCloseContents()"></div>
+      <div class="rd-contents-panel" role="dialog" aria-modal="true" aria-labelledby="rdContentsTitle">
+        <div class="rd-contents-head">
+          <h2 class="rd-contents-title" id="rdContentsTitle">Contents</h2>
+          <button class="rd-contents-close" type="button" onclick="readerCloseContents()" aria-label="Close contents"><svg class="ic ic-sm"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="rd-contents-list" id="rdContentsList"></div>
+        <div class="rd-contents-foot" id="rdContentsFoot"></div>
+      </div>
     </div>
     <div class="rd-foot">
       <button class="pv-btn" type="button" onclick="readerGo(-1)" aria-label="Previous page"><svg class="ic ic-sm"><use href="#i-left"/></svg></button>
@@ -6949,8 +7087,10 @@ async function loadPdfFormatRow(pdfId, url, withText){
     return null;
   }
 }
-async function formatPdfPage(pdfId, page){
-  const key = pdfId + ":" + page;
+async function formatPdfPage(pdfId, page, options){
+  options = options || {};
+  const force = options.force === true;
+  const key = pdfId + ":" + page + (force ? ":force" : "");
   if(pdfFormatInFlight.has(key)) return pdfFormatInFlight.get(key);
   const promise = (async()=>{
     const {data:sessionData,error:sessionError} = await db.auth.getSession();
@@ -6960,7 +7100,7 @@ async function formatPdfPage(pdfId, page){
     const response = await fetch(PDF_FORMAT_ENDPOINT,{
       method:"POST",
       headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
-      body:JSON.stringify({pdfId,page})
+      body:JSON.stringify(force ? {pdfId,page,force:true} : {pdfId,page})
     });
     const data = await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(data.error || ("AI formatting failed ("+response.status+")"));
@@ -7200,7 +7340,7 @@ async function quickMapPdfTopics(pdfId, subject, options){
   return {ok:true,mode:"quick",pdfId,subject,totalPages,topicsTotal:topics.length,topicsMapped};
 }
 
-function readerParseFormattedPage(text){
+function readerParseFormattedPage(text, page){
   const blocks = [];
   const lines = String(text||"").replace(/\r\n/g,"\n").split("\n");
   let paragraph = [];
@@ -7222,6 +7362,42 @@ function readerParseFormattedPage(text){
     paragraph.push(line);
   }
   flush();
+  /* Ignore headings the AI created for multiple-choice options. */
+  for(const block of blocks){
+    if(block.type !== "h") continue;
+    const value = String(block.text || "").trim();
+    if(/^[A-Da-d][.)]\s+\S/.test(value)){
+      block.type = "list";
+      block.text = "• " + value;
+    }
+  }
+  /* Some older cached pages mark question numbers as "## 21" and leave the
+     question text as the next paragraph. Merge those into one list item so
+     they do not appear as section headings. */
+  for(let i=0;i<blocks.length;i++){
+    const block = blocks[i];
+    if(!block || (block.type !== "h" && block.type !== "p")) continue;
+    if(!/^\d+[.)]?$/.test(String(block.text || "").trim())) continue;
+    const label = String(block.text).trim().replace(/[.)]$/, "");
+    const next = blocks[i + 1];
+    if(next && next.type === "p" && !/^\d+[.)]?$/.test(String(next.text || "").trim())){
+      blocks[i] = {type:"list", text: label + ". " + next.text};
+      blocks.splice(i + 1, 1);
+      continue;
+    }
+    if(block.type === "h") blocks[i] = {type:"p", text:block.text};
+  }
+  /* The AI usually marks headings, but when it misses one we still promote
+     short standalone lines that match the PDF outline or a clear heading
+     pattern. Ordinary sentences are left alone. */
+  if(page){
+    for(let i=0;i<blocks.length;i++){
+      const block = blocks[i];
+      if(block.type !== "p") continue;
+      const level = readerLooksLikeStandaloneHeading(block.text, page);
+      if(level) blocks[i] = {type:"h", level:level, text:block.text};
+    }
+  }
   return blocks;
 }
 
@@ -7275,7 +7451,10 @@ function readerPumpFormatQueue(){
       if(!result || !result.text) return;
       if(viewer.pdfId !== job.pdfId) return;
       if(!viewer.formattedPages) viewer.formattedPages = {};
-      viewer.formattedPages[String(job.n)] = result.text;
+      if(viewer.formattedPages[String(job.n)] !== result.text){
+        viewer.formattedPages[String(job.n)] = result.text;
+        readerScheduleFormattedHeadings();
+      }
       readerSwapFormattedPage(job.n);
     }).catch(error=>{
       console.warn("AI format page " + job.n + " failed:", error.message);
@@ -7304,7 +7483,10 @@ function viewerApplyFormatRow(row){
   }else if(!viewer.formattedPages){
     viewer.formattedPages = {};
   }
-  if(reader.on) readerSwapFormattedPage(reader.page);
+  if(reader.on){
+    readerSwapFormattedPage(reader.page);
+    readerScheduleFormattedHeadings();
+  }
 }
 
 function lockBodyScroll(on){ document.body.style.overflow = on ? "hidden" : ""; }
@@ -8369,7 +8551,18 @@ const reader = {
   scrollRaf:0, saveTimer:0, reflowTimer:0,
   originalPages:new Set(),  // pages where user toggled "show original"
   themeObserver:null,       // watches global theme changes
-  lastObservedPage:0        // for observer refresh throttling
+  lastObservedPage:0,       // for observer refresh throttling
+  outline:[],               // PDF bookmarks: {text, page, level, order}
+  outlineKey:"",            // book URL the outline belongs to
+  outlineByPage:new Map(),  // page -> outline entries, for heading hints
+  headings:new Map(),       // page -> headings found while building that page
+  textHeadings:[],          // headings found in cached AI-formatted pages
+  textHeadingsKey:"",       // book key for textHeadings
+  headingTargetsCache:null, // merged outline + detected headings
+  formattedHeadingsTimer:0,
+  outlineLoading:false,
+  contentsOpen:false,
+  enhanceBusy:false
 };
 
 /* --- per-book position, remembered across sessions --- */
@@ -8517,7 +8710,7 @@ async function readerBuildPageJob(n, s){
        scans and Sanskrit pages keep the layout-aware raw extraction. */
     const canUseFormatted = !hasCrop && !autoOriginal && !readerBlocksAreDevanagari(rawBlocks);
     const formatted = readerFormattedTextFor(n);
-    const parsedFormatted = canUseFormatted && formatted ? readerParseFormattedPage(formatted) : [];
+    const parsedFormatted = canUseFormatted && formatted ? readerParseFormattedPage(formatted, n) : [];
     const formattedUsed = parsedFormatted.length > 0;
     const formattedEmpty = canUseFormatted && !!formatted && !formattedUsed;
     let blocks = formattedUsed ? parsedFormatted : rawBlocks;
@@ -8534,6 +8727,7 @@ async function readerBuildPageJob(n, s){
         blocks.push({type:"note", text:"This page has no readable text layer. Use the PDF view for the original page."});
       }
     }
+    readerRecordPageHeadings(n, blocks);
     for(const b of blocks) frag.appendChild(readerBlockNode(b, n));
     sec.replaceChildren(frag);
     sec.style.minHeight = "";
@@ -8622,6 +8816,16 @@ async function openReadingMode(startPage, options){
   reader.failed.clear();
   reader.originalPages.clear();
   reader.sections = [];
+  reader.headings.clear();
+  reader.headingTargetsCache = null;
+  reader.contentsOpen = false;
+  const contentsSheet = document.getElementById("rdContents");
+  if(contentsSheet) contentsSheet.hidden = true;
+  if(reader.outlineKey !== (viewer.url || "")){
+    reader.outline = [];
+    reader.outlineKey = "";
+    reader.outlineByPage = new Map();
+  }
   readerStartSession();
   readerRequestFormat(targetPage);
 
@@ -8668,6 +8872,9 @@ async function openReadingMode(startPage, options){
 
     scroll.removeEventListener("scroll", readerOnScroll);
     scroll.addEventListener("scroll", readerOnScroll, {passive:true});
+    readerRefreshFormattedHeadings();
+    readerUpdateHeadingNav();
+    readerLoadOutline();
     readerRefreshObservers();
     readerAttachFullscreenTap();
     updateReaderChrome();
@@ -8726,6 +8933,12 @@ function closeReadingMode(skipViewerSync){
   reader.failed.clear();
   reader.originalPages.clear();
   reader.sections = [];
+  reader.headings.clear();
+  reader.headingTargetsCache = null;
+  reader.contentsOpen = false;
+  clearTimeout(reader.formattedHeadingsTimer);
+  const contents = document.getElementById("rdContents");
+  if(contents) contents.hidden = true;
   readerToggleSettings(false);
   const pane = document.getElementById("pvRead");
   if(pane) pane.classList.remove("rd-fullscreen");
@@ -8899,6 +9112,7 @@ function readerUpdateProgress(){
   if(label) label.textContent = pct + "%";
   const wrap = document.getElementById("rdBarWrap");
   if(wrap) wrap.setAttribute("aria-valuenow", String(pct));
+  readerUpdateHeadingNav();
 }
 function readerOnScroll(){
   if(!reader.on || reader.scrollRaf) return;
@@ -9314,7 +9528,9 @@ async function readerExtractPage(pg, n, gen){
   let bodyCount = 0;
   for(const [s,c] of sizeCounts){ if(c > bodyCount){ bodySize = s; bodyCount = c; } }
 
-  for(const ln of pageLines){
+  for(let li=0; li<pageLines.length; li++){
+    const ln = pageLines[li];
+    const nextLine = pageLines[li + 1] || null;
     const text = ln.text;
     const damaged = text.indexOf("\u0000") >= 0 || text.indexOf("\uFFFD") >= 0 || /[\uE000-\uF8FF]/.test(text);
     const prevBlock = blocks[blocks.length-1];
@@ -9322,8 +9538,29 @@ async function readerExtractPage(pg, n, gen){
     const listMatch = /^(\d+[).]\s|•\s|[-–]\s)/.test(text);
     const bullet = /^(\d+[).]\s|•\s)/.test(text);
     const isBold = !!ln.bold;
-    const isLarger = ln.size > bodySize * 1.18;
-    const isHeading = !listMatch && (isBold || isLarger) && text.length <= 92 && !/[.;।]$/.test(text);
+    const isLarger = ln.size > bodySize * 1.18 || (ln.size > bodySize + 1.4 && ln.size > bodySize * 1.08);
+    const allCaps = readerIsAllCaps(text);
+    const outlineLevel = readerOutlineLevelFor(n, text);
+    const multiNumber = readerNumberedHeading(text);
+    const singleNumber = /^\d+[.)]\s+\S/.test(text);
+    const keywordHeading = /^(chapter|unit|part|section|appendix|lesson|topic|अध्याय|प्रकरण|इकाई|पाठ)\b/i.test(text);
+    const devCount = readerDevCount(text);
+    const gapAbove = prevLine ? ln.y - prevLine.y : Infinity;
+    const gapBelow = nextLine ? nextLine.y - ln.y : Infinity;
+    const isolated = !listMatch && text.length <= 72 && readerWordCount(text) <= 9 &&
+      devCount === 0 && (gapAbove > pitch * 1.45 || gapBelow > pitch * 1.45);
+    const numberedHeading = !!multiNumber ||
+      (singleNumber && (isBold || isLarger || !!outlineLevel || keywordHeading ||
+        (gapAbove > pitch * 1.4 && readerWordCount(text) <= 10)));
+    const afterHeading = !!(prevBlock && prevBlock.type === "h" && text.length <= 80 &&
+      readerWordCount(text) <= 10 && devCount === 0 &&
+      /^[A-Z\u0900-\u097F]/.test(text) && !/[.;,।?!]$/.test(text));
+    const headingSignal = isBold || isLarger || !!outlineLevel || allCaps || numberedHeading ||
+      keywordHeading || isolated || afterHeading;
+    const isHeading = !visual && headingSignal && text.length <= 100 &&
+      !/[.;,।?!]$/.test(text) &&
+      !(listMatch && !numberedHeading) &&
+      !(devCount > 0 && !isBold && !isLarger && !outlineLevel && !numberedHeading && !keywordHeading);
     const startsNew = !!(prevLine && prevLine.x1 < shortCut);
     prevLine = ln;
 
@@ -9353,8 +9590,13 @@ async function readerExtractPage(pg, n, gen){
 
     if(isHeading){
       let level = 3;
-      if(n === 1 && ln.y < 130 && !/^\d+\.\d+\./.test(text)) level = 1;
-      else if(/^\d+\.\d+\./.test(text) || text === text.toUpperCase()) level = 2;
+      if(outlineLevel) level = outlineLevel;
+      else if(keywordHeading) level = 1;
+      else if(multiNumber) level = multiNumber;
+      else if(afterHeading && prevBlock && prevBlock.type === "h") level = Math.min(3, (prevBlock.level || 2) + 1);
+      else if(n === 1 && ln.y < 130) level = 1;
+      else if(allCaps || (isLarger && ln.size > bodySize * 1.35)) level = 2;
+      else if(singleNumber && (isBold || isLarger)) level = 2;
       blocks.push({type:"h", level:level, text:text, lastY:ln.y});
       cur = null;
       continue;
@@ -9436,6 +9678,495 @@ function readerFixDevanagari(text){
 function readerDevCount(text){
   const m = text.match(/[\u0900-\u0963\u0966-\u097F]/g);
   return m ? m.length : 0;
+}
+function readerWordCount(text){
+  return (String(text || "").trim().match(/\S+/g) || []).length;
+}
+function readerIsAllCaps(text){
+  const s = String(text || "");
+  if(s.length > 96) return false;
+  const letters = s.match(/[A-Za-z]/g);
+  if(!letters || letters.length < 3) return false;
+  const upper = s.match(/[A-Z]/g) || [];
+  return upper.length / letters.length >= .85;
+}
+function readerNormHeading(text){
+  return String(text || "")
+    .toLowerCase()
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/^\s*(?:\d+(?:\.\d+)*[.)]?|[ivxlcdm]+[.)])\s+/i, "")
+    .replace(/[^a-z0-9\u0900-\u097F]+/g, " ")
+    .trim();
+}
+function readerNumberedHeading(text){
+  const m = String(text || "").trim().match(/^(\d+(?:\.\d+)+)[.)]?\s+\S/);
+  return m ? Math.min(3, m[1].split(".").length) : 0;
+}
+function readerOutlineLevelFor(page, text){
+  const entries = reader.outlineByPage.get(page);
+  if(!entries || !entries.length) return 0;
+  const norm = readerNormHeading(text);
+  if(!norm) return 0;
+  let best = 0, bestLen = 0;
+  for(const entry of entries){
+    const other = readerNormHeading(entry.text);
+    if(!other) continue;
+    if(norm === other) return entry.level;
+    if(norm.length >= 6 && other.length >= 6 && (norm.includes(other) || other.includes(norm))){
+      const len = Math.min(norm.length, other.length);
+      if(len > bestLen){ best = entry.level; bestLen = len; }
+    }
+  }
+  return best;
+}
+function readerHeadingLevelFromText(text, options){
+  options = options || {};
+  if(options.outline) return options.outline;
+  if(/^(chapter|unit|part|appendix|lesson|अध्याय|प्रकरण|इकाई|पाठ)\b/i.test(text)) return 1;
+  const multi = readerNumberedHeading(text);
+  if(multi) return multi;
+  if(options.caps) return 2;
+  return 3;
+}
+function readerLooksLikeStandaloneHeading(text, page){
+  const s = String(text || "").replace(/\s+/g, " ").trim();
+  if(!s || s.length > 100) return 0;
+  if(/[.;,।?!:]$/.test(s)) return 0;
+  if(/^[-*•]\s/.test(s)) return 0;
+  if(readerWordCount(s) > 14) return 0;
+  const outline = readerOutlineLevelFor(page, s);
+  if(outline) return outline;
+  const numbered = readerNumberedHeading(s);
+  if(numbered) return numbered;
+  if(/^(chapter|unit|part|section|appendix|lesson|topic|अध्याय|प्रकरण|इकाई|पाठ)\b/i.test(s)) return 1;
+  if(readerIsAllCaps(s)) return 2;
+  return 0;
+}
+
+/* --- outline, detected headings, and contents navigation --- */
+async function readerLoadOutline(){
+  if(!reader.on || !viewer.pdf) return [];
+  const key = viewer.url || "";
+  if(!key) return [];
+  if(reader.outlineKey === key) return reader.outline;
+  if(reader._outlinePromise) return reader._outlinePromise;
+  reader.outlineLoading = true;
+  const promise = (async()=>{
+    let raw = null;
+    try{ raw = await viewer.pdf.getOutline(); }catch(e){}
+    if(!Array.isArray(raw) || !raw.length) return [];
+    const out = [];
+    const walk = async (items, level)=>{
+      for(const item of items){
+        if(!item) continue;
+        let page = 0;
+        try{
+          let dest = item.dest;
+          if(typeof dest === "string") dest = await viewer.pdf.getDestination(dest);
+          if(Array.isArray(dest) && dest.length){
+            const ref = dest[0];
+            if(ref && typeof ref === "object" && Number.isFinite(Number(ref.num))) page = Number(ref.num) + 1;
+            else if(Number.isInteger(ref)) page = ref + 1;
+          }
+        }catch(e){ page = 0; }
+        const title = String(item.title || "").replace(/\s+/g, " ").trim();
+        if(title && page >= 1 && page <= reader.total){
+          out.push({text:title, page:page, level:Math.min(3, Math.max(1, level))});
+        }
+        if(Array.isArray(item.items) && item.items.length){
+          await walk(item.items, level + 1);
+        }
+      }
+    };
+    await walk(raw, 1);
+    return out;
+  })();
+  reader._outlinePromise = promise;
+  try{
+    const out = await promise;
+    if(viewer.url === key){
+      reader.outline = out;
+      reader.outlineKey = key;
+      reader.outlineByPage = new Map();
+      for(const entry of out){
+        if(!reader.outlineByPage.has(entry.page)) reader.outlineByPage.set(entry.page, []);
+        const list = reader.outlineByPage.get(entry.page);
+        entry.order = list.length;
+        list.push(entry);
+      }
+      reader.headingTargetsCache = null;
+      readerUpdateHeadingNav();
+      if(reader.contentsOpen) readerRenderContents();
+    }
+    return out;
+  }finally{
+    reader._outlinePromise = null;
+    reader.outlineLoading = false;
+  }
+}
+function readerCollectFormattedHeadings(){
+  const pages = viewer.formattedPages;
+  const out = [];
+  if(!pages || typeof pages !== "object") return out;
+  for(const key of Object.keys(pages)){
+    const page = Number(key);
+    if(!Number.isFinite(page) || page < 1 || page > reader.total) continue;
+    const text = pages[key];
+    if(typeof text !== "string") continue;
+    const lines = text.replace(/\r\n/g, "\n").split("\n");
+    let order = 0;
+    for(const raw of lines){
+      const line = raw.trim();
+      if(!line) continue;
+      const match = line.match(/^(#{1,6})\s+(.+)$/);
+      if(match){
+        const heading = match[2].trim();
+        if(/^\d+[.)]?$/.test(heading)){ order++; continue; }
+        if(/^[A-Da-d][.)]\s+\S/.test(heading)){ order++; continue; }
+        out.push({
+          text: heading,
+          page: page,
+          level: Math.min(3, match[1].length),
+          order: order
+        });
+      }
+      order++;
+    }
+  }
+  out.sort((a,b)=> a.page - b.page || a.order - b.order);
+  return out;
+}
+function readerRefreshFormattedHeadings(){
+  if(!reader.on) return;
+  reader.textHeadings = readerCollectFormattedHeadings();
+  reader.headingTargetsCache = null;
+  readerUpdateHeadingNav();
+  if(reader.contentsOpen) readerRenderContents();
+}
+function readerScheduleFormattedHeadings(){
+  if(!reader.on) return;
+  clearTimeout(reader.formattedHeadingsTimer);
+  reader.formattedHeadingsTimer = setTimeout(readerRefreshFormattedHeadings, 250);
+}
+function readerRecordPageHeadings(page, blocks){
+  const list = [];
+  let order = 0;
+  for(const block of blocks){
+    if(!block || block.type !== "h") continue;
+    const text = String(block.text || "").replace(/\s+/g, " ").trim();
+    if(!text) continue;
+    const anchorId = "rd-h-" + page + "-" + order;
+    block.anchorId = anchorId;
+    list.push({
+      text: text,
+      page: page,
+      level: Math.min(3, Math.max(1, block.level || 3)),
+      order: order,
+      anchorId: anchorId
+    });
+    order++;
+  }
+  if(list.length) reader.headings.set(page, list);
+  else reader.headings.delete(page);
+  reader.headingTargetsCache = null;
+  readerUpdateHeadingNav();
+}
+function readerHeadingTargets(){
+  if(reader.headingTargetsCache) return reader.headingTargetsCache;
+  const candidates = [];
+  for(const entry of reader.outline){
+    candidates.push({text:entry.text, page:entry.page, level:entry.level, order:entry.order || 0, source:"outline", rank:0});
+  }
+  for(const [page, list] of reader.headings){
+    for(const entry of list){
+      candidates.push({text:entry.text, page:page, level:entry.level, order:entry.order, source:"page", rank:1, anchorId:entry.anchorId});
+    }
+  }
+  for(const entry of reader.textHeadings){
+    /* Once a page is built, its DOM headings are authoritative. Cached
+       headings are only a preview for pages the reader has not built. */
+    if(reader.built.has(entry.page)) continue;
+    candidates.push({text:entry.text, page:entry.page, level:entry.level, order:entry.order, source:"cache", rank:2});
+  }
+  candidates.sort((a,b)=> a.page - b.page || a.order - b.order || a.level - b.level || a.rank - b.rank);
+  const out = [];
+  for(const entry of candidates){
+    const norm = readerNormHeading(entry.text);
+    if(!norm) continue;
+    const item = Object.assign({}, entry, {norm:norm});
+    let duplicate = null;
+    for(const existing of out){
+      if(existing.page !== item.page) continue;
+      if(existing.norm === item.norm ||
+         (Math.min(existing.norm.length, item.norm.length) >= 6 &&
+          (existing.norm.includes(item.norm) || item.norm.includes(existing.norm)))){
+        duplicate = existing;
+        break;
+      }
+    }
+    if(!duplicate) out.push(item);
+  }
+  out.sort((a,b)=> a.page - b.page || a.order - b.order || a.level - b.level);
+  reader.headingTargetsCache = out;
+  return out;
+}
+function readerTargetKey(entry){
+  return entry ? entry.page + "|" + (entry.norm || readerNormHeading(entry.text)) : "";
+}
+function readerFindTargetByText(page, text){
+  const norm = readerNormHeading(text);
+  if(!norm) return null;
+  let partial = null;
+  for(const target of readerHeadingTargets()){
+    if(target.page !== page) continue;
+    if(target.norm === norm) return target;
+    if(!partial && Math.min(target.norm.length, norm.length) >= 6 &&
+       (target.norm.includes(norm) || norm.includes(target.norm))) partial = target;
+  }
+  return partial;
+}
+function readerFindHeadingElement(sec, text){
+  if(!sec) return null;
+  const norm = readerNormHeading(text);
+  let partial = null;
+  const headings = sec.querySelectorAll(".rd-h1,.rd-h2,.rd-h3");
+  for(const el of headings){
+    const other = readerNormHeading(el.textContent);
+    if(!other) continue;
+    if(other === norm) return el;
+    if(!partial && Math.min(other.length, norm.length) >= 6 &&
+       (other.includes(norm) || norm.includes(other))) partial = el;
+  }
+  return partial;
+}
+function readerCurrentTarget(targets){
+  targets = targets || readerHeadingTargets();
+  if(!targets.length) return null;
+  if(reader.scroll){
+    const line = reader.scroll.getBoundingClientRect().top + 82;
+    let best = null;
+    const start = Math.max(1, reader.page - 1);
+    const end = Math.min(reader.total, reader.page + 1);
+    for(let page = start; page <= end; page++){
+      const sec = reader.sections[page - 1];
+      if(!sec) continue;
+      const headings = sec.querySelectorAll(".rd-h1,.rd-h2,.rd-h3");
+      for(const el of headings){
+        const rect = el.getBoundingClientRect();
+        if(rect.top <= line && (!best || rect.top > best.top)){
+          best = {page:page, text:el.textContent, top:rect.top};
+        }
+      }
+    }
+    if(best){
+      const found = readerFindTargetByText(best.page, best.text);
+      if(found) return found;
+    }
+  }
+  let previous = null;
+  for(const target of targets){
+    if(target.page < reader.page) previous = target;
+    else break;
+  }
+  if(previous) return previous;
+  return targets.find(target=>target.page === reader.page) || targets[0];
+}
+function readerMarkContentsCurrent(current){
+  if(!reader.contentsOpen) return;
+  const list = document.getElementById("rdContentsList");
+  if(!list) return;
+  const key = readerTargetKey(current);
+  for(const child of list.children){
+    if(!child.dataset || !child.dataset.tocKey) continue;
+    child.setAttribute("aria-current", child.dataset.tocKey === key ? "true" : "false");
+  }
+}
+function readerUpdateHeadingNav(){
+  if(!reader.on) return;
+  const nav = document.getElementById("rdNav");
+  if(!nav) return;
+  const targets = readerHeadingTargets();
+  nav.hidden = targets.length === 0;
+  if(!targets.length) return;
+  const current = readerCurrentTarget(targets);
+  const textEl = document.getElementById("rdCurrentText");
+  const pageEl = document.getElementById("rdCurrentPage");
+  const prevBtn = document.getElementById("rdPrevHeading");
+  const nextBtn = document.getElementById("rdNextHeading");
+  if(textEl) textEl.textContent = current ? current.text : ("Page " + reader.page);
+  if(pageEl) pageEl.textContent = current ? ("p. " + current.page) : "";
+  const idx = current ? targets.indexOf(current) : -1;
+  if(prevBtn) prevBtn.disabled = idx <= 0;
+  if(nextBtn) nextBtn.disabled = idx < 0 || idx >= targets.length - 1;
+  readerMarkContentsCurrent(current);
+}
+function readerScrollToElement(el){
+  if(!reader.scroll || !el) return;
+  const sr = reader.scroll.getBoundingClientRect();
+  const er = el.getBoundingClientRect();
+  reader.scroll.scrollTop = Math.max(0, reader.scroll.scrollTop + er.top - sr.top - 14);
+}
+function readerFlashHeading(el){
+  if(!el) return;
+  el.classList.remove("rd-heading-flash");
+  void el.offsetWidth;
+  el.classList.add("rd-heading-flash");
+  setTimeout(()=>el.classList.remove("rd-heading-flash"), 1500);
+}
+function readerGoToHeading(entry){
+  if(!reader.on || !entry) return;
+  readerCloseContents();
+  const page = Math.min(Math.max(1, entry.page), reader.total);
+  const sec = reader.sections[page - 1];
+  if(sec){
+    const existing = entry.anchorId ? document.getElementById(entry.anchorId) : readerFindHeadingElement(sec, entry.text);
+    if(existing && existing.isConnected){
+      reader.page = page;
+      updateReaderChrome();
+      readerScrollToElement(existing);
+      readerFlashHeading(existing);
+      return;
+    }
+  }
+  readerScrollTo(page, 0);
+  let tries = 0;
+  const focus = ()=>{
+    if(!reader.on || reader.page !== page) return;
+    const section = reader.sections[page - 1];
+    const el = section
+      ? (entry.anchorId ? document.getElementById(entry.anchorId) : readerFindHeadingElement(section, entry.text))
+      : null;
+    if(el && el.isConnected){
+      readerScrollToElement(el);
+      readerFlashHeading(el);
+      updateReaderChrome();
+      return;
+    }
+    if(++tries < 12) setTimeout(focus, 220);
+  };
+  setTimeout(focus, 120);
+}
+function readerHeadingStep(delta){
+  if(!reader.on) return;
+  const targets = readerHeadingTargets();
+  if(!targets.length){ showToast("No headings found in this book yet"); return; }
+  const current = readerCurrentTarget(targets);
+  const idx = current ? targets.indexOf(current) : -1;
+  let next;
+  if(delta > 0) next = idx < 0 ? 0 : idx + 1;
+  else next = idx < 0 ? targets.length - 1 : idx - 1;
+  if(next < 0){ showToast("Already at the first heading"); return; }
+  if(next >= targets.length){ showToast("Already at the last heading"); return; }
+  readerGoToHeading(targets[next]);
+}
+function readerOpenContents(){
+  if(!reader.on) return;
+  const sheet = document.getElementById("rdContents");
+  if(!sheet) return;
+  reader.contentsOpen = true;
+  sheet.hidden = false;
+  readerRenderContents();
+  setTimeout(()=>document.querySelector("#rdContents .rd-contents-close")?.focus(), 0);
+}
+function readerCloseContents(){
+  const sheet = document.getElementById("rdContents");
+  const hadFocus = !!(sheet && sheet.contains(document.activeElement));
+  if(sheet) sheet.hidden = true;
+  reader.contentsOpen = false;
+  if(hadFocus){
+    const btn = document.getElementById("rdContentsBtn");
+    if(btn) btn.focus();
+  }
+}
+function readerRenderContents(){
+  const list = document.getElementById("rdContentsList");
+  const foot = document.getElementById("rdContentsFoot");
+  if(!list) return;
+  const targets = readerHeadingTargets();
+  const current = readerCurrentTarget(targets);
+  const currentKey = readerTargetKey(current);
+  list.replaceChildren();
+  if(!targets.length){
+    const message = (reader.outlineLoading || reader._outlinePromise)
+      ? "Loading contents…"
+      : "No headings found yet. Bookmarks and headings appear as pages load. Use Clean up on a page to improve its headings.";
+    list.appendChild(makeElement("div","rd-contents-empty", message));
+  }else{
+    const frag = document.createDocumentFragment();
+    for(const entry of targets){
+      const key = readerTargetKey(entry);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rd-toc-item l" + Math.min(3, Math.max(1, entry.level || 3));
+      btn.dataset.tocKey = key;
+      btn.setAttribute("aria-current", key === currentKey ? "true" : "false");
+      btn.appendChild(makeElement("span","rd-toc-text", entry.text));
+      btn.appendChild(makeElement("span","rd-toc-page", "p. " + entry.page));
+      btn.addEventListener("click", ()=>readerGoToHeading(entry));
+      frag.appendChild(btn);
+    }
+    list.appendChild(frag);
+    if(currentKey){
+      for(const child of list.children){
+        if(child.dataset && child.dataset.tocKey === currentKey){
+          child.scrollIntoView({block:"nearest"});
+          break;
+        }
+      }
+    }
+  }
+  if(foot){
+    foot.textContent = targets.length
+      ? targets.length + " headings · " + reader.total + " pages"
+      : reader.total + " pages";
+  }
+}
+async function readerEnhanceCurrentPage(){
+  if(!reader.on || reader.enhanceBusy) return;
+  const page = reader.page;
+  const pdfId = viewer.pdfId;
+  if(!pdfId){ showToast("Clean up works for books saved in ClassHub"); return; }
+  const sec = reader.sections[page - 1];
+  if(sec && sec.dataset.original === "page"){
+    showToast("This page has no text layer to clean up");
+    return;
+  }
+  reader.enhanceBusy = true;
+  const btn = document.getElementById("rdEnhanceBtn");
+  const label = document.getElementById("rdEnhanceLabel");
+  if(btn){ btn.disabled = true; btn.setAttribute("aria-busy","true"); }
+  if(label) label.textContent = "Cleaning…";
+  let success = false;
+  try{
+    const result = await formatPdfPage(pdfId, page, {force:true});
+    if(!result || !result.text){
+      showToast("No readable text on this page to clean up");
+      return;
+    }
+    if(!viewer.formattedPages) viewer.formattedPages = {};
+    viewer.formattedPages[String(page)] = result.text;
+    readerScheduleFormattedHeadings();
+    const currentSec = reader.sections[page - 1];
+    if(currentSec && reader.built.has(page)){
+      const frac = readerReadFraction();
+      reader.built.delete(page);
+      await buildReaderPage(page, true, true);
+      if(reader.on && reader.page === page) readerScrollTo(page, frac, {build:false});
+    }
+    const applied = currentSec && currentSec.dataset.formatted === "1";
+    success = true;
+    if(label) label.textContent = "Cleaned";
+    showToast(applied ? "Page cleaned up — headings improved" : "Page cleaned, but this page keeps its original layout");
+    setTimeout(()=>{ if(label) label.textContent = "Clean up"; }, 1800);
+  }catch(error){
+    console.error("Reader clean up:", error);
+    showToast(error.message || "Could not clean up this page");
+  }finally{
+    reader.enhanceBusy = false;
+    if(btn){ btn.disabled = false; btn.removeAttribute("aria-busy"); }
+    if(label && !success) label.textContent = "Clean up";
+  }
 }
 function readerPitch(lines){
   const counts = new Map();
@@ -9563,6 +10294,7 @@ function readerBlockNode(b, n){
   if(b.type === "h"){
     const h = document.createElement(b.level === 1 ? "h1" : (b.level === 2 ? "h2" : "h3"));
     h.className = "rd-h" + b.level;
+    if(b.anchorId) h.id = b.anchorId;
     h.textContent = b.text;
     if(readerFocusIndex(b.text) >= 0) h.classList.add("rd-focus-heading");
     return h;
@@ -9638,6 +10370,7 @@ document.addEventListener("keydown", e=>{
   if(!open) return;
   if(e.key === "Escape"){
     e.preventDefault();
+    if(reader.contentsOpen){ readerCloseContents(); return; }
     const panel = document.getElementById("rdSettings");
     if(panel && !panel.hidden){
       readerToggleSettings(false);

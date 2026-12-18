@@ -82,7 +82,11 @@ Rules:
 - Do not invent missing text. If a word or number is unreadable, keep it as it is.
 - Keep Devanagari text exactly as written; do not transliterate or translate it.
 - Remove repeated page headers, footers, and standalone page numbers only when they are clearly not part of the content.
-- Format the result as clean Markdown: use #, ##, or ### for headings; separate paragraphs with a blank line; use "- " for bullet lists and "1. " for numbered lists.
+- Format the result as clean Markdown: separate paragraphs with a blank line; use "- " for bullet lists and "1. " for numbered lists.
+- Mark every chapter, section, and subsection title on the page as a Markdown heading. Never leave a heading as a plain paragraph.
+- Use "# " for a chapter/unit/part title, "## " or "### " for a main section or subsection, and "#### " only for a deeper level, following the page's own hierarchy.
+- A heading is a short standalone line that names the content below it and does not end with a full stop. Keep the heading text exactly as printed, including any numbering.
+- Do not turn ordinary sentences, list items, table rows, or running page headers into headings.
 - Do not use bold or italic markers, tables, links, or code fences.
 - Return only the cleaned page text. Do not add commentary, notes, or explanations.`;
 
@@ -193,7 +197,7 @@ export default async function handler(req: Request): Promise<Response> {
     return json(500, { error: "AI formatting is not configured." });
   }
 
-  let body: { pdfId?: unknown; page?: unknown };
+  let body: { pdfId?: unknown; page?: unknown; force?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -201,6 +205,7 @@ export default async function handler(req: Request): Promise<Response> {
   }
   const pdfId = Number(body.pdfId);
   const page = Number(body.page);
+  const force = body.force === true;
   if (!Number.isInteger(pdfId) || pdfId <= 0) {
     return json(400, { error: "A valid PDF is required." });
   }
@@ -221,7 +226,7 @@ export default async function handler(req: Request): Promise<Response> {
   if (!pdf) return json(404, { error: "Book not found." });
 
   const cached = pdf.formatted_pages?.[String(page)];
-  if (typeof cached === "string" && cached.trim()) {
+  if (!force && typeof cached === "string" && cached.trim()) {
     return json(200, { page, text: cached, cached: true });
   }
 

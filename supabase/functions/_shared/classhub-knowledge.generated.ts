@@ -15,8 +15,8 @@ export interface KnowledgeChunk {
   source: string;
 }
 
-export const KNOWLEDGE_VERSION = "837a6c26af69";
-export const KNOWLEDGE_CHUNK_COUNT = 173;
+export const KNOWLEDGE_VERSION = "de82dfb1a421";
+export const KNOWLEDGE_CHUNK_COUNT = 174;
 
 export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
   {
@@ -419,6 +419,16 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "status": "verified",
     "keywords": [],
     "text": "Re-scanning older PDFs\n\nA re-scan downloads the existing public PDF, extracts its text again with the current reader, and updates `content_text` plus `rescanned = true`. If no readable text is found, the old text is kept and the student is told. Re-scans are available only for files where `rescanned` is false.",
+    "source": "knowledge/classhub/04-notes.md"
+  },
+  {
+    "id": "notes#reading-mode",
+    "docId": "notes",
+    "docTitle": "Notes section",
+    "title": "Reading mode",
+    "status": "verified",
+    "keywords": [],
+    "text": "Reading mode\n\nThe book icon in the PDF viewer opens a text-first reading mode built from the PDF's own text layer. It keeps its own position per book in `localStorage` (`classhub_reader_positions_v1`) and its text size, line spacing, page width, and light/sepia/dark theme in `classhub_reader_settings_v1` (falling back to the app theme).\n\n- Text is rebuilt page by page. Tables, diagrams, rotated pages, and damaged or Devanagari text pages keep a layout-aware raw view or the original page image; other pages can use AI-cleaned Markdown cached in `pdfs.formatted_pages`.\n- Headings use a strong visual hierarchy: `#`/`##`/`###` have distinct sizes, an accent rule, and larger spacing before a heading than between a heading and its own content.\n- Heading detection uses PDF font size and bold flags, all-caps lines, numbering patterns (`1.2`, `Chapter`, `Unit`, `अध्याय`, etc.), extra vertical gaps, and PDF bookmarks/outline titles.\n- A section bar above the text shows the current heading and page, with previous/next heading buttons and a Contents sheet. Contents combines PDF outline entries, cached AI headings, and headings found on built pages; tapping an entry jumps to that heading.\n- The Clean up button asks the `format-pdf` Edge Function to re-clean the current page with `force: true`, replacing the cached `formatted_pages` entry and improving heading Markdown. The AI prompt requires every chapter/section/subsection title to be marked as a Markdown heading.\n- The original-page toggle, report button, CR edit actions, and Topic Search highlight still apply on top of reading mode.",
     "source": "knowledge/classhub/04-notes.md"
   },
   {

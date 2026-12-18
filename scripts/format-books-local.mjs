@@ -86,7 +86,11 @@ Rules:
 - Do not invent missing text. If a word or number is unreadable, keep it as it is.
 - Keep Devanagari text exactly as written; do not transliterate or translate it.
 - Remove repeated page headers, footers, and standalone page numbers only when they are clearly not part of the content.
-- Format the result as clean Markdown: use #, ##, or ### for headings; separate paragraphs with a blank line; use "- " for bullet lists and "1. " for numbered lists.
+- Format the result as clean Markdown: separate paragraphs with a blank line; use "- " for bullet lists and "1. " for numbered lists.
+- Mark every chapter, section, and subsection title on the page as a Markdown heading. Never leave a heading as a plain paragraph.
+- Use "# " for a chapter/unit/part title, "## " or "### " for a main section or subsection, and "#### " only for a deeper level, following the page's own hierarchy.
+- A heading is a short standalone line that names the content below it and does not end with a full stop. Keep the heading text exactly as printed, including any numbering.
+- Do not turn ordinary sentences, list items, table rows, or running page headers into headings.
 - Do not use bold or italic markers, tables, links, or code fences.
 - Return only the cleaned page text. Do not add commentary, notes, or explanations.`;
 
@@ -170,7 +174,11 @@ function geminiContent(raw) {
       `- Do not invent missing text. If a word or number is unreadable, keep it as it is.\n` +
       `- Keep Devanagari text exactly as written; do not transliterate or translate it.\n` +
       `- Remove repeated page headers, footers, and standalone page numbers only when they are clearly not part of the content.\n` +
-      `- Format the result as clean Markdown: use #, ##, or ### for headings; separate paragraphs with a blank line; use "- " for bullet lists and "1. " for numbered lists.\n` +
+      `- Format the result as clean Markdown: separate paragraphs with a blank line; use "- " for bullet lists and "1. " for numbered lists.\n` +
+      `- Mark every chapter, section, and subsection title on the page as a Markdown heading. Never leave a heading as a plain paragraph.\n` +
+      `- Use "# " for a chapter/unit/part title, "## " or "### " for a main section or subsection, and "#### " only for a deeper level, following the page's own hierarchy.\n` +
+      `- A heading is a short standalone line that names the content below it and does not end with a full stop. Keep the heading text exactly as printed, including any numbering.\n` +
+      `- Do not turn ordinary sentences, list items, table rows, or running page headers into headings.\n` +
       `- Do not use bold or italic markers, tables, links, or code fences.\n` +
       `- Return only the cleaned page text. Do not add commentary, notes, or explanations.\n\n` +
       `Clean and format this page text:\n\n${raw}` }] }],
