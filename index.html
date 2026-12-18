@@ -9631,7 +9631,7 @@ async function readerExtractPage(pg, n, gen){
     else rows.push({y:it.y, items:[it]});
   }
 
-  const pageLines = [];
+  let pageLines = [];
   for(const row of rows){
     row.items.sort((a,b)=>a.x-b.x);
     let text = readerJoinLine(row.items);
@@ -9657,6 +9657,19 @@ async function readerExtractPage(pg, n, gen){
       items: row.items
     });
   }
+  if(!pageLines.length) return {blocks:[], table:false, graphics:graphics, lines:0};
+
+  /* Drop running footers/headers and standalone page numbers near the page
+     edges ("Page 2 of 4", "2", "- 3 -"). Body numbers keep their place. */
+  const edge = Math.max(56, vp.height * 0.07);
+  pageLines = pageLines.filter(ln=>{
+    const nearEdge = ln.y < edge || ln.y > vp.height - edge;
+    if(!nearEdge) return true;
+    const text = ln.text.replace(/\s+/g, " ").trim();
+    if(/^page\s+\d+(\s*(?:of|\/)\s*\d+)?$/i.test(text)) return false;
+    if(/^[-–—\s]*\d{1,4}[-–—\s]*$/.test(text)) return false;
+    return true;
+  });
   if(!pageLines.length) return {blocks:[], table:false, graphics:graphics, lines:0};
 
   const pitch = readerPitch(pageLines);
