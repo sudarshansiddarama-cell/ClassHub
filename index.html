@@ -9572,16 +9572,40 @@ async function readerExtractPage(pg, n, gen){
     boldMap[it.fontName] = bold;
   }
 
-  let imageOps = 0, pathOps = 0;
+  /* Image XObjects on the page, with their positions. Text drawn as images
+     (common for Devanagari fonts without a ToUnicode map) shows up here as
+     wide, short bands, so they can be cropped like verse lines. */
+  const imageBoxes = [];
+  let pathOps = 0;
+  let graphics = false;
   if(opList && pdfjsLib.OPS){
     const ops = pdfjsLib.OPS;
-    for(const fn of opList.fnArray){
-      if(fn === ops.paintImageXObject || fn === ops.paintInlineImage ||
-         fn === ops.paintImageMaskXObject || fn === ops.paintImageXObjectRepeat) imageOps++;
+    let ctm = [1,0,0,1,0,0];
+    const stack = [];
+    const mul = (m,n)=>[
+      m[0]*n[0]+m[2]*n[1], m[1]*n[0]+m[3]*n[1],
+      m[0]*n[2]+m[2]*n[3], m[1]*n[2]+m[3]*n[3],
+      m[0]*n[4]+m[2]*n[5]+m[4], m[1]*n[4]+m[3]*n[5]+m[5]
+    ];
+    for(let i=0;i<opList.fnArray.length;i++){
+      const fn = opList.fnArray[i];
+      const args = opList.argsArray[i];
+      if(fn === ops.save) stack.push(ctm.slice());
+      else if(fn === ops.restore) ctm = stack.pop() || ctm;
+      else if(fn === ops.transform && Array.isArray(args) && args.length === 6) ctm = mul(ctm, args);
       else if(fn === ops.constructPath) pathOps++;
+      else if(fn === ops.paintImageXObject || fn === ops.paintInlineImage ||
+              fn === ops.paintImageMaskXObject || fn === ops.paintImageXObjectRepeat){
+        const xs = [ctm[4], ctm[0]+ctm[4], ctm[2]+ctm[4], ctm[0]+ctm[2]+ctm[4]];
+        const ys = [ctm[5], ctm[1]+ctm[5], ctm[3]+ctm[5], ctm[1]+ctm[3]+ctm[5]];
+        const p1 = pdfjsLib.Util.applyTransform([Math.min(...xs), Math.min(...ys)], vp.transform);
+        const p2 = pdfjsLib.Util.applyTransform([Math.max(...xs), Math.max(...ys)], vp.transform);
+        const x0 = Math.min(p1[0],p2[0]), x1 = Math.max(p1[0],p2[0]);
+        const y0 = Math.min(p1[1],p2[1]), y1 = Math.max(p1[1],p2[1]);
+        if(x1 - x0 > 4 && y1 - y0 > 4) imageBoxes.push({x0, x1, y0, y1});
+      }
     }
   }
-  const graphics = imageOps >= 2 || pathOps >= 80;
 
   const flat = [];
   for(const it of items){
@@ -9653,6 +9677,33 @@ async function readerExtractPage(pg, n, gen){
   let bodySize = 11;
   let bodyCount = 0;
   for(const [s,c] of sizeCounts){ if(c > bodyCount){ bodySize = s; bodyCount = c; } }
+
+  /* Classify image XObjects: wide, short bands are text drawn as an image
+     (show them as verse crops); anything else is a real figure. Merge
+     consecutive bands of the same shloka. */
+  const textImageBands = [];
+  let figureOps = 0;
+  const sortedImages = imageBoxes.slice().sort((a,b)=>a.y0 - b.y0 || a.x0 - b.x0);
+  for(const img of sortedImages){
+    const w = img.x1 - img.x0, h = img.y1 - img.y0;
+    if(h <= bodySize * 2.6 && w >= bodySize * 3 && h >= bodySize * 0.5){
+      textImageBands.push({ x0:img.x0, x1:img.x1, top:img.y0, bottom:img.y1 });
+    }else{
+      figureOps++;
+    }
+  }
+  graphics = figureOps >= 2 || pathOps >= 80;
+  const mergedBands = [];
+  for(const band of textImageBands){
+    const prev = mergedBands[mergedBands.length-1];
+    if(prev && band.top - prev.bottom <= bodySize * 2.2){
+      prev.x0 = Math.min(prev.x0, band.x0);
+      prev.x1 = Math.max(prev.x1, band.x1);
+      prev.bottom = Math.max(prev.bottom, band.bottom);
+    }else{
+      mergedBands.push({ x0:band.x0, x1:band.x1, top:band.top, bottom:band.bottom });
+    }
+  }
 
   for(let li=0; li<pageLines.length; li++){
     const ln = pageLines[li];
@@ -9755,6 +9806,23 @@ async function readerExtractPage(pg, n, gen){
     b.crop = true;
     b.box = readerVerseBox(b);
     b.lastY = b.lines[b.lines.length-1].y;
+  }
+  /* Insert the text-image bands in reading order. */
+  for(const band of mergedBands){
+    const box = {
+      x0: band.x0 - 1, x1: band.x1 + 1,
+      top: band.top - 1, bottom: band.bottom + 1,
+      size: bodySize || 11
+    };
+    const center = (box.top + box.bottom) / 2;
+    let idx = blocks.length;
+    for(let i=0;i<blocks.length;i++){
+      if((blocks[i].lastY || 0) > center){ idx = i; break; }
+    }
+    blocks.splice(idx, 0, {
+      type:"verse", lines:[], text:"", lastY:band.bottom,
+      crop:true, imageBand:true, box:box
+    });
   }
   return {blocks:blocks, table:readerLooksLikeTable(pageLines), graphics:graphics, lines:pageLines.length};
 }
