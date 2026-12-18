@@ -9534,8 +9534,14 @@ async function readerExtractPage(pg, n, gen){
     const nextLine = pageLines[li + 1] || null;
     const text = ln.text;
     const damaged = text.indexOf("\u0000") >= 0 || text.indexOf("\uFFFD") >= 0 || /[\uE000-\uF8FF]/.test(text);
+    /* Shlokas are shown as a crop of the rendered page even when the text
+       layer is intact: plain-text Devanagari loses conjunct shaping. This
+       applies to every note, including ones uploaded earlier. */
+    const devaWords = readerDevCount(text);
+    const devaVerse = !damaged && devaWords >= 6 &&
+      /[\u0964\u0965]/.test(text) && readerWordCount(text) <= 48;
     const prevBlock = blocks[blocks.length-1];
-    const visual = damaged;
+    const visual = damaged || devaVerse;
     const listMatch = /^(\d+[).]\s|•\s|[-–]\s)/.test(text);
     const bullet = /^(\d+[).]\s|•\s)/.test(text);
     const isBold = !!ln.bold;

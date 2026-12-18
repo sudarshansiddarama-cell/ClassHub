@@ -1336,10 +1336,23 @@
           size:11, lineHeight:16, align:"center", force:{bold:true},
           spaceBefore:3, spaceAfter:3
         });
-        case "shloka": return this.drawParagraph(block.runs, {
-          size:10.5, lineHeight:15.5, align:block.align || "center",
-          force:{italic:true}, spaceBefore:3, spaceAfter:7
-        });
+        case "shloka": {
+          if(block.image){
+            const width = Math.min(PAGE.contentWidth, block.imageWidthPt || PAGE.contentWidth);
+            const height = width * (block.imageRatio || 0.2);
+            this.y -= 3;
+            this.ensureSpace(Math.min(this.contentHeight, height + 10));
+            const x = PAGE.left + (PAGE.contentWidth - width) / 2;
+            this.page.drawImage(block.image, { x, y:this.y - height, width, height });
+            this.addPageText(textOfRuns(block.runs));
+            this.y -= height + 7;
+            return;
+          }
+          return this.drawParagraph(block.runs, {
+            size:10.5, lineHeight:15.5, align:block.align || "center",
+            force:{italic:true}, spaceBefore:3, spaceAfter:7
+          });
+        }
         case "marks": return this.drawParagraph(block.runs, {
           size:10.5, lineHeight:14, align:"right", force:{bold:true},
           spaceBefore:2, spaceAfter:5
@@ -1677,6 +1690,70 @@
     return (title || inst || "Examination Paper").trim();
   }
 
+  /* Shlokas are embedded as images, not text: canvas shaping keeps
+     Devanagari conjuncts and matras exactly right, while pdf-lib's simple
+     text layout cannot run the font's shaping tables. */
+  async function embedShlokaImages(pdf, blocks){
+    const targets = (blocks || []).filter(b=>b && b.kind === "shloka");
+    if(!targets.length || typeof document === "undefined") return;
+    const scale = 3;                        /* canvas pixels per PDF point */
+    const fontPt = 10.5;
+    const fontPx = Math.round(fontPt * scale);
+    const lineHeight = Math.round(fontPx * 1.55);
+    const padX = 6 * scale, padY = 3 * scale;
+    const maxWidthPx = Math.floor(PAGE.contentWidth * scale);
+    const family = '"Noto Serif Devanagari","Noto Sans Devanagari","Nirmala UI","Mangal",serif';
+    const measure = document.createElement("canvas").getContext("2d");
+    if(!measure) return;
+    for(const block of targets){
+      const text = textOfRuns(block.runs).replace(/\s+/g, " ").trim();
+      if(!text) continue;
+      measure.font = fontPx + "px " + family;
+      const words = text.split(" ");
+      const lines = [];
+      let line = "";
+      for(const word of words){
+        const next = line ? line + " " + word : word;
+        if(line && measure.measureText(next).width > maxWidthPx - padX * 2){
+          lines.push(line);
+          line = word;
+        }else{
+          line = next;
+        }
+      }
+      if(line) lines.push(line);
+      if(!lines.length) continue;
+      let widest = 0;
+      for(const l of lines) widest = Math.max(widest, measure.measureText(l).width);
+      const widthPx = Math.min(maxWidthPx, Math.ceil(widest) + padX * 2);
+      const heightPx = lines.length * lineHeight + padY * 2;
+      if(widthPx < 8 || heightPx < 8) continue;
+      const canvas = document.createElement("canvas");
+      canvas.width = widthPx;
+      canvas.height = heightPx;
+      const ctx = canvas.getContext("2d");
+      if(!ctx) continue;
+      ctx.font = fontPx + "px " + family;
+      ctx.fillStyle = "#161616";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      lines.forEach((l, idx)=> ctx.fillText(l, widthPx / 2, padY + lineHeight * (idx + 0.5)));
+      const dataUrl = canvas.toDataURL("image/png");
+      const base64 = dataUrl.split(",")[1] || "";
+      if(!base64) continue;
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for(let i=0;i<binary.length;i++) bytes[i] = binary.charCodeAt(i);
+      try{
+        block.image = await pdf.embedPng(bytes);
+        block.imageRatio = heightPx / widthPx;
+        block.imageWidthPt = Math.min(PAGE.contentWidth, widthPx / scale);
+      }catch(error){
+        console.warn("Shloka image embed failed:", error && error.message);
+      }
+    }
+  }
+
   async function buildPdf(source, onStatus){
     const status = typeof onStatus === "function" ? onStatus : ()=>{};
     status("Preparing the PDF engine…");
@@ -1691,6 +1768,7 @@
     const pdf = await engine.PDFLib.PDFDocument.create();
     pdf.registerFontkit(engine.fontkit);
     const fonts = await embedFonts(pdf);
+    await embedShlokaImages(pdf, analysis.blocks);
     const title = deriveTitle({ header:analysis.header });
     const subject = headerField(analysis.header, /^(?:subject|विषय)\s*[:：]/i);
     const batch = headerField(analysis.header, /^(?:batch|class|बैच|कक्षा)\s*[:：]/i);

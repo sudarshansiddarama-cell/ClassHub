@@ -67,6 +67,7 @@ A re-scan downloads the existing public PDF, extracts its text again with the cu
 The book icon in the PDF viewer opens a text-first reading mode built from the PDF's own text layer. It keeps its own position per book in `localStorage` (`classhub_reader_positions_v1`) and its text size, line spacing, page width, and light/sepia/dark theme in `classhub_reader_settings_v1` (falling back to the app theme).
 
 - Text is rebuilt page by page. Tables, diagrams, rotated pages, and damaged or Devanagari text pages keep a layout-aware raw view or the original page image; other pages can use AI-cleaned Markdown cached in `pdfs.formatted_pages`.
+- Shloka lines (Devanagari with a danda or double danda) are shown as a crop of the rendered page even when the text layer is intact, because plain-text Devanagari loses conjunct shaping. This is done at read time, so it applies to every note, including ones uploaded earlier.
 - Headings use a strong visual hierarchy: `#`/`##`/`###` have distinct sizes, an accent rule, and larger spacing before a heading than between a heading and its own content.
 - Heading detection uses PDF font size and bold flags, all-caps lines, numbering patterns (`1.2`, `Chapter`, `Unit`, `अध्याय`, etc.), extra vertical gaps, and PDF bookmarks/outline titles.
 - A section bar above the text shows the current heading and page, with previous/next heading buttons and a Contents sheet. Contents combines PDF outline entries, cached AI headings, and headings found on built pages; tapping an entry jumps to that heading.
@@ -77,7 +78,7 @@ The book icon in the PDF viewer opens a text-first reading mode built from the P
 
 Upload panels include a Text to PDF helper: paste exam-paper or notes text, preview it, then download or save the generated PDF into Notes or Test Papers. The generator parses HTML-like/Markdown formatting safely (never executes it), recognises exam structure (institution, title, meta pairs, sections, questions, options, lists, tables), and lays out A4 pages with pdf-lib and embedded Noto fonts, so Sanskrit/Devanagari is preserved.
 
-Blocks can also be marked by hand with a symbol on both sides of a line: `=== chapter ===` becomes a chapter heading (h1, centred), `== section ==` a section heading (h2), `= sub-heading =` a sub-heading (h3), and `~ shloka ~` a shloka (centred italic verse style). The markers are stripped from the output text and the content keeps its original styling. Normal Markdown (`#`, `>`, lists, tables) and HTML tags still work alongside them.
+Blocks can also be marked by hand with a symbol on both sides of a line: `=== chapter ===` becomes a chapter heading (h1, centred), `== section ==` a section heading (h2), `= sub-heading =` a sub-heading (h3), and `~ shloka ~` a shloka. Shlokas are embedded in the PDF as images rendered on a canvas rather than as plain text, because canvas font shaping keeps Devanagari conjuncts and matras exact while pdf-lib's text layout cannot run the font's shaping tables; the shloka text is still written to the page's searchable text. The markers are stripped from the output text and the content keeps its original styling. Normal Markdown (`#`, `>`, lists, tables) and HTML tags still work alongside them.
 
 ## Permissions and limits
 
