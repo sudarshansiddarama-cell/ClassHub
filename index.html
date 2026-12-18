@@ -2311,6 +2311,43 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
   font-family:var(--font-mono);font-size:9px;color:var(--muted2);
   flex-shrink:0;align-self:center;
 }
+.rd-find{
+  display:flex;align-items:center;gap:4px;padding:6px 10px;
+  border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;
+}
+.rd-find[hidden]{display:none}
+.rd-find-input{
+  flex:1;min-width:0;height:30px;padding:0 9px;border-radius:6px;
+  border:1px solid var(--border);background:var(--bg);color:var(--text);
+  font-family:var(--font-sans);font-size:12px;outline:none;
+}
+.rd-find-input:focus{border-color:var(--accent)}
+.rd-find-count{
+  font-family:var(--font-mono);font-size:9px;color:var(--muted2);
+  min-width:44px;text-align:right;flex-shrink:0;
+}
+.rd-find-btn{
+  width:28px;height:28px;border-radius:6px;display:grid;place-items:center;
+  border:1px solid transparent;background:transparent;color:var(--muted);flex-shrink:0;
+}
+.rd-find-btn:hover:not(:disabled){color:var(--text);border-color:var(--border);background:var(--surface-hover)}
+.rd-find-btn:disabled{opacity:.3;cursor:default}
+.rd-copy-toolbar{
+  position:fixed;z-index:30;display:flex;gap:2px;padding:4px;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+.rd-copy-toolbar[hidden]{display:none}
+.rd-copy-btn{
+  height:28px;padding:0 10px;border-radius:5px;border:0;background:transparent;
+  color:var(--text);font-family:var(--font-mono);font-size:10px;
+}
+.rd-copy-btn:hover{background:var(--surface-hover)}
+.rd-contents-group{
+  padding:10px 10px 4px;font-family:var(--font-mono);font-size:9px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);
+}
+.rd-toc-bookmark .rd-toc-text{color:var(--text)}
 .rd-contents{position:absolute;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center}
 .rd-contents[hidden]{display:none}
 .rd-contents-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.48)}
@@ -4516,8 +4553,19 @@ Q: Next question... Ans: A
     <button class="pv-btn" type="button" onclick="closePdfViewer()" aria-label="Go back"><svg class="ic ic-sm"><use href="#i-back"/></svg><span id="pvBackLabel">Results</span></button>
     <div class="pv-title" id="pvTitle">PDF</div>
     <button class="pv-btn edit-btn cr-only auth-hidden" type="button" id="pvEditPdfBtn" onclick="openPdfEditor()" aria-label="Edit this PDF visually (CR only)">Edit PDF</button>
+    <button class="pv-btn" type="button" id="pvFindBtn" onclick="viewerToggleFind()" aria-label="Find in book" title="Find in book (Ctrl+F)"><svg class="ic ic-sm"><use href="#i-search"/></svg></button>
     <button class="pv-btn" type="button" id="pvReadBtn" onclick="toggleReadingMode()" aria-pressed="false" aria-label="Reading mode" title="Reading mode"><svg class="ic ic-sm"><use href="#i-book"/></svg></button>
     <a class="pv-btn" id="pvExternal" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open original PDF" style="text-decoration:none;color:inherit"><svg class="ic ic-sm"><use href="#i-external"/></svg></a>
+  </div>
+  <div class="rd-find" id="pvFind" hidden>
+    <input id="pvFindInput" class="rd-find-input" type="text" placeholder="Find in book…" aria-label="Find in book" autocomplete="off"
+      oninput="viewerFindQuery(this.value)"
+      onkeydown="if(event.key==='Enter'){event.preventDefault(); viewerFindStep(event.shiftKey?-1:1);} else if(event.key==='Escape'){event.preventDefault(); viewerToggleFind(false);}">
+    <span class="rd-find-count" id="pvFindCount">0 / 0</span>
+    <button class="rd-find-btn" type="button" id="pvFindPrev" onclick="viewerFindStep(-1)" aria-label="Previous match"><svg class="ic ic-sm"><use href="#i-up"/></svg></button>
+    <button class="rd-find-btn" type="button" id="pvFindNext" onclick="viewerFindStep(1)" aria-label="Next match"><svg class="ic ic-sm"><use href="#i-down"/></svg></button>
+    <button class="rd-find-btn" type="button" onclick="viewerCopyPageText()" aria-label="Copy this page's text" title="Copy this page's text"><svg class="ic ic-sm"><use href="#i-file"/></svg></button>
+    <button class="rd-find-btn" type="button" onclick="viewerToggleFind(false)" aria-label="Close find"><svg class="ic ic-sm"><use href="#i-close"/></svg></button>
   </div>
   <div class="pv-body" id="pvBody"><div class="pv-msg">Loading…</div></div>
   <div class="pv-read" id="pvRead">
@@ -4525,6 +4573,8 @@ Q: Next question... Ans: A
       <button class="pv-btn" type="button" onclick="closePdfViewer()" aria-label="Go back"><svg class="ic ic-sm"><use href="#i-back"/></svg><span id="rdBackLabel">Results</span></button>
       <div class="rd-title" id="rdTitle"></div>
       <button class="pv-btn edit-btn cr-only auth-hidden" type="button" id="rdVisualEditBtn" onclick="openPdfEditor()" aria-label="Edit this PDF visually (CR only)">Edit PDF</button>
+      <button class="pv-btn" type="button" id="rdFindBtn" onclick="readerToggleFind()" aria-label="Find in book" title="Find in book (Ctrl+F)"><svg class="ic ic-sm"><use href="#i-search"/></svg></button>
+      <button class="pv-btn" type="button" id="rdBookmarkBtn" onclick="readerToggleBookmark()" aria-pressed="false" aria-label="Bookmark this page" title="Bookmark this page"><svg class="ic ic-sm"><use href="#i-bookmark"/></svg></button>
       <button class="pv-btn" type="button" id="rdSizeBtn" onclick="readerToggleSettings()" aria-expanded="false" aria-controls="rdSettings" aria-label="Reading settings">Aa</button>
     </div>
     <div class="rd-bar" id="rdBarWrap" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="rdBar"></i></div>
@@ -4541,6 +4591,19 @@ Q: Next question... Ans: A
       <button class="rd-nav-btn rd-nav-clean" type="button" id="rdEnhanceBtn" onclick="readerEnhanceCurrentPage()" aria-label="Clean up this page and improve its headings" title="Clean up this page and improve its headings">
         <svg class="ic ic-sm"><use href="#i-spark"/></svg>
       </button>
+    </div>
+    <div class="rd-find" id="rdFind" hidden>
+      <input id="rdFindInput" class="rd-find-input" type="text" placeholder="Find in book…" aria-label="Find in book" autocomplete="off"
+        oninput="readerFindQuery(this.value)"
+        onkeydown="if(event.key==='Enter'){event.preventDefault(); readerFindStep(event.shiftKey?-1:1);} else if(event.key==='Escape'){event.preventDefault(); readerToggleFind(false);}">
+      <span class="rd-find-count" id="rdFindCount">0 / 0</span>
+      <button class="rd-find-btn" type="button" id="rdFindPrev" onclick="readerFindStep(-1)" aria-label="Previous match"><svg class="ic ic-sm"><use href="#i-up"/></svg></button>
+      <button class="rd-find-btn" type="button" id="rdFindNext" onclick="readerFindStep(1)" aria-label="Next match"><svg class="ic ic-sm"><use href="#i-down"/></svg></button>
+      <button class="rd-find-btn" type="button" onclick="readerToggleFind(false)" aria-label="Close find"><svg class="ic ic-sm"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="rd-copy-toolbar" id="rdCopyToolbar" hidden>
+      <button class="rd-copy-btn" type="button" onclick="readerCopySelection()">Copy</button>
+      <button class="rd-copy-btn" type="button" id="rdShareBtn" onclick="readerShareSelection()" hidden>Share</button>
     </div>
     <div class="rd-settings" id="rdSettings" hidden>
       <div class="rd-settings-inner">
@@ -7051,6 +7114,8 @@ const viewer = {
   url:null, pdf:null, page:1, total:0, zoom:1,
   matcher:null, hitPages:[], title:"", renderId:0, renderTask:null,
   pdfId:null, formattedPages:null, loadId:0,
+  find:{ open:false, query:"", matches:[], index:-1 }, findTimer:0, baseMatcher:null,
+  textPages:null, textPagesKey:"",
   /* A report the CR opened this page to fix. Set from the reports inbox;
      cleared when the page text is saved or the viewer closes. */
   pendingReportId:null, pendingReportPage:null
@@ -7581,6 +7646,11 @@ function closePdfViewer(){
   viewer.pdf = null; viewer.url = null; viewer.textCache = new Map();
   viewer.pdfId = null; viewer.formattedPages = null;
   viewer.pendingReportId = null; viewer.pendingReportPage = null;
+  viewer.find = { open:false, query:"", matches:[], index:-1 };
+  viewer.baseMatcher = null;
+  viewer.textPages = null; viewer.textPagesKey = "";
+  const pvFindBar = document.getElementById("pvFind");
+  if(pvFindBar) pvFindBar.hidden = true;
   if(viewerLastFocus && document.contains(viewerLastFocus) && viewerLastFocus.focus) viewerLastFocus.focus();
   viewerLastFocus = null;
 }
@@ -7697,6 +7767,111 @@ function viewerJumpHit(direction){
   else for(let i=pages.length-1;i>=0;i--){ if(pages[i] < viewer.page){ target = pages[i]; break; } }
   if(target == null){ showToast(direction > 0 ? "No more matches ahead" : "No earlier matches"); return; }
   viewerShowPage(target);
+}
+
+/* --- find in book (normal viewer) --- */
+function viewerToggleFind(force){
+  const bar = document.getElementById("pvFind");
+  if(!bar || !viewer.pdf) return;
+  const open = typeof force === "boolean" ? force : bar.hidden;
+  bar.hidden = !open;
+  if(open){
+    if(!viewer.find.open) viewer.baseMatcher = viewer.matcher;
+    viewer.find.open = true;
+    const input = document.getElementById("pvFindInput");
+    if(input){ input.focus(); input.select(); }
+  }else{
+    viewer.find = { open:false, query:"", matches:[], index:-1 };
+    viewer.matcher = viewer.baseMatcher;
+    viewer.baseMatcher = null;
+    viewerUpdateFindCount();
+  }
+}
+function viewerEscapeRegExp(text){
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function viewerFindQuery(value){
+  clearTimeout(viewer.findTimer);
+  viewer.findTimer = setTimeout(()=>viewerFindRun(value), 320);
+}
+async function viewerLoadTextPages(){
+  const key = viewer.url || "";
+  if(viewer.textPages && viewer.textPagesKey === key) return viewer.textPages;
+  let pages = [];
+  try{
+    const row = await loadPdfFormatRow(viewer.pdfId, viewer.url, true);
+    const contentText = (row && row.content_text) || "";
+    if(contentText) pages = parsePdfPageText(contentText);
+  }catch(e){ /* ignore */ }
+  viewer.textPages = pages;
+  viewer.textPagesKey = key;
+  return pages;
+}
+async function viewerFindRun(value){
+  const query = String(value || "").trim();
+  viewer.find.query = query;
+  viewer.find.matches = [];
+  viewer.find.index = -1;
+  viewerUpdateFindCount();
+  if(query.length < 2) return;
+  const pages = await viewerLoadTextPages();
+  if(viewer.find.query !== query) return;
+  const needle = query.toLowerCase();
+  for(const page of pages){
+    const hay = String(page.text || "").toLowerCase();
+    let from = 0;
+    let at = hay.indexOf(needle, from);
+    while(at !== -1){
+      viewer.find.matches.push({ page:page.page });
+      from = at + needle.length;
+      at = hay.indexOf(needle, from);
+      if(viewer.find.matches.length >= 400) break;
+    }
+    if(viewer.find.matches.length >= 400) break;
+  }
+  if(viewer.find.matches.length){
+    viewer.find.index = 0;
+    viewerGoToMatch(0);
+  }
+  viewerUpdateFindCount();
+}
+function viewerFindStep(delta){
+  const matches = viewer.find.matches;
+  if(!matches.length) return;
+  viewerGoToMatch((viewer.find.index + delta + matches.length) % matches.length);
+}
+function viewerGoToMatch(index){
+  const matches = viewer.find.matches;
+  if(!matches.length) return;
+  index = ((index % matches.length) + matches.length) % matches.length;
+  viewer.find.index = index;
+  viewerUpdateFindCount();
+  viewer.matcher = new RegExp(viewerEscapeRegExp(viewer.find.query.trim()), "i");
+  viewerShowPage(matches[index].page);
+}
+function viewerUpdateFindCount(){
+  const label = document.getElementById("pvFindCount");
+  const prev = document.getElementById("pvFindPrev");
+  const next = document.getElementById("pvFindNext");
+  const total = viewer.find.matches.length;
+  const current = total ? viewer.find.index + 1 : 0;
+  if(label) label.textContent = current + " / " + total;
+  if(prev) prev.disabled = total < 2;
+  if(next) next.disabled = total < 2;
+}
+async function viewerCopyPageText(){
+  if(!viewer.pdf) return;
+  try{
+    const pg = await viewer.pdf.getPage(viewer.page);
+    const tc = await pg.getTextContent();
+    const text = tc.items.map(it=>it.str).join(" ").replace(/\s+/g, " ").trim();
+    if(!text){ showToast("This page has no text to copy"); return; }
+    await navigator.clipboard.writeText(text);
+    showToast("Page text copied");
+  }catch(e){
+    console.error("Copy page text:", e);
+    showToast("Could not copy this page");
+  }
 }
 
 /* ================= CR VISUAL PDF EDITOR ================= */
@@ -8562,7 +8737,12 @@ const reader = {
   outlineLoading:false,
   contentsOpen:false,
   enhanceBusy:false,
-  zoom:1
+  zoom:1,
+  find:{ query:"", matches:[], index:-1 },
+  findTimer:0,
+  pageTexts:null,
+  pageTextsKey:"",
+  bookmarks:new Map()
 };
 
 /* --- per-book position, remembered across sessions --- */
@@ -8882,6 +9062,11 @@ async function openReadingMode(startPage, options){
     readerRefreshObservers();
     readerAttachFullscreenTap();
     readerAttachZoom();
+    readerLoadBookmarks();
+    readerToggleFind(false);
+    readerHideCopyToolbar();
+    col.addEventListener("mouseup", ()=>setTimeout(readerShowCopyToolbar, 40), true);
+    col.addEventListener("touchend", ()=>setTimeout(readerShowCopyToolbar, 60), true);
     updateReaderChrome();
     readerUpdateProgress();
 
@@ -8947,6 +9132,10 @@ function closeReadingMode(skipViewerSync){
   readerToggleSettings(false);
   reader.zoom = 1;
   readerApplyZoom();
+  const findBar = document.getElementById("rdFind");
+  if(findBar) findBar.hidden = true;
+  reader.find = { query:"", matches:[], index:-1 };
+  readerHideCopyToolbar();
   const pane = document.getElementById("pvRead");
   if(pane) pane.classList.remove("rd-fullscreen");
   const picker = document.getElementById("rdHighlightPicker");
@@ -9128,6 +9317,7 @@ function readerOnScroll(){
   reader.scrollRaf = requestAnimationFrame(()=>{
     reader.scrollRaf = 0;
     if(!reader.on) return;
+    readerHideCopyToolbar();
     readerUpdateProgress();
     /* The observer only watches a window around lastObservedPage; re-centre
        it after a long jump (page input, End/Home, find, restore). */
@@ -10197,6 +10387,7 @@ function readerMarkContentsCurrent(current){
 }
 function readerUpdateHeadingNav(){
   if(!reader.on) return;
+  readerUpdateBookmarkButton();
   const nav = document.getElementById("rdNav");
   if(!nav) return;
   const targets = readerHeadingTargets();
@@ -10273,6 +10464,229 @@ function readerHeadingStep(delta){
   if(next >= targets.length){ showToast("Already at the last heading"); return; }
   readerGoToHeading(targets[next]);
 }
+
+/* ---------- find in book ---------- */
+function readerToggleFind(force){
+  const bar = document.getElementById("rdFind");
+  if(!bar || !reader.on) return;
+  const open = typeof force === "boolean" ? force : bar.hidden;
+  bar.hidden = !open;
+  if(open){
+    const input = document.getElementById("rdFindInput");
+    if(input){ input.focus(); input.select(); }
+  }else{
+    const input = document.getElementById("rdFindInput");
+    if(input) input.value = "";
+    reader.find = { query:"", matches:[], index:-1 };
+    readerUpdateFindCount();
+  }
+}
+function readerFindQuery(value){
+  clearTimeout(reader.findTimer);
+  reader.findTimer = setTimeout(()=>readerFindRun(value), 320);
+}
+async function readerPageTexts(){
+  const key = viewer.url || "";
+  if(reader.pageTexts && reader.pageTextsKey === key) return reader.pageTexts;
+  let pages = [];
+  if(key){
+    try{
+      const row = await loadPdfFormatRow(viewer.pdfId, viewer.url, true);
+      const contentText = (row && row.content_text) || "";
+      if(contentText) pages = parsePdfPageText(contentText);
+    }catch(e){ /* fall back to built pages */ }
+  }
+  if(!pages.length){
+    reader.sections.forEach((sec,i)=>{
+      const text = sec && sec.innerText ? sec.innerText.trim() : "";
+      if(text) pages.push({ page:i + 1, text });
+    });
+  }
+  reader.pageTexts = pages;
+  reader.pageTextsKey = key;
+  return pages;
+}
+async function readerFindRun(value){
+  const query = String(value || "").trim();
+  reader.find.query = query;
+  reader.find.matches = [];
+  reader.find.index = -1;
+  readerUpdateFindCount();
+  if(query.length < 2) return;
+  const pages = await readerPageTexts();
+  if(reader.find.query !== query) return;   /* a newer query won */
+  const needle = query.toLowerCase();
+  for(const page of pages){
+    const hay = String(page.text || "").toLowerCase();
+    let from = 0;
+    let at = hay.indexOf(needle, from);
+    while(at !== -1){
+      reader.find.matches.push({
+        page: page.page,
+        text: String(page.text || "").slice(Math.max(0, at - 24), at + needle.length + 24)
+      });
+      from = at + needle.length;
+      at = hay.indexOf(needle, from);
+      if(reader.find.matches.length >= 400) break;
+    }
+    if(reader.find.matches.length >= 400) break;
+  }
+  if(reader.find.matches.length){
+    reader.find.index = 0;
+    readerGoToMatch(0);
+  }
+  readerUpdateFindCount();
+}
+function readerFindStep(delta){
+  const matches = reader.find.matches;
+  if(!matches.length) return;
+  const next = (reader.find.index + delta + matches.length) % matches.length;
+  readerGoToMatch(next);
+}
+function readerGoToMatch(index){
+  const matches = reader.find.matches;
+  if(!matches.length) return;
+  index = ((index % matches.length) + matches.length) % matches.length;
+  reader.find.index = index;
+  const match = matches[index];
+  readerUpdateFindCount();
+  readerScrollTo(match.page, 0);
+  const needle = reader.find.query.trim().toLowerCase();
+  let tries = 0;
+  const focus = ()=>{
+    if(!reader.on || reader.find.index !== index) return;
+    const sec = reader.sections[match.page - 1];
+    if(sec){
+      for(const el of sec.querySelectorAll("p, h1, h2, h3, li")){
+        if((el.textContent || "").toLowerCase().includes(needle)){
+          readerScrollToElement(el);
+          readerFlashHeading(el);
+          return;
+        }
+      }
+    }
+    if(++tries < 10) setTimeout(focus, 200);
+  };
+  setTimeout(focus, 150);
+}
+function readerUpdateFindCount(){
+  const label = document.getElementById("rdFindCount");
+  const prev = document.getElementById("rdFindPrev");
+  const next = document.getElementById("rdFindNext");
+  const total = reader.find.matches.length;
+  const current = total ? reader.find.index + 1 : 0;
+  if(label) label.textContent = current + " / " + total;
+  if(prev) prev.disabled = total < 2;
+  if(next) next.disabled = total < 2;
+}
+
+/* ---------- bookmarks ---------- */
+const READER_BOOKMARKS_KEY = "classhub_reader_bookmarks_v1";
+function readerLoadBookmarks(){
+  reader.bookmarks = new Map();
+  try{
+    const raw = JSON.parse(localStorage.getItem(READER_BOOKMARKS_KEY) || "{}");
+    if(raw && typeof raw === "object"){
+      for(const key of Object.keys(raw)){
+        if(Array.isArray(raw[key])) reader.bookmarks.set(key, raw[key]);
+      }
+    }
+  }catch(e){}
+}
+function readerSaveBookmarks(){
+  try{
+    const entries = [...reader.bookmarks.entries()]
+      .filter(([,list])=>Array.isArray(list) && list.length)
+      .slice(-60);
+    localStorage.setItem(READER_BOOKMARKS_KEY, JSON.stringify(Object.fromEntries(entries)));
+  }catch(e){}
+}
+function readerBookmarkKey(){
+  const key = safeUrl(viewer.url || "");
+  return key && key !== "#" ? key : "";
+}
+function readerBookmarkList(){
+  const key = readerBookmarkKey();
+  return key ? (reader.bookmarks.get(key) || []) : [];
+}
+function readerUpdateBookmarkButton(){
+  const btn = document.getElementById("rdBookmarkBtn");
+  if(!btn) return;
+  const on = readerBookmarkList().some(mark=>mark.page === reader.page);
+  btn.setAttribute("aria-pressed", on ? "true" : "false");
+  btn.title = on ? "Remove bookmark" : "Bookmark this page";
+  btn.setAttribute("aria-label", btn.title);
+}
+function readerToggleBookmark(){
+  if(!reader.on) return;
+  const key = readerBookmarkKey();
+  if(!key) return;
+  const list = (reader.bookmarks.get(key) || []).slice();
+  const at = list.findIndex(mark=>mark.page === reader.page);
+  if(at >= 0){
+    list.splice(at, 1);
+    showToast("Bookmark removed");
+  }else{
+    const current = readerCurrentTarget(readerHeadingTargets());
+    const title = current && current.page === reader.page ? current.text : ("Page " + reader.page);
+    list.push({ page:reader.page, text:title, at:Date.now() });
+    list.sort((a,b)=>a.page - b.page);
+    showToast("Page bookmarked");
+  }
+  if(list.length) reader.bookmarks.set(key, list);
+  else reader.bookmarks.delete(key);
+  readerSaveBookmarks();
+  readerUpdateBookmarkButton();
+  if(reader.contentsOpen) readerRenderContents();
+}
+
+/* ---------- copy / share a selection ---------- */
+function readerSelectionText(){
+  const sel = window.getSelection();
+  if(!sel || sel.rangeCount === 0 || sel.isCollapsed) return "";
+  const range = sel.getRangeAt(0);
+  const container = range.commonAncestorContainer;
+  const el = container.nodeType === 1 ? container : container.parentNode;
+  if(!el || !el.closest || !el.closest("#rdCol")) return "";
+  return sel.toString();
+}
+function readerHideCopyToolbar(){
+  const toolbar = document.getElementById("rdCopyToolbar");
+  if(toolbar) toolbar.hidden = true;
+}
+function readerShowCopyToolbar(){
+  if(!reader.on) return;
+  const text = readerSelectionText();
+  const toolbar = document.getElementById("rdCopyToolbar");
+  if(!toolbar) return;
+  if(!text.trim()){ toolbar.hidden = true; return; }
+  const sel = window.getSelection();
+  const rect = sel.getRangeAt(0).getBoundingClientRect();
+  const top = Math.min(window.innerHeight - 48, rect.bottom + 8);
+  const left = Math.max(8, Math.min(rect.left, window.innerWidth - 170));
+  toolbar.style.top = top + "px";
+  toolbar.style.left = left + "px";
+  toolbar.hidden = false;
+  const share = document.getElementById("rdShareBtn");
+  if(share) share.hidden = typeof navigator.share !== "function";
+}
+async function readerCopySelection(){
+  const text = readerSelectionText();
+  if(!text) return;
+  try{
+    await navigator.clipboard.writeText(text);
+    showToast("Copied");
+  }catch(e){
+    showToast("Could not copy");
+  }
+  readerHideCopyToolbar();
+}
+async function readerShareSelection(){
+  const text = readerSelectionText();
+  if(!text || typeof navigator.share !== "function") return;
+  try{ await navigator.share({ text }); }catch(e){ /* cancelled */ }
+  readerHideCopyToolbar();
+}
 function readerOpenContents(){
   if(!reader.on) return;
   const sheet = document.getElementById("rdContents");
@@ -10300,6 +10714,19 @@ function readerRenderContents(){
   const current = readerCurrentTarget(targets);
   const currentKey = readerTargetKey(current);
   list.replaceChildren();
+  const bookmarks = readerBookmarkList();
+  if(bookmarks.length){
+    list.appendChild(makeElement("div","rd-contents-group","Bookmarked"));
+    for(const mark of bookmarks){
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rd-toc-item l1 rd-toc-bookmark";
+      btn.appendChild(makeElement("span","rd-toc-text", "★ " + (mark.text || ("Page " + mark.page))));
+      btn.appendChild(makeElement("span","rd-toc-page", "p. " + mark.page));
+      btn.addEventListener("click", ()=>readerGoToHeading({ page:mark.page, text:mark.text }));
+      list.appendChild(btn);
+    }
+  }
   if(!targets.length){
     const message = (reader.outlineLoading || reader._outlinePromise)
       ? "Loading contents…"
@@ -10576,6 +11003,9 @@ document.addEventListener("keydown", e=>{
   if(!open) return;
   if(e.key === "Escape"){
     e.preventDefault();
+    if(!document.getElementById("pvFind").hidden){ viewerToggleFind(false); return; }
+    if(!document.getElementById("rdCopyToolbar").hidden){ readerHideCopyToolbar(); return; }
+    if(!document.getElementById("rdFind").hidden){ readerToggleFind(false); return; }
     if(reader.contentsOpen){ readerCloseContents(); return; }
     const panel = document.getElementById("rdSettings");
     if(panel && !panel.hidden){
@@ -10584,6 +11014,12 @@ document.addEventListener("keydown", e=>{
       return;
     }
     closePdfViewer();
+    return;
+  }
+  if((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === "f"){
+    e.preventDefault();
+    if(reader.on) readerToggleFind(true);
+    else viewerToggleFind(true);
     return;
   }
   if(e.key === "Tab"){ trapFocus(e, document.getElementById("pdfViewer")); return; }
