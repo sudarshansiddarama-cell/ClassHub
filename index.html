@@ -2280,43 +2280,37 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .rd-bar{height:3px;background:var(--border);flex-shrink:0}
 .rd-bar i{display:block;height:100%;width:0;background:var(--accent)}
 .rd-nav{
-  display:flex;align-items:center;gap:5px;padding:6px 12px;
+  display:flex;align-items:center;gap:2px;padding:4px 8px;
   border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0;
 }
 .rd-nav[hidden]{display:none}
 .rd-nav-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:5px;
-  height:30px;padding:0 8px;border-radius:var(--r-md);
+  display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:30px;padding:0;border-radius:6px;
   border:1px solid transparent;background:transparent;color:var(--muted);
-  font-family:var(--font-mono);font-size:9px;font-weight:500;
-  letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;flex-shrink:0;
-  transition:background-color .12s,border-color .12s,color .12s;
+  flex-shrink:0;transition:background-color .12s,border-color .12s,color .12s;
 }
 .rd-nav-btn:hover:not(:disabled){color:var(--text);background:var(--surface-hover);border-color:var(--border)}
 .rd-nav-btn:disabled{opacity:.3;cursor:default}
 .rd-nav-btn[aria-busy="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.rd-nav-clean{color:var(--accent)}
+.rd-nav-clean:hover:not(:disabled){color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 .rd-nav-current{
-  flex:1;min-width:0;display:flex;align-items:center;gap:8px;
-  height:30px;padding:0 9px;border-radius:var(--r-md);
+  flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;
+  height:30px;padding:0 6px;border-radius:6px;
   border:1px solid transparent;background:transparent;color:var(--text);
   text-align:left;transition:background-color .12s,border-color .12s;
 }
 .rd-nav-current:hover{background:var(--surface-hover);border-color:var(--border)}
-.rd-nav-current::before{
-  content:"";width:5px;height:5px;border-radius:50%;
-  background:var(--accent);flex-shrink:0;
-}
 .rd-nav-current-text{
-  flex:1;min-width:0;font-family:var(--font-sans);font-size:11.5px;
+  flex:1;min-width:0;font-family:var(--font-sans);font-size:12px;
   font-weight:500;letter-spacing:-.01em;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;
+  overflow:hidden;text-overflow:ellipsis;align-self:center;
 }
 .rd-nav-current-page{
   font-family:var(--font-mono);font-size:9px;color:var(--muted2);
-  flex-shrink:0;
+  flex-shrink:0;align-self:center;
 }
-.rd-nav-clean{color:var(--accent)}
-.rd-nav-clean:hover:not(:disabled){color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 .rd-contents{position:absolute;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center}
 .rd-contents[hidden]{display:none}
 .rd-contents-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.48)}
@@ -2460,11 +2454,9 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
   .rd-col{padding:24px 18px 80px}
   .rd-h1{font-size:1.44em;margin-top:2em}
   .rd-h2{font-size:1.18em;margin-top:1.9em}
-  .rd-nav{padding:5px 8px;gap:3px}
-  .rd-nav-btn{padding:0 7px}
-  .rd-nav-btn .rd-nav-btn-text{display:none}
-  .rd-nav-current{padding:0 7px}
-  .rd-nav-current-text{font-size:11px}
+  .rd-nav{padding:4px 6px;gap:1px}
+  .rd-nav-current{padding:0 5px}
+  .rd-nav-current-text{font-size:11.5px}
   .rd-head{padding-left:8px;padding-right:8px}
   .rd-settings{padding:8px 10px 10px}
   .rd-set-row{grid-template-columns:72px minmax(0,1fr);gap:8px}
@@ -4534,8 +4526,8 @@ Q: Next question... Ans: A
     </div>
     <div class="rd-bar" id="rdBarWrap" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="rdBar"></i></div>
     <div class="rd-nav" id="rdNav" hidden>
-      <button class="rd-nav-btn" type="button" id="rdContentsBtn" onclick="readerOpenContents()" aria-label="Open contents">
-        <svg class="ic ic-sm"><use href="#i-list"/></svg><span class="rd-nav-btn-text">Contents</span>
+      <button class="rd-nav-btn" type="button" id="rdContentsBtn" onclick="readerOpenContents()" aria-label="Open contents" title="Contents">
+        <svg class="ic ic-sm"><use href="#i-list"/></svg>
       </button>
       <button class="rd-nav-current" type="button" id="rdCurrentHeading" onclick="readerOpenContents()" aria-label="Current section — open contents">
         <span class="rd-nav-current-text" id="rdCurrentText">Page 1</span>
@@ -4544,7 +4536,7 @@ Q: Next question... Ans: A
       <button class="rd-nav-btn" type="button" id="rdPrevHeading" onclick="readerHeadingStep(-1)" aria-label="Previous heading" title="Previous heading"><svg class="ic ic-sm"><use href="#i-up"/></svg></button>
       <button class="rd-nav-btn" type="button" id="rdNextHeading" onclick="readerHeadingStep(1)" aria-label="Next heading" title="Next heading"><svg class="ic ic-sm"><use href="#i-down"/></svg></button>
       <button class="rd-nav-btn rd-nav-clean" type="button" id="rdEnhanceBtn" onclick="readerEnhanceCurrentPage()" aria-label="Clean up this page and improve its headings" title="Clean up this page and improve its headings">
-        <svg class="ic ic-sm"><use href="#i-spark"/></svg><span class="rd-nav-btn-text" id="rdEnhanceLabel">Clean up</span>
+        <svg class="ic ic-sm"><use href="#i-spark"/></svg>
       </button>
     </div>
     <div class="rd-settings" id="rdSettings" hidden>
@@ -10137,10 +10129,7 @@ async function readerEnhanceCurrentPage(){
   }
   reader.enhanceBusy = true;
   const btn = document.getElementById("rdEnhanceBtn");
-  const label = document.getElementById("rdEnhanceLabel");
   if(btn){ btn.disabled = true; btn.setAttribute("aria-busy","true"); }
-  if(label) label.textContent = "Cleaning…";
-  let success = false;
   try{
     const result = await formatPdfPage(pdfId, page, {force:true});
     if(!result || !result.text){
@@ -10158,17 +10147,13 @@ async function readerEnhanceCurrentPage(){
       if(reader.on && reader.page === page) readerScrollTo(page, frac, {build:false});
     }
     const applied = currentSec && currentSec.dataset.formatted === "1";
-    success = true;
-    if(label) label.textContent = "Cleaned";
     showToast(applied ? "Page cleaned up — headings improved" : "Page cleaned, but this page keeps its original layout");
-    setTimeout(()=>{ if(label) label.textContent = "Clean up"; }, 1800);
   }catch(error){
     console.error("Reader clean up:", error);
     showToast(error.message || "Could not clean up this page");
   }finally{
     reader.enhanceBusy = false;
     if(btn){ btn.disabled = false; btn.removeAttribute("aria-busy"); }
-    if(label && !success) label.textContent = "Clean up";
   }
 }
 function readerPitch(lines){
