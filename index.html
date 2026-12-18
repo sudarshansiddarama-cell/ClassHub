@@ -2419,9 +2419,14 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .rd-p{margin:0 0 1.1em;text-wrap:pretty}
 .rd-p:last-child{margin-bottom:0}
 .rd-li{padding-left:1.5em;text-indent:-1.5em;margin-bottom:.6em}
-.rd-fig{margin:1.4em 0}
-.rd-fig + .rd-fig{margin-top:-1em}
-.rd-fig canvas{display:block;max-width:100%;margin-inline:auto;height:auto}
+.rd-verse{margin:1.4em 0}
+.rd-verse + .rd-verse{margin-top:-1em}
+.rd-fig{margin:0}
+.rd-fig + .rd-fig{margin-top:5px}
+.rd-fig canvas{
+  display:block;max-width:100%;margin-inline:auto;height:auto;
+  border-radius:var(--r-md);background:var(--surface);border:1px solid var(--border);
+}
 .rd-note{font-family:var(--font-mono);font-size:10px;line-height:1.6;color:var(--muted);margin:0 0 1em}
 .rd-full{display:block;width:100%;height:auto;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface)}
 .rd-orig{margin:0 0 1.6em;padding:0 0 1.4em;border-bottom:1px solid var(--border)}
@@ -2447,7 +2452,6 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 #pvRead[data-rd-theme="sepia"] .rd-fig canvas{mix-blend-mode:multiply}
 #pvRead[data-rd-theme="dark"] .rd-fig canvas,
 #pvRead[data-rd-theme="dark"] .rd-full{filter:invert(1) hue-rotate(180deg)}
-#pvRead[data-rd-theme="dark"] .rd-fig canvas{mix-blend-mode:screen}
 #pvRead[data-rd-theme="sepia"] .rd-full{filter:sepia(.14)}
 #rdCol mark.hl-text{background:var(--accent);color:var(--accent-ink);border-radius:2px;padding:0 2px}
 @media (max-width:640px){
@@ -10190,12 +10194,61 @@ function readerVerseBox(block){
 
 /* Damaged or Devanagari lines are shown as a crop of the rendered page:
    the PDF's glyphs are correct even where its ToUnicode map is not. */
+/* Word positions inside one PDF line. Used to split an over-wide shloka at
+   its gaps so it can wrap onto the next line instead of shrinking. */
+function readerLineWords(ln){
+  const words = [];
+  if(!ln || !ln.items) return words;
+  for(const it of ln.items){
+    const str = String(it.str || "");
+    if(!str) continue;
+    const charW = str.length ? (it.w || 0) / str.length : 0;
+    let i = 0;
+    while(i < str.length){
+      while(i < str.length && /\s/.test(str[i])) i++;
+      const start = i;
+      while(i < str.length && !/\s/.test(str[i])) i++;
+      if(i > start) words.push({ x0:it.x + charW * start, x1:it.x + charW * i });
+    }
+  }
+  return words;
+}
+function readerVerseSegments(b, maxWidth){
+  const full = [{ x0:b.box.x0, x1:b.box.x1 }];
+  if(!(maxWidth > 20) || b.lines.length !== 1) return full;
+  if((b.box.x1 - b.box.x0) <= maxWidth) return full;
+  const words = readerLineWords(b.lines[0]);
+  if(words.length < 2) return full;
+  const segs = [];
+  let cur = null;
+  for(const word of words){
+    if(!cur){ cur = { x0:word.x0, x1:word.x1 }; continue; }
+    if((word.x1 - cur.x0) <= maxWidth){
+      cur.x1 = word.x1;
+    }else{
+      segs.push(cur);
+      cur = { x0:word.x0, x1:word.x1 };
+      if(segs.length >= 7) break;
+    }
+  }
+  if(cur && segs.length < 8) segs.push(cur);
+  return segs.length ? segs : full;
+}
+function readerColumnContentWidth(){
+  const col = reader.col;
+  if(!col) return 360;
+  const style = getComputedStyle(col);
+  const left = parseFloat(style.paddingLeft) || 0;
+  const right = parseFloat(style.paddingRight) || 0;
+  return Math.max(140, col.clientWidth - left - right);
+}
+
 async function readerPaintCrops(pg, blocks, gen){
   /* Crop every damaged text block (broken ToUnicode glyphs show as
      replacement characters or split conjuncts when rendered as text).
      Regular Sanskrit words in body text stay as text — they only get
      cropped if the PDF's text layer is actually damaged for them. */
-  const targets = blocks.filter(b=>b.crop && !b.canvas);
+  const targets = blocks.filter(b=>b.crop && !b.canvas && !b.canvases);
   if(!targets.length) return;
   let full = null;
   try{
@@ -10214,24 +10267,37 @@ async function readerPaintCrops(pg, blocks, gen){
     await pg.render({canvasContext:ctx, viewport:vp}).promise;
     if(gen !== reader.gen) return;
     const s = vp.scale;   /* viewport coords from getViewport({scale:1}) are already y-down */
+    const contentW = readerColumnContentWidth();
+    const fontPx = Math.max(1, Number(reader.settings.fontSize) || 17);
     for(const b of targets){
       /* Tighter vertical padding: no above/below text leakage into the shloka image. */
       const padX = 2, padY = 1;
-      const sx = Math.max(0, (b.box.x0 - padX) * s);
+      const srcSize = b.box.size || 11;
+      const maxW = Math.max(60, (contentW * srcSize) / fontPx - padX * 2 - 2);
+      const segs = readerVerseSegments(b, maxW);
       const sy = Math.max(0, (b.box.top - padY) * s);
-      const sw = Math.min(W - sx, (b.box.x1 - b.box.x0 + padX * 2) * s);
       const sh = Math.min(H - sy, (b.box.bottom - b.box.top + padY * 2) * s);
-      if(sw < 4 || sh < 4) continue;
-      const c = document.createElement("canvas");
-      c.width = Math.ceil(sw);
-      c.height = Math.ceil(sh);
-      const cc = c.getContext("2d", {alpha:false});
-      cc.fillStyle = "#fff";
-      cc.fillRect(0,0,c.width,c.height);
-      cc.drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
-      b.canvas = c;
-      b.wPt = (b.box.x1 - b.box.x0) + padX * 2;
-      b.srcSize = b.box.size;
+      if(sh < 4) continue;
+      const canvases = [];
+      for(const seg of segs){
+        const sx = Math.max(0, (seg.x0 - padX) * s);
+        const sw = Math.min(W - sx, (seg.x1 - seg.x0 + padX * 2) * s);
+        if(sw < 4) continue;
+        const c = document.createElement("canvas");
+        c.width = Math.ceil(sw);
+        c.height = Math.ceil(sh);
+        const cc = c.getContext("2d", {alpha:false});
+        cc.fillStyle = "#fff";
+        cc.fillRect(0,0,c.width,c.height);
+        cc.drawImage(full, sx, sy, sw, sh, 0, 0, sw, sh);
+        canvases.push({ canvas:c, wPt:(seg.x1 - seg.x0) + padX * 2, srcSize });
+      }
+      if(canvases.length){
+        b.canvases = canvases;
+        b.canvas = canvases[0].canvas;
+        b.wPt = canvases[0].wPt;
+        b.srcSize = srcSize;
+      }
     }
   }catch(error){
     console.error("Reading mode: shloka crop failed", error);
@@ -10268,15 +10334,21 @@ async function readerPageImage(pg, gen){
 }
 
 function readerBlockNode(b, n){
-  if(b.canvas){
-    const fig = document.createElement("figure");
-    fig.className = "rd-fig";
-    b.canvas.style.width = (b.wPt / (b.srcSize || 11)).toFixed(3) + "em";
-    b.canvas.setAttribute("role","img");
-    b.canvas.setAttribute("aria-label",
-      (readerDevCount(b.text || "") >= 2 ? "Original Sanskrit text" : "Original text image") + " on page " + n);
-    fig.appendChild(b.canvas);
-    return fig;
+  const canvases = b.canvases || (b.canvas ? [{ canvas:b.canvas, wPt:b.wPt, srcSize:b.srcSize }] : null);
+  if(canvases){
+    const wrap = document.createElement("div");
+    wrap.className = "rd-verse";
+    const label = (readerDevCount(b.text || "") >= 2 ? "Original Sanskrit text" : "Original text image") + " on page " + n;
+    for(const entry of canvases){
+      const fig = document.createElement("figure");
+      fig.className = "rd-fig";
+      entry.canvas.style.width = (entry.wPt / (entry.srcSize || 11)).toFixed(3) + "em";
+      entry.canvas.setAttribute("role","img");
+      entry.canvas.setAttribute("aria-label", label);
+      fig.appendChild(entry.canvas);
+      wrap.appendChild(fig);
+    }
+    return wrap;
   }
   if(b.type === "image" && b.node) return b.node;
   if(b.type === "note") return makeElement("p","rd-note",b.text);
