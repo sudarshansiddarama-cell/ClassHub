@@ -46,7 +46,7 @@ A folder-based library with two collections: PYQs and Current Year. Students cre
 
 ## Case Studies
 
-A folder-based case library. The landing view shows top-level case folders plus a "+ New folder" option. Opening a folder shows its cases and a "+ New case" option; New case collects title, description, photos, and an image-or-PDF case paper in one unified upload, creates the case inside that folder, and opens it. Case view shows the description, photo gallery with per-photo descriptions, and case papers (image or PDF) with Open links. There is no "Unfiled photos" pseudo-folder and no upload panels inside the folder/case view. Status: verified but partial: there is no rename or delete UI, and no in-app gallery/lightbox.
+A folder-based case library. The landing view shows top-level case folders plus a "+ New folder" option. Opening a folder shows its cases and a "+ New case" option; New case collects title, description, multiple photos, and multiple image-or-PDF case papers in one unified upload, creates the case inside that folder, and opens it. Case view shows the description, photo cards with readable descriptions and an in-app photo viewer, and case-paper cards (image thumbnails or PDF first-page previews) that open in-app (image viewer or PDF viewer). More than 4 selected photos or 4 selected papers is rejected only after exceeding the limit. There is no "Unfiled photos" pseudo-folder and no upload panels inside the folder/case view. Status: verified but partial: there is no rename or delete UI for folders, cases, photos, or case papers.
 
 ## Notices
 

@@ -15,8 +15,8 @@ export interface KnowledgeChunk {
   source: string;
 }
 
-export const KNOWLEDGE_VERSION = "12486fa92c1b";
-export const KNOWLEDGE_CHUNK_COUNT = 164;
+export const KNOWLEDGE_VERSION = "837a6c26af69";
+export const KNOWLEDGE_CHUNK_COUNT = 173;
 
 export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
   {
@@ -92,7 +92,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
       "navigation",
       "features"
     ],
-    "text": "Available sections\n\nClassHub has twelve sections: Home, Topic Search, Notes, Test Papers, Case Studies, Notices, Class Community, Student Profile, Accounts, Class Chat, ClassHub AI, and MCQ Practice. The main navigation also includes a More sheet on mobile and a top bar with notices, theme, and account controls.\n\nThe page IDs are `home`, `search`, `notes`, `pdfs`, `photos`, `notices`, `community`, `profile`, `accounts`, `chat`, `ai`, and `mcq-practice`. The `pdfs` page is Test Papers; the `photos` page is Case Studies.",
+    "text": "Available sections\n\nClassHub has fourteen sections: Home, Topic Search, Notes, Test Papers, Case Studies, Notices, Assignments, Timetable, Class Community, Student Profile, Accounts, Class Chat, ClassHub AI, and MCQ Practice. The main navigation also includes a More sheet on mobile and a top bar with notices, theme, and account controls.\n\nThe page IDs are `home`, `search`, `notes`, `pdfs`, `photos`, `notices`, `assignments`, `timetable`, `community`, `profile`, `accounts`, `chat`, `ai`, and `mcq-practice`. The `pdfs` page is Test Papers; the `photos` page is Case Studies.",
     "source": "knowledge/classhub/02-sections.md"
   },
   {
@@ -119,7 +119,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
       "avatar button",
       "bottom navigation"
     ],
-    "text": "Top bar and navigation\n\nThe top bar contains the ClassHub brand, a connection status pill, a notices bell with an unread badge, a light/dark theme toggle, and an avatar button. The avatar opens the profile when signed in, or starts Google sign-in when signed out.\n\nOn mobile, a bottom navigation bar has Home, Notes, Search, Chat, and More. The More sheet links to Test Papers, Case Studies, Notices, AI Assistant, Community, Accounts, and My Profile.\n\nNavigation is client-side: all pages are sections of the same `index.html`, and `openSection(pageId)` shows one page at a time. The page IDs are `home`, `search`, `notes`, `pdfs`, `photos`, `notices`, `community`, `profile`, `accounts`, `chat`, and `ai`.\n\nTwo IDs are easy to confuse:\n\n- The `pdfs` page is the Test Papers section.\n- The `photos` page is the Case Studies section.",
+    "text": "Top bar and navigation\n\nThe top bar contains the ClassHub brand, a connection status pill, a notices bell with an unread badge, a light/dark theme toggle, and an avatar button. The avatar opens the profile when signed in, or starts Google sign-in when signed out.\n\nOn mobile, a bottom navigation bar has Home, Notes, Search, Chat, and More. The More sheet links to Test Papers, Case Studies, Notices, AI Assistant, Community, Accounts, and My Profile.\n\nNavigation is client-side: all pages are sections of the same `index.html`, and `openSection(pageId)` shows one page at a time. The page IDs are `home`, `search`, `notes`, `pdfs`, `photos`, `notices`, `assignments`, `timetable`, `community`, `profile`, `accounts`, `chat`, `ai`, and `mcq-practice`.\n\nTwo IDs are easy to confuse:\n\n- The `pdfs` page is the Test Papers section.\n- The `photos` page is the Case Studies section.",
     "source": "knowledge/classhub/02-sections.md"
   },
   {
@@ -159,7 +159,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Case Studies",
     "status": "verified",
     "keywords": [],
-    "text": "Case Studies\n\nA folder-based photo library. Students create case folders, upload multiple images, and view them through their public URLs. There is also an \"Unfiled photos\" pseudo-folder for photos with no folder. Status: verified but partial: there is no rename or delete UI, no captions, and no in-app gallery/lightbox.",
+    "text": "Case Studies\n\nA folder-based case library. The landing view shows top-level case folders plus a \"+ New folder\" option. Opening a folder shows its cases and a \"+ New case\" option; New case collects title, description, multiple photos, and multiple image-or-PDF case papers in one unified upload, creates the case inside that folder, and opens it. Case view shows the description, photo cards with readable descriptions and an in-app photo viewer, and case-paper cards (image thumbnails or PDF first-page previews) that open in-app (image viewer or PDF viewer). More than 4 selected photos or 4 selected papers is rejected only after exceeding the limit. There is no \"Unfiled photos\" pseudo-folder and no upload panels inside the folder/case view. Status: verified but partial: there is no rename or delete UI for folders, cases, photos, or case papers.",
     "source": "knowledge/classhub/02-sections.md"
   },
   {
@@ -169,7 +169,17 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Notices",
     "status": "verified",
     "keywords": [],
-    "text": "Notices\n\nA list of class announcements, newest first. The CR can publish notices; everyone can read them. New notices arrive through Supabase Realtime while the page is open, with an in-app toast, a sound, and an optional browser notification. Status: verified. There is no notice editing, deleting, scheduling, rich text, or attachment support in the UI.",
+    "text": "Notices\n\nA list of class announcements, newest first. The CR can publish and delete notices; everyone can read them. New notices arrive through Supabase Realtime while the page is open, with an in-app toast, a sound, and an optional browser notification. Status: verified. There is no notice editing, scheduling, rich text, or attachment support in the UI.",
+    "source": "knowledge/classhub/02-sections.md"
+  },
+  {
+    "id": "sections#timetable",
+    "docId": "sections",
+    "docTitle": "ClassHub sections and navigation",
+    "title": "Timetable",
+    "status": "verified",
+    "keywords": [],
+    "text": "Timetable\n\nA weekly class schedule grouped by day. A **Today** summary card at the top shows the current class if one is running and the next upcoming class today when present, otherwise \"No classes today.\" The CR sees an add-slot form (Day, Start, End, Subject, optional Room) and Delete buttons on every slot; the form allows unlimited slots, defaults Day to today, and keeps Day selected after each add so multiple current/upcoming classes can be added quickly. Home's Today card uses the same logic and lists both Current and Upcoming class lines when both exist. Status: verified.",
     "source": "knowledge/classhub/02-sections.md"
   },
   {
@@ -220,6 +230,16 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "status": "verified",
     "keywords": [],
     "text": "ClassHub AI\n\nA private study assistant with saved conversations. Each student has their own conversation history. Replies stream into the page, can be stopped, and are saved. Status: verified. It is study help; it is not connected to class PDFs, notes, marks, or student records.",
+    "source": "knowledge/classhub/02-sections.md"
+  },
+  {
+    "id": "sections#mcq-practice",
+    "docId": "sections",
+    "docTitle": "ClassHub sections and navigation",
+    "title": "MCQ Practice",
+    "status": "verified",
+    "keywords": [],
+    "text": "MCQ Practice\n\nReady MCQ sessions are shared with every signed-in student. The start view has a New practice area (10/20/30 question count and a topic field to generate a quiz), a searchable PDF chapters list where each PDF either offers Practice/Start practice when a ready session exists or Generate MCQs, and a Previous practice list of all ready sessions. Each student's attempts, answers and scores stay private to their own account, and answer keys remain server-side. The + button on the breadcrumb opens the Upload MCQs notepad for pasting Q/A blocks under a topic. Practice shows one question at a time with Check Answer, explanations, Prev/Next, Finish, and result/review screens. Status: verified.",
     "source": "knowledge/classhub/02-sections.md"
   },
   {
@@ -498,7 +518,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "What the Case Studies section does",
     "status": "verified",
     "keywords": [],
-    "text": "What the Case Studies section does\n\nCase Studies is a folder-based photo library for patient case photos. Students create a folder per case, upload one or more images into it, and open images through their public storage URLs. The page ID is `photos`, while the visible title is Case Studies.",
+    "text": "What the Case Studies section does\n\nCase Studies is a two-level library: **folders** contain **cases**, and each case contains photos and image-or-PDF case papers.\n\n- The landing view shows only the top-level folder list and a **+ New folder** option above it.\n- Opening a folder shows a **Cases** list and a **+ New case** option. There are no photo or case-paper upload panels at folder level.\n- **+ New case** opens a unified form with Title of the case, Description, Case photos, and Case papers (images or PDFs, multi-select). Uploading creates the case inside the open folder and opens the case view.\n- The case view shows the case description, photo cards (with per-photo description editing and an in-app photo viewer), and case-paper cards with previews that open in-app (image viewer or PDF viewer). It has no upload panels.\n\nThe page ID is `photos`, while the visible title is Case Studies. There is no \"Unfiled photos\" pseudo-folder; all content lives inside folders and cases.",
     "source": "knowledge/classhub/06-case-studies.md"
   },
   {
@@ -508,37 +528,67 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Data model used by the UI",
     "status": "verified",
     "keywords": [],
-    "text": "Data model used by the UI\n\nFolders live in `case_folders`:\n\n- `id` uuid primary key\n- `folder_name` text\n- `created_at` timestamptz\n\nPhotos live in `photos`:\n\n- `id` bigint identity primary key\n- `file_name` text\n- `file_url` text\n- `created_at` timestamptz\n- `folder_id` uuid, nullable\n\nA null `folder_id` means the photo is \"unfiled\".",
+    "text": "Data model used by the UI\n\nFolders and cases both live in `case_folders`; the `parent_folder_id` column separates them:\n\n- `id` uuid primary key\n- `folder_name` text: folder name for a top-level folder, or case title for a case row\n- `description` text nullable: case description for a case row (folder rows normally leave it null)\n- `parent_folder_id` uuid nullable, references `case_folders(id)` on delete cascade: null for a top-level folder, folder id for a case\n- `created_at` timestamptz\n- `class_id` uuid, defaults to `current_class_id()`\n\nMigrations: `20261217030000_add_case_folder_description.sql` adds `description`; `20261217040000_add_case_folder_parent.sql` adds `parent_folder_id` and index `case_folders_parent_created_idx`.\n\nPhotos live in `photos`:\n\n- `id` bigint identity primary key\n- `file_name` text\n- `file_url` text\n- `created_at` timestamptz\n- `folder_id` uuid, nullable in the schema; the UI sets it to the case row's id\n- `class_id` uuid, defaults to `current_class_id()`\n- `description` text nullable, optional caption below the photo (UI limit 600 characters)\n\nCase papers live in `case_papers`:\n\n- `id` uuid primary key, default `gen_random_uuid()`\n- `folder_id` uuid not null, references `case_folders(id)` on delete cascade; in the UI this is the case row's id\n- `file_name` text\n- `file_url` text\n- `created_at` timestamptz, default now\n- `class_id` uuid, defaults to `current_class_id()`\n\nMigration: `supabase/migrations/20261217020000_add_case_papers.sql`.",
     "source": "knowledge/classhub/06-case-studies.md"
   },
   {
-    "id": "case-studies#folder-list-and-unfiled-photos",
+    "id": "case-studies#landing-view-folder-list-and-new-folder",
     "docId": "case-studies",
     "docTitle": "Case Studies section",
-    "title": "Folder list and unfiled photos",
+    "title": "Landing view: folder list and New folder",
     "status": "verified",
     "keywords": [],
-    "text": "Folder list and unfiled photos\n\nThe folder list is ordered by creation date, newest first. If any photos have `folder_id = null`, the page also shows an \"Unfiled photos\" card with the count. Selecting it opens a pseudo-folder that lists those photos.\n\nThere is no rename, delete, reorder, cover image, or description UI for case folders.",
+    "text": "Landing view: folder list and New folder\n\nThe landing view shows a breadcrumb (`Home / Case Studies`), a **Case studies** heading with a **+ New folder** toggle on the same row, and the folder list. The toggle opens a one-line form with a folder-name input and **Create** button (max 100 characters). Creating a folder inserts `{ folder_name }` into `case_folders`, clears the form, shows \"Folder created.\", and silently reloads the list.\n\nTop-level folders are queried with `parent_folder_id is null`, newest first. Each folder card shows the folder icon, folder name, optional description snippet, and \"Open folder\". With no folders, the list shows \"No case folders yet. Tap + New folder above to create the first one.\" Long folder and case names wrap inside their own grid column (`minmax(0,1fr)`) with `min-width:0`/`overflow-wrap:anywhere` so they never overlap the \"Open folder\" / \"Open case\" label on narrow phones.\n\n`loadCaseFolders()` uses a request token (`caseFoldersRequest`) so stale responses are ignored and overlapping local/realtime refreshes do not duplicate cards. There is no rename, delete, reorder, or cover image UI for folders.",
     "source": "knowledge/classhub/06-case-studies.md"
   },
   {
-    "id": "case-studies#creating-a-folder-and-uploading-photos",
+    "id": "case-studies#folder-view-case-list-and-new-case",
     "docId": "case-studies",
     "docTitle": "Case Studies section",
-    "title": "Creating a folder and uploading photos",
+    "title": "Folder view: case list and New case",
     "status": "verified",
     "keywords": [],
-    "text": "Creating a folder and uploading photos\n\nThe student creates a folder with a name. The app inserts `{ folder_name }` into `case_folders`.\n\nUpload accepts multiple image files at once. For each image:\n\n1. Skip anything whose MIME type does not start with `image/`.\n2. Upload to the public `photos` bucket at `case-studies/<folderId or \"unfiled\">/<timestamp>_<uuid>_<sanitized-name>`.\n3. Get the public URL.\n4. Insert `{ file_name, file_url }` into `photos`, adding `folder_id` only when the folder is a real folder.\n5. Count success or failure for each file.\n\nIf the database insert fails after a storage upload, the app tries to remove that storage object. The final status reports how many photos were uploaded, failed, or skipped.",
+    "text": "Folder view: case list and New case\n\nOpening a folder shows breadcrumb `Home / Case Studies / <folder name>`, a **Cases** heading with a **+ New case** button, and the folder's cases (`parent_folder_id = folder.id`, newest first). Case cards show the title, a one-line description snippet when set, and \"Open case\". With no cases, the list shows \"No cases yet. Tap + New case to upload the first one.\"\n\n`loadCaseItems()` uses its own request token (`caseItemsRequest`) to avoid duplicate cards. There are no Add photos or Add case paper upload panels in the folder view; uploads happen through **+ New case**.",
     "source": "knowledge/classhub/06-case-studies.md"
   },
   {
-    "id": "case-studies#viewing-photos",
+    "id": "case-studies#new-case-screen-and-unified-upload",
     "docId": "case-studies",
     "docTitle": "Case Studies section",
-    "title": "Viewing photos",
+    "title": "New case screen and unified upload",
     "status": "verified",
     "keywords": [],
-    "text": "Viewing photos\n\nEach photo row shows the filename, upload date, and a View link that opens the public URL in a new browser tab. There is no in-app lightbox, swipe viewer, zoom, download button, caption, or tag.",
+    "text": "New case screen and unified upload\n\nTapping **+ New case** opens breadcrumb `Home / Case Studies / <folder name> / New case` with the expanded-by-default collapsible **Add case study** panel:\n\n- **Title of the case** (`caseTitleInput`, text input, max 100 characters)\n- **Description** (`caseDescriptionInput`, textarea, max 600 characters)\n- **Case photos** (`casePhotoFiles`, multi-image picker)\n- **Case papers** (`casePaperFile`, multi image-or-PDF picker with accept `.pdf,application/pdf,image/*`; the input has `multiple`)\n- **Upload case study** button\n\nThe pickers never mention a 4-file cap in their static labels or metadata (photo meta is \"Images · select one or more\"; case papers meta is \"Image or PDF · up to 50 MB\"). Users can select any number of photos and any number of papers; a friendly error appears only once more than 4 photos or more than 4 papers are selected (checked on `input`/`change` and again when uploading).\n\nValidation before uploading:\n\n1. Title is required and must be 100 characters or fewer.\n2. Description must be 600 characters or fewer (it may be empty).\n3. At least one case photo or case paper must be chosen.\n4. More than 4 selected photos or more than 4 selected papers is rejected by `caseSelectionCountError()`: \"Too many case photos: choose 4 or fewer (you selected N).\" or \"Too many case papers: choose 4 or fewer (you selected N).\"\n5. If any case papers are chosen, each must be an image or a PDF (resolved via MIME type, filename extension, or magic bytes) and 50 MB or smaller.\n\nUpload flow (`uploadNewCaseStudy`):\n\n1. Resolve each selected photo's MIME type using `resolveCasePhotos()` (`File.type`, filename extension, then magic bytes). Non-images are counted as skipped.\n2. If no valid photos remain and there is no case paper, stop with \"Selected photos are not images.\"\n3. Insert `{ folder_name: title, description: description || null, parent_folder_id: <open folder id> }` into `case_folders` and read back the new case row.\n4. Upload valid photos through `uploadCasePhotoItems()` with `folder_id = case row id`, seeding each photo's `description` with the case description when provided.\n5. Resolve every selected paper's MIME type with `casePaperMimeType()` before creating the case, then upload papers sequentially through `uploadCasePaperFile()` with `folder_id = case row id` (progress reads \"Uploading case paper i of N…\" when more than one). Image and PDF case papers both use the public `pdfs` bucket under `case-studies/<caseId>/papers/...`, with the resolved content type preserved on the stored object so images open inline.\n6. If nothing was uploaded (no photo succeeded and no case paper succeeded), delete the newly created case row and show an error while staying on the New case form.\n7. If at least one item uploaded, keep the case, clear the form, open the case view, and show a summary such as \"Case uploaded with 2 photos and 2 case papers.\" Partial photo and paper failures are counted separately and appended, as are skipped non-images; a toast confirms the upload.",
+    "source": "knowledge/classhub/06-case-studies.md"
+  },
+  {
+    "id": "case-studies#case-view-photos-descriptions-and-case-papers",
+    "docId": "case-studies",
+    "docTitle": "Case Studies section",
+    "title": "Case view: photos, descriptions, and case papers",
+    "status": "verified",
+    "keywords": [],
+    "text": "Case view: photos, descriptions, and case papers\n\nThe case view shows breadcrumb `Home / Case Studies / <folder name> / <case title>`, the full case description when set, a search field, a **Photos** gallery, and a **Case papers** list. There are no upload panels here.\n\nPhotos are shown as responsive cards (`.case-photo-grid` / `.case-photo-card`) with thumbnail, filename, relative upload date, and description. Photo, folder, and case descriptions use the normal readable text color (`var(--text)`), not muted gray. A search field filters photos by filename or description. Each card has an \"Add description\" / \"Edit description\" action; when a photo has no description, that action opens the in-app viewer directly in description-edit mode. Tapping a thumbnail or \"Open photo\" opens the in-app `#casePhotoViewer`: back button, image, prev/next arrows with `1 / N` counter when there are multiple photos, date, description card, and Edit description / Add description with Save and Cancel. Saving updates `photos.description` (empty input clears it to null), re-renders the gallery and viewer, and shows \"Description saved.\" Escape closes the viewer.\n\nCase papers are shown as cards in the same grid layout (`.case-photo-card case-paper-card`), newest first, with filename, relative date, and actions:\n\n- Image case papers show a thumbnail preview and an \"Image case paper\" description; clicking the thumbnail or \"Open paper\" opens the image in the in-app `#casePhotoViewer` in `papers` mode (prev/next across the case's image papers; description card and edit button hidden).\n- PDF case papers render page 1 as a preview via pdf.js (`ensurePdfJs`, queued one at a time and cached by URL), show a `PDF` badge, and update their description to `PDF · N page(s)`. Clicking opens the existing in-app `#pdfViewer` with `backLabel: \"Back\"`.\n- `openPdfViewer()` accepts an optional `backLabel` (defaults to \"Results\"); the viewer's back buttons use `#pvBackLabel` / `#rdBackLabel` so normal test-paper opens still say \"Results\".\n- Missing or invalid paper URLs show a placeholder icon and a disabled Open button.\n\nThere is no delete UI for folders, cases, photos, or case papers, and no edit UI for the case or folder description.",
+    "source": "knowledge/classhub/06-case-studies.md"
+  },
+  {
+    "id": "case-studies#storage-and-helpers",
+    "docId": "case-studies",
+    "docTitle": "Case Studies section",
+    "title": "Storage and helpers",
+    "status": "verified",
+    "keywords": [],
+    "text": "Storage and helpers\n\n- Photos upload to the public `photos` bucket at `case-studies/<caseId>/<timestamp>_<unique-id>_<sanitized-name>`.\n- Case papers (images or PDFs) upload to the public `pdfs` bucket at `case-studies/<caseId>/papers/<timestamp>_<unique-id>_<sanitized-name>`.\n- `resolveCasePhotos()` resolves image MIME with extension and magic-byte fallback (PNG, JPEG, GIF, WebP, BMP, AVIF, HEIC) because Android file providers can return an empty MIME type. `uploadCasePhotoItems()` re-wraps the upload in a `File` carrying the resolved MIME type when the original `File.type` is missing, so photos are served as `image/...`.\n- The photo and case-paper pickers keep a real native `<input type=\"file\">` stretched invisibly over the whole `.file-picker` box (`position:absolute; inset:0; width:100%; height:100%; opacity:0; z-index:2`) so taps hit and activate the native file input directly in Android WebView instead of relying on a `<label>` wrapper or programmatic `input.click()`. The selected file name or photo count, size, accent styling, and \"Change\" action update on both `change` and `input` events.\n- The Android `WebActivity` appends a cache-busting timestamp (`freshPageUrl`) to the live page URL on each launch so the WebView does not keep serving stale HTML/picker code. Its file chooser requests multi-select with `EXTRA_ALLOW_MULTIPLE` and `FLAG_GRANT_READ_URI_PERMISSION`, parses returned `ClipData` or a single `Uri` directly in `onActivityResult` before falling back to `FileChooserParams.parseResult`, and delivers the URI array to the WebView file callback.\n- `casePaperMimeType()` accepts `application/pdf`, image MIME types, `.pdf` filenames, PDF magic bytes (`%PDF-`), and falls back to `photoMimeType()` for images. `uploadCasePaperFile()` re-wraps the upload in a `File` carrying the resolved MIME type when the original `File.type` is missing, so the public object is served as `image/...` or `application/pdf` instead of `application/octet-stream`.\n- `uniqueFileId()` uses `crypto.randomUUID()` when available and falls back to `crypto.getRandomValues()` or `Math.random()`.\n- If a database insert fails after a storage upload, the app tries to remove that storage object.\n- The status at the top of the Case Studies page shows progress (\"Creating case…\", \"Uploading case photo 1 of 2…\", \"Uploading case paper…\") and a final summary; a toast confirms success.",
+    "source": "knowledge/classhub/06-case-studies.md"
+  },
+  {
+    "id": "case-studies#realtime-updates",
+    "docId": "case-studies",
+    "docTitle": "Case Studies section",
+    "title": "Realtime updates",
+    "status": "verified",
+    "keywords": [],
+    "text": "Realtime updates\n\nRealtime subscriptions exist for `photos`, `pdfs`, and `case_papers` with a 600 ms debounce. Case Studies refreshes quietly:\n\n- On the folder list, photo changes trigger a silent folder reload.\n- Inside a folder, photo changes trigger a silent case-list reload.\n- Inside a case, photo changes trigger a silent photo reload, skipped while a description editor is open so unsaved text is not interrupted. If the photo viewer is open in `photos` mode, it stays on the same photo (or closes if that photo was removed).\n- `case_papers` changes trigger a silent reload of the open case's case paper list. If the viewer is open in `papers` mode, it refreshes to the same image paper or closes if it was removed.\n- Silent reloads keep the status message and do not replace the view with skeletons.",
     "source": "knowledge/classhub/06-case-studies.md"
   },
   {
@@ -548,7 +598,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Permissions and limits",
     "status": "verified",
     "keywords": [],
-    "text": "Permissions and limits\n\n- The `photos` bucket is public for reads.\n- RLS currently allows anonymous and authenticated photo inserts and reads.\n- Storage policies also allow anonymous and signed-in uploads to the `photos` bucket.\n- There is no delete policy or delete UI for photos.\n- Folder deletion is technically possible through a permissive `case_folders` delete policy, but the UI never calls it.\n- Uploads are not gated behind sign-in in the UI.\n\nStatus: verified for folders, multi-image uploads, unfiled photos, and viewing. Partial for management and presentation: no delete, rename, captions, or gallery experience.",
+    "text": "Permissions and limits\n\n- The `photos` and `pdfs` buckets are public for reads.\n- `case_folders`: authenticated class-scoped select, insert, and delete; no update policy.\n- `photos`: authenticated class-scoped select, insert, and update; no delete policy. The update policy powers description editing.\n- `case_papers`: authenticated class-scoped select and insert; the insert check also requires the parent `case_folders` row to belong to the caller's class. No update or delete policy.\n- Storage cleanup delete policies let authenticated uploaders remove their own objects under `photos/case-studies/...` and `pdfs/case-studies/...` if a database insert fails.\n- RLS requires a signed-in class member even though the UI does not gate the upload buttons behind a sign-in prompt.\n\nStatus: verified for folder creation, folder-to-case hierarchy, unified New case upload with multiple photos and multiple image-or-PDF case papers, >4 selection validation, card-grid case papers with image thumbnails and PDF first-page previews, in-app photo/paper/PDF viewers, readable description colors, narrow-phone wrapping, and realtime refreshes. Partial for management: no delete, rename, reorder, or description editing for folders/cases.",
     "source": "knowledge/classhub/06-case-studies.md"
   },
   {
@@ -558,7 +608,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Common errors",
     "status": "verified",
     "keywords": [],
-    "text": "Common errors\n\n- \"Choose at least one photo.\" No file was selected.\n- \"Choose a folder first.\" The upload ran without an open folder.\n- The final message can include \"N failed\" or \"N skipped (not images)\".\n- \"Could not load folders\" or \"Could not load photos\" usually means a network or permission problem.",
+    "text": "Common errors\n\n- \"Enter a folder name first.\" The New folder form was submitted empty.\n- \"Folder name must be 100 characters or fewer.\" The folder name exceeds the limit.\n- \"Could not create folder: …\" Folder insert failed.\n- \"Enter a title for the case.\" The unified New case form has no title.\n- \"Case title must be 100 characters or fewer.\" The title exceeds the limit.\n- \"Description must be 600 characters or fewer.\" The description exceeds the limit.\n- \"Choose at least one case photo or case paper.\" Neither a photo nor a paper was selected.\n- \"Selected photos are not images.\" No valid image remained and no case paper was selected.\n- \"Could not create case: …\" The case insert or all uploads failed; the empty case row is cleaned up.\n- \"Each case paper must be an image or PDF file.\" At least one selected case paper is neither an image nor a PDF.\n- \"Each case paper must be 50 MB or smaller.\" A selected image or PDF case paper exceeds the 50 MB limit.\n- \"Too many case photos: choose 4 or fewer (you selected N).\" More than 4 case photos are selected.\n- \"Too many case papers: choose 4 or fewer (you selected N).\" More than 4 case papers are selected.\n- \"Could not load folders\", \"Could not load cases\", \"Could not load photos\", or \"Could not load case papers\" usually means a network or permission problem.\n- \"You don't have permission to do that.\" usually means the signed-in account is not a member of the class.",
     "source": "knowledge/classhub/06-case-studies.md"
   },
   {
@@ -628,7 +678,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "What Notices does",
     "status": "verified",
     "keywords": [],
-    "text": "What Notices does\n\nNotices is the class announcement board. Notices are shown newest first with a title, date, and message. A bell in the top bar shows an unread badge when new notices arrive.\n\nEveryone can read notices, including signed-out visitors. Only the CR can publish notices.",
+    "text": "What Notices does\n\nNotices is the class announcement board. Notices are shown newest first with a title, date, and message. A bell in the top bar shows an unread badge when new notices arrive.\n\nEveryone can read notices, including signed-out visitors. Only the CR can publish or delete notices.",
     "source": "knowledge/classhub/08-notices.md"
   },
   {
@@ -653,7 +703,21 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
       "cr notice",
       "notice publishing"
     ],
-    "text": "Publishing a notice\n\nThe publish form is visible only to the CR. It has a title (maximum 150 characters) and an announcement (maximum 5,000 characters). Publishing inserts `{ title, content }` into `notices`; the database sets the timestamp.\n\nThe database enforces CR-only inserts and deletes with RLS policies that compare `auth.uid()` to the CR's hard-coded user ID. The front end also checks the user ID before calling the insert.\n\nThere is no edit, delete, schedule, pin, rich-text, image, or file-attachment UI for notices. A CR-only delete policy exists in the database, but the UI does not expose deletion.",
+    "text": "Publishing a notice\n\nThe publish form is visible only to the CR. It has a title (maximum 150 characters) and an announcement (maximum 5,000 characters). Publishing inserts `{ title, content }` into `notices`; the database sets the timestamp.\n\nThe database enforces CR-only inserts and deletes with class-scoped RLS policies (`is_cr()` and `class_id = current_class_id()`). The front end also checks the signed-in user's role before calling the insert or delete.",
+    "source": "knowledge/classhub/08-notices.md"
+  },
+  {
+    "id": "notices#deleting-a-notice",
+    "docId": "notices",
+    "docTitle": "Notices",
+    "title": "Deleting a notice",
+    "status": "verified",
+    "keywords": [
+      "delete notice",
+      "remove notice",
+      "cr delete notice"
+    ],
+    "text": "Deleting a notice\n\nEach notice card shows a CR-only **Delete** button (regular notices only; assignment rows are filtered out of this list). Tapping it asks for confirmation (\"Delete this notice?\"), deletes the row through `deleteNotice()` with `db.from(\"notices\").delete().eq(\"id\", id).select(\"id\")`, shows a \"Notice deleted\" toast, and reloads the notice list. Non-CR students never see the button, and the database rejects non-CR deletes. The same function follows the existing `deleteAssignment()` pattern and reports \"Only the CR can delete notices.\" if the delete affects no row.\n\nThere is no edit, schedule, pin, rich-text, image, or file-attachment UI for notices.",
     "source": "knowledge/classhub/08-notices.md"
   },
   {
@@ -673,7 +737,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Permissions and security",
     "status": "verified",
     "keywords": [],
-    "text": "Permissions and security\n\n- `notices` is readable by anonymous and authenticated users.\n- Insert and delete are restricted to the CR by RLS.\n- The realtime subscription receives new notice rows; the content is intended to be public to the class.\n- There is no server-side notification scheduler.\n\nStatus: verified for reading, CR publishing, realtime toast/sound, unread badge, and browser notifications while the page is open. Partial for management: no edit/delete/attachments in the UI.",
+    "text": "Permissions and security\n\n- `notices` is readable by anonymous and authenticated users.\n- Insert and delete are restricted to the CR by RLS.\n- The realtime subscription receives new notice rows; the content is intended to be public to the class.\n- There is no server-side notification scheduler.\n\nStatus: verified for reading, CR publishing, CR deleting, realtime toast/sound, unread badge, and browser notifications while the page is open. Partial for management: no edit, pin, schedule, rich text, or attachments in the UI.",
     "source": "knowledge/classhub/08-notices.md"
   },
   {
@@ -683,7 +747,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Common errors",
     "status": "verified",
     "keywords": [],
-    "text": "Common errors\n\n- \"Only the class representative can publish notices.\" The signed-in user is not the CR.\n- \"Enter both a title and notice.\" One field is empty.\n- \"Could not publish notice\" usually means a validation, network, or RLS rejection.\n- \"Could not load notices\" usually means a network or permission problem.\n- \"This browser doesn't support notifications\" means the in-page toast and sound still work, but browser notifications do not.\n- If notifications are blocked, the browser's site settings must be changed manually.",
+    "text": "Common errors\n\n- \"Only the class representative can publish notices.\" The signed-in user is not the CR.\n- \"Only the CR can delete notices\" / \"Only the CR can delete notices.\" The signed-in user is not the CR or the delete affected no row.\n- \"Enter both a title and notice.\" One field is empty.\n- \"Could not publish notice\" usually means a validation, network, or RLS rejection.\n- \"Could not delete notice.\" usually means a network or RLS rejection; the toast shows the friendly error.\n- \"Could not load notices\" usually means a network or permission problem.\n- \"This browser doesn't support notifications\" means the in-page toast and sound still work, but browser notifications do not.\n- If notifications are blocked, the browser's site settings must be changed manually.",
     "source": "knowledge/classhub/08-notices.md"
   },
   {
@@ -1108,7 +1172,17 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "case_folders",
     "status": "verified",
     "keywords": [],
-    "text": "case_folders\n\n- `id` uuid primary key, default gen_random_uuid.\n- `folder_name` text not null.\n- `created_at` timestamptz nullable, default now.",
+    "text": "case_folders\n\nStores both top-level case folders (`parent_folder_id` null) and case studies inside a folder (`parent_folder_id` = folder id).\n\n- `id` uuid primary key, default gen_random_uuid.\n- `folder_name` text not null. Folder name for a top-level folder, or case title for a case row.\n- `created_at` timestamptz nullable, default now.\n- `class_id` uuid not null, default `current_class_id()`.\n- `description` text nullable. Case description for a case row; shown on the case card and at the top of the case view. Migration: `supabase/migrations/20261217030000_add_case_folder_description.sql`.\n- `parent_folder_id` uuid nullable, references `case_folders(id)` on delete cascade. Null for top-level folders, folder id for cases. Index: `case_folders_parent_created_idx` on `(parent_folder_id, created_at desc)`. Migration: `supabase/migrations/20261217040000_add_case_folder_parent.sql`.",
+    "source": "knowledge/classhub/13-database.md"
+  },
+  {
+    "id": "database#case-papers",
+    "docId": "database",
+    "docTitle": "Database structure and relationships",
+    "title": "case_papers",
+    "status": "verified",
+    "keywords": [],
+    "text": "case_papers\n\n- `id` uuid primary key, default gen_random_uuid.\n- `folder_id` uuid not null, references `case_folders(id)` on delete cascade.\n- `file_name` text not null.\n- `file_url` text not null.\n- `created_at` timestamptz nullable, default now.\n- `class_id` uuid not null, default `current_class_id()`.\n\nStores image or PDF case papers attached to a case row. Index: `case_papers_folder_id_idx` on `(folder_id)`. In the `supabase_realtime` publication.",
     "source": "knowledge/classhub/13-database.md"
   },
   {
@@ -1118,7 +1192,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "photos",
     "status": "verified",
     "keywords": [],
-    "text": "photos\n\n- `id` bigint identity primary key.\n- `file_name` text not null.\n- `file_url` text not null.\n- `created_at` timestamptz default now.\n- `folder_id` uuid nullable.\n\n`folder_id` is logically a case folder id, but the live schema has no foreign key from `photos.folder_id` to `case_folders.id`. The UI relies on matching ids only.",
+    "text": "photos\n\n- `id` bigint identity primary key.\n- `file_name` text not null.\n- `file_url` text not null.\n- `created_at` timestamptz default now.\n- `folder_id` uuid nullable.\n- `class_id` uuid not null, default `current_class_id()`.\n- `description` text nullable.\n\n`folder_id` is logically a case row id, but the live schema has no foreign key from `photos.folder_id` to `case_folders.id`. The UI relies on matching ids only and always sets `folder_id` to a real case row id. `description` stores the caption shown below each case-study photo; photos uploaded through the unified New case form start with the case description and can be edited per photo afterward. In the `supabase_realtime` publication.",
     "source": "knowledge/classhub/13-database.md"
   },
   {
@@ -1192,6 +1266,16 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "source": "knowledge/classhub/13-database.md"
   },
   {
+    "id": "database#mcq-tables",
+    "docId": "database",
+    "docTitle": "Database structure and relationships",
+    "title": "mcq_* tables",
+    "status": "verified",
+    "keywords": [],
+    "text": "mcq_* tables\n\nMCQ Practice tables were added by `supabase/migrations/20261118000000_add_mcq_practice.sql`; shared ready sessions were enabled by `supabase/migrations/20261217050000_share_ready_mcq_sessions.sql`.\n\n- `mcq_sessions`: `id` uuid primary key, `user_id` uuid referencing `auth.users(id)`, `source_pdf_id` bigint referencing `pdfs(id)`, `title` text, `status` checked to `generating`/`ready`/`failed`, `total_questions` int, `created_at`, `updated_at`. Topic and pasted-text sessions use a hidden placeholder PDF titled `__TOPIC_BASED_MCQS__`.\n- `mcq_questions`: `id` uuid primary key, `session_id` uuid referencing `mcq_sessions(id)` on delete cascade, `question_text`, `options` jsonb (four `{index, text}` entries, no answer), `subject_topic`, `source_page`, `difficulty`, `order_index`, unique `(session_id, order_index)`.\n- `mcq_answer_keys`: `id` uuid primary key, `question_id` uuid unique referencing `mcq_questions(id)` on delete cascade, `correct_option_index` 0–3, `explanation`. Server-only: no RLS policy and no grant for `anon` or `authenticated`.\n- `mcq_attempts`: `id` uuid primary key, `session_id` referencing `mcq_sessions(id)`, `user_id` referencing `auth.users(id)`, `score`, `total`, `started_at`, `completed_at`, `time_taken_seconds`.\n- `mcq_responses`: `id` uuid primary key, `attempt_id` referencing `mcq_attempts(id)` on delete cascade, `question_id` referencing `mcq_questions(id)`, `selected_option_index` (-1 means unanswered), `is_correct`, `answered_at`, unique `(attempt_id, question_id)`.\n\nThe `mcq` Edge Function handles generation, pasted uploads, explanations, deletion, validation and feedback through the service role. The browser only reads sessions/questions, starts an empty attempt, and reads its own attempts and responses.",
+    "source": "knowledge/classhub/13-database.md"
+  },
+  {
     "id": "database#legacy-unused-or-schema-only-objects",
     "docId": "database",
     "docTitle": "Database structure and relationships",
@@ -1208,7 +1292,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Database functions",
     "status": "verified",
     "keywords": [],
-    "text": "Database functions\n\n- `community_get_feed()`: security-definer RPC used by the community page. Requires authentication, returns posts with safe author fields, like state, comments, and delete permission.\n- `community_toggle_like(p_post_id uuid)`: security-definer RPC that toggles a like. Exists, but the UI writes `post_likes` directly.\n- `cr_get_account_emails()`: security-definer RPC that returns user ids and emails only when the caller is the CR.\n- `cr_get_post_authors()`: security-definer RPC that returns anonymous-post authors only when the caller is the CR.\n- `create_classhub_profile()`: trigger function on `auth.users` insert; creates a profile with a display name.\n- `prevent_self_role_change()`, `protect_profile_role()`, `protect_profile_role_insert()`: trigger functions protecting `profiles.role`.",
+    "text": "Database functions\n\n- `current_class_id()`: stable security-definer function returning the caller's `profiles.class_id` for the current `auth.uid()`; used as the `class_id` default and in class-scoped RLS policies.\n- `community_get_feed()`: security-definer RPC used by the community page. Requires authentication, returns posts with safe author fields, like state, comments, and delete permission.\n- `community_toggle_like(p_post_id uuid)`: security-definer RPC that toggles a like. Exists, but the UI writes `post_likes` directly.\n- `cr_get_account_emails()`: security-definer RPC that returns user ids and emails only when the caller is the CR.\n- `cr_get_post_authors()`: security-definer RPC that returns anonymous-post authors only when the caller is the CR.\n- `create_classhub_profile()`: trigger function on `auth.users` insert; creates a profile with a display name.\n- `prevent_self_role_change()`, `protect_profile_role()`, `protect_profile_role_insert()`: trigger functions protecting `profiles.role`.",
     "source": "knowledge/classhub/13-database.md"
   },
   {
@@ -1228,7 +1312,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Storage buckets",
     "status": "verified",
     "keywords": [],
-    "text": "Storage buckets\n\n- `pdfs`: public. Holds notes at `notes/...` and test papers at `test-papers/<category>/<folderId>/...`.\n- `photos`: public. Holds case photos at `case-studies/<folderId or unfiled>/...`.\n- `community-media`: private. Authenticated users can upload into a folder named after their user id and read community media. No UI uses it.",
+    "text": "Storage buckets\n\n- `pdfs`: public. Holds notes at `notes/...`, test papers at `test-papers/<category>/<folderId>/...`, and image or PDF case papers at `case-studies/<caseId>/papers/...` (stored with their resolved image or PDF MIME type).\n- `photos`: public. Holds case photos at `case-studies/<caseId>/...`.\n- `community-media`: private. Authenticated users can upload into a folder named after their user id and read community media. No UI uses it.",
     "source": "knowledge/classhub/13-database.md"
   },
   {
@@ -1238,7 +1322,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "RLS summary",
     "status": "verified",
     "keywords": [],
-    "text": "RLS summary\n\n- `profiles`: authenticated read; own insert/update; role protected by triggers.\n- `pdfs`: public read; anonymous and authenticated insert; update allowed for re-scan; CR-only delete.\n- `test_paper_folders`: public read and insert with category/name checks; no update/delete policy.\n- `case_folders`: public read, insert, and delete policies; no update policy.\n- `photos`: public read and insert; no delete policy.\n- `notices`: public read; CR-only insert/delete.\n- `chat_messages`: public read; anonymous and authenticated insert with length checks; no update/delete policy.\n- `chat_reactions`: public read; anonymous and authenticated insert/delete.\n- `community_posts`: authenticated read; own insert; author or CR delete.\n- `post_likes`: authenticated read/write of own likes.\n- `post_comments`: authenticated read; own insert/delete.\n- `community_comments` and `community_reactions`: authenticated policies exist but the UI does not use them.\n- `ai_conversations` and `ai_messages`: authenticated only; each row owned by `auth.uid()`, with insert checks linking messages to an owned conversation.\n- `notes`: anonymous read/insert/delete policies exist on the legacy table.\n\nStatus: verified against the live project schema. The schema may change over time; this document should be updated with the code.",
+    "text": "RLS summary\n\n- `profiles`: authenticated read; own insert/update; role protected by triggers.\n- `pdfs`: public read; anonymous and authenticated insert; update allowed for re-scan; CR-only delete.\n- `test_paper_folders`: public read and insert with category/name checks; no update/delete policy.\n- `case_folders`: authenticated class-scoped read, insert, and delete policies; no update policy.\n- `case_papers`: authenticated class-scoped read and insert policies; insert also requires the parent folder to be in the caller's class via `current_class_id()`; no update/delete policy.\n- `photos`: authenticated class-scoped read, insert, and update policies; no delete policy.\n- `storage.objects`: authenticated cleanup delete policies for case-study objects let uploaders remove their own objects under `photos/case-studies/...` and `pdfs/case-studies/...`.\n- `notices`: public read; CR-only insert/delete.\n- `chat_messages`: public read; anonymous and authenticated insert with length checks; no update/delete policy.\n- `chat_reactions`: public read; anonymous and authenticated insert/delete.\n- `community_posts`: authenticated read; own insert; author or CR delete.\n- `post_likes`: authenticated read/write of own likes.\n- `post_comments`: authenticated read; own insert/delete.\n- `community_comments` and `community_reactions`: authenticated policies exist but the UI does not use them.\n- `ai_conversations` and `ai_messages`: authenticated only; each row owned by `auth.uid()`, with insert checks linking messages to an owned conversation.\n- `mcq_sessions`: authenticated read of all `ready` sessions plus the caller's own generating/failed rows. `mcq_questions`: readable when the parent session is ready or owned by the caller. `mcq_attempts` and `mcq_responses`: own rows only; attempts can be started only as an empty own attempt. `mcq_answer_keys`: no browser access.\n- `notes`: anonymous read/insert/delete policies exist on the legacy table.\n\nStatus: verified against the live project schema. The schema may change over time; this document should be updated with the code.",
     "source": "knowledge/classhub/13-database.md"
   },
   {
@@ -1278,7 +1362,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "RLS and data ownership",
     "status": "verified",
     "keywords": [],
-    "text": "RLS and data ownership\n\nThe strongest ownership rules are on AI data:\n\n- `ai_conversations` and `ai_messages` are accessible only to authenticated users.\n- Every row must belong to `auth.uid()`.\n- AI messages must additionally belong to a conversation owned by the caller.\n- The browser can read only the signed-in student's own conversations and messages.\n\nProfiles and community data are readable by authenticated students, which is intended for a class directory/feed.\n\nNotices are public to read; only the CR can insert or delete.",
+    "text": "RLS and data ownership\n\nThe strongest ownership rules are on AI data:\n\n- `ai_conversations` and `ai_messages` are accessible only to authenticated users.\n- Every row must belong to `auth.uid()`.\n- AI messages must additionally belong to a conversation owned by the caller.\n- The browser can read only the signed-in student's own conversations and messages.\n\nProfiles and community data are readable by authenticated students, which is intended for a class directory/feed.\n\nMCQ Practice data is split by purpose:\n\n- Ready sessions and their sanitised questions are readable by every signed-in student, so shared quizzes are visible to the whole class.\n- Attempts, selected answers and scores are readable only by the student who owns them.\n- `mcq_answer_keys` (correct option and explanation) has no RLS policy and no grant for `anon` or `authenticated`; only the `mcq` Edge Function's service role can read or write it.\n- All generation, upload, explanation, validation and scoring writes happen in the `mcq` Edge Function; the browser never submits a score or reads a correct answer key directly.\n\nNotices are public to read; only the CR can insert or delete.",
     "source": "knowledge/classhub/14-security.md"
   },
   {
@@ -1422,6 +1506,16 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "source": "knowledge/classhub/15-troubleshooting.md"
   },
   {
+    "id": "troubleshooting#mcq-practice-problems",
+    "docId": "troubleshooting",
+    "docTitle": "Error handling and troubleshooting",
+    "title": "MCQ Practice problems",
+    "status": "verified",
+    "keywords": [],
+    "text": "MCQ Practice problems\n\n- **\"This session is not ready yet\":** the session status is not `ready`; wait or retry generation.\n- **\"This PDF has no extractable text yet\":** generation needs extracted text. Re-scan the PDF in Notes/Test Papers; if text extraction still fails the MCQ engine cannot read it.\n- **\"The AI returned an empty response\" / truncated questions:** the provider is a reasoning model and can return empty or cut-off output if its token budget is too small. The `mcq` function requests a large ceiling on OpenRouter; redeploy it if this appears after an edit.\n- **\"The AI took too long to respond\":** generation timed out. Retry, or use the 10-question option.\n- **\"You have generated 20 quizzes this hour\":** per-user generation rate limit. Wait or use uploaded/pasted MCQs.\n- **Ready MCQs are missing for another student:** confirm `20261217050000_share_ready_mcq_sessions.sql` is applied, so `mcq_sessions` and `mcq_questions` allow authenticated reads of `ready` sessions. Only the session creator can delete it, and only own attempts are shown.\n- **\"The answer key for this question is missing\":** the server-side `mcq_answer_keys` row was not saved; regenerate or re-upload the session.",
+    "source": "knowledge/classhub/15-troubleshooting.md"
+  },
+  {
     "id": "troubleshooting#when-information-is-unavailable",
     "docId": "troubleshooting",
     "docTitle": "Error handling and troubleshooting",
@@ -1498,7 +1592,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Fully implemented and used",
     "status": "verified",
     "keywords": [],
-    "text": "Fully implemented and used\n\nThese features are implemented in the front end and backed by working Supabase tables, policies, storage, or functions:\n\n- **Google sign-in and sign-out** through Supabase Auth.\n- **Student profiles**: display name, bio, status, Google avatar, and profile row creation.\n- **Accounts directory** for signed-in students, with search by name, status, and bio.\n- **CR tools**: publish notices, delete any community post, see anonymous post authors, and see account emails.\n- **Notes library**: five hard-coded subjects, subcategories, PDF browsing, filename search, upload, public open link, and re-scan.\n- **Test Papers library**: PYQ and Current Year collections, folders, PDF upload, browsing, filename search, and re-scan.\n- **Case Studies library**: case folders, multi-photo upload, unfiled photos, and public view links.\n- **PDF text extraction and OCR** with PDF.js and Tesseract.js, stored in `pdfs.content_text` with page markers.\n- **Topic Search** across all PDFs using substring search, spelling variants, full-text search, client-side hit extraction, page numbers, and an in-app PDF viewer with highlights.\n- **Notices**: public reading, CR publishing, realtime toast/sound, unread badge, and browser notifications while the page is open.\n- **Class Chat**: one shared room, latest 100 messages, sign-in gate, sending, and realtime inserts.\n- **Class Community**: signed-in text posts, optional anonymity, likes, anonymous comments, CR moderation, and realtime likes/comments.\n- **ClassHub AI**: private conversations, saved messages, streaming replies, Stop, retry, conversation history, delete chat, and automatic titles.\n- **ClassHub knowledge retrieval (RAG)**: documentation chunks, app-question detection, lexical retrieval, grounded prompt injection, and an honest \"not verified\" fallback.\n- **Theme toggle**, responsive navigation, connection indicator, loading states, empty states, and toast messages.",
+    "text": "Fully implemented and used\n\nThese features are implemented in the front end and backed by working Supabase tables, policies, storage, or functions:\n\n- **Google sign-in and sign-out** through Supabase Auth.\n- **Student profiles**: display name, bio, status, Google avatar, and profile row creation.\n- **Accounts directory** for signed-in students, with search by name, status, and bio.\n- **CR tools**: publish and delete notices, add and delete timetable slots, delete any community post, see anonymous post authors, and see account emails.\n- **Notes library**: five hard-coded subjects, subcategories, PDF browsing, filename search, upload, public open link, and re-scan.\n- **Test Papers library**: PYQ and Current Year collections, folders, PDF upload, browsing, filename search, and re-scan.\n- **Case Studies library**: case folders with New folder creation, cases inside folders with unified New case upload (title, description, photos, image or PDF case paper), photo descriptions, case paper links, and public view links.\n- **Timetable**: weekly Day/Start/End/Subject/Room slots with a Today card showing the current class and next upcoming class today when present, or \"No classes today.\"; CR-only unlimited slot add/delete; Home Today card mirrors the same summary with separate Current and Upcoming lines.\n- **PDF text extraction and OCR** with PDF.js and Tesseract.js, stored in `pdfs.content_text` with page markers.\n- **Topic Search** across all PDFs using substring search, spelling variants, full-text search, client-side hit extraction, page numbers, and an in-app PDF viewer with highlights.\n- **Notices**: public reading, CR publishing, CR deletion with confirmation, realtime toast/sound, unread badge, and browser notifications while the page is open.\n- **Class Chat**: one shared room, latest 100 messages, sign-in gate, sending, and realtime inserts.\n- **Class Community**: signed-in text posts, optional anonymity, likes, anonymous comments, CR moderation, and realtime likes/comments.\n- **ClassHub AI**: private conversations, saved messages, streaming replies, Stop, retry, conversation history, delete chat, and automatic titles.\n- **MCQ Practice**: shared ready sessions visible to all signed-in students, AI generation from a PDF or typed topic, pasted-text upload, per-student attempts and scores, viewing explanations, and result/review screens; answer keys stay server-side.\n- **ClassHub knowledge retrieval (RAG)**: documentation chunks, app-question detection, lexical retrieval, grounded prompt injection, and an honest \"not verified\" fallback.\n- **Theme toggle**, responsive navigation, connection indicator, loading states, empty states, and toast messages.",
     "source": "knowledge/classhub/17-feature-status.md"
   },
   {
@@ -1508,7 +1602,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "Partially implemented",
     "status": "verified",
     "keywords": [],
-    "text": "Partially implemented\n\nThese features work but have important limits or missing related actions:\n\n- **Notes lifecycle**: no delete, rename, move, or subject-edit UI. Only one upload job at a time. OCR is English-only by default.\n- **Test Papers lifecycle**: no rename, delete, move, or reorder UI for folders or papers.\n- **Case Studies management**: no rename, delete, caption, tag, or in-app gallery. Photos open in a new tab. `photos.folder_id` has no foreign key.\n- **Topic Search coverage**: depends on extracted text; image-only PDFs without successful OCR are not searchable. Extraction is capped at 2,000 pages and about 9 million characters.\n- **Notices management**: no edit, delete, pin, schedule, rich text, or attachments. Browser notifications work only while the page is open.\n- **Class Chat**: no direct messages, rooms, threads, attachments, editing, deletion, moderation UI, or reactions. Authorship is not stored as a user id.\n- **Community identity and privacy**: comments are labelled anonymous but store `user_id`; anonymous post authors are hidden only from non-CR users. No post or comment editing UI; comments cannot be deleted in the UI.\n- **Community media**: database columns and a private bucket exist, but there is no upload flow.\n- **Accounts**: no profile-detail page, follow/message action, or avatar upload.\n- **AI knowledge coverage**: answers are limited to the maintained knowledge base. Deployment state, live data, and external provider behavior are not verified.\n- **Security posture**: several study-content and chat writes are more permissive at the database level than the UI suggests.",
+    "text": "Partially implemented\n\nThese features work but have important limits or missing related actions:\n\n- **Notes lifecycle**: no delete, rename, move, or subject-edit UI. Only one upload job at a time. OCR is English-only by default.\n- **Test Papers lifecycle**: no rename, delete, move, or reorder UI for folders or papers.\n- **Case Studies management**: no rename or delete UI for folders/cases, no tag support, and no in-app gallery. Photos open in a new tab. `photos.folder_id` has no foreign key.\n- **MCQ Practice**: generation depends on extracted PDF text and the AI provider; a session can be deleted only by its creator, while everyone can practise shared ready sessions. No timer or per-question review editing.\n- **Topic Search coverage**: depends on extracted text; image-only PDFs without successful OCR are not searchable. Extraction is capped at 2,000 pages and about 9 million characters.\n- **Notices management**: no edit, pin, schedule, rich text, or attachments. Browser notifications work only while the page is open.\n- **Class Chat**: no direct messages, rooms, threads, attachments, editing, deletion, moderation UI, or reactions. Authorship is not stored as a user id.\n- **Community identity and privacy**: comments are labelled anonymous but store `user_id`; anonymous post authors are hidden only from non-CR users. No post or comment editing UI; comments cannot be deleted in the UI.\n- **Community media**: database columns and a private bucket exist, but there is no upload flow.\n- **Accounts**: no profile-detail page, follow/message action, or avatar upload.\n- **AI knowledge coverage**: answers are limited to the maintained knowledge base. Deployment state, live data, and external provider behavior are not verified.\n- **Security posture**: several study-content and chat writes are more permissive at the database level than the UI suggests.",
     "source": "knowledge/classhub/17-feature-status.md"
   },
   {
@@ -1533,7 +1627,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
       "missing features",
       "not available"
     ],
-    "text": "Not implemented\n\nThese are commonly assumed but are not present:\n\n- Teacher, admin, principal, or parent dashboards.\n- Attendance, marks, fees, timetable, assignments, or exams modules.\n- Password/email login, password reset, account deletion, phone login, or account registration forms.\n- Direct messages between individual students.\n- Push notifications when the app is closed.\n- In-app PDF, photo, post, or chat deletion for ordinary students.\n- Community media uploads, stories, polls, or reactions UI.\n- AI access to class PDFs, notes, marks, attendance, or private student records.\n- AI web browsing, file upload, image understanding, or voice input.\n- Multi-class or multi-school tenancy.\n- Offline mode.\n- A public API for third-party clients.",
+    "text": "Not implemented\n\nThese are commonly assumed but are not present:\n\n- Teacher, admin, principal, or parent dashboards.\n- Attendance, marks, fees, assignments, or exams modules (the class timetable only stores weekly schedule slots; assignment completion checkboxes are stored separately).\n- Password/email login, password reset, account deletion, phone login, or account registration forms.\n- Direct messages between individual students.\n- Push notifications when the app is closed.\n- In-app PDF, photo, post, or chat deletion for ordinary students.\n- Community media uploads, stories, polls, or reactions UI.\n- AI access to class PDFs, notes, marks, attendance, or private student records.\n- AI web browsing, file upload, image understanding, or voice input.\n- Multi-class or multi-school tenancy.\n- Offline mode.\n- A public API for third-party clients.",
     "source": "knowledge/classhub/17-feature-status.md"
   },
   {

@@ -399,10 +399,19 @@ label.f-label{
 .case-photo-name{font-size:12.5px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .case-photo-date{flex:0 0 auto;font-family:var(--font-mono);font-size:9px;color:var(--muted2);white-space:nowrap}
 .case-photo-desc{
-  margin:0;font-size:12px;line-height:1.55;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere;
+  margin:0;font-size:12.5px;line-height:1.6;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
 }
 .case-photo-desc.is-empty{font-style:italic;color:var(--muted2)}
+.case-paper-preview{position:absolute;inset:0;display:grid;place-items:center;background:var(--bg-soft);color:var(--muted2)}
+.case-paper-preview .ic{width:26px;height:26px}
+.case-paper-preview img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+.case-paper-preview.is-failed{color:var(--muted2)}
+.case-paper-badge{
+  position:absolute;top:8px;right:8px;padding:2px 6px;border-radius:4px;
+  background:rgba(0,0,0,.68);color:#fff;font-family:var(--font-mono);font-size:8.5px;letter-spacing:.06em;
+}
+.case-paper-thumb.has-preview .case-paper-preview{background:#fff}
 .case-photo-actions{display:flex;justify-content:flex-end;margin-top:3px}
 .case-photo-view-btn{
   display:inline-flex;align-items:center;gap:5px;padding:5px 0;
@@ -492,8 +501,8 @@ label.f-label{
 .case-folder-name{min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .case-folder-card small{grid-area:meta;align-self:start;padding-top:1px}
 .case-folder-card::after{grid-area:arrow;align-self:start;padding-top:1px}
-.case-folder-desc{grid-area:desc;font-size:12px;line-height:1.45;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.case-folder-desc-full{margin:-4px 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.case-folder-desc{grid-area:desc;font-size:12.5px;line-height:1.5;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.case-folder-desc-full{margin:-4px 0 14px;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* Compact folder tools for test papers */
 .tp-folder-tools-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
@@ -4394,7 +4403,7 @@ Q: Next question... Ans: A
 <!-- IN-APP PDF VIEWER (opens at the exact page of a search match) -->
 <div id="pdfViewer" role="dialog" aria-modal="true" aria-label="PDF viewer">
   <div class="pv-head">
-    <button class="pv-btn" type="button" onclick="closePdfViewer()" aria-label="Back to results"><svg class="ic ic-sm"><use href="#i-back"/></svg>Results</button>
+    <button class="pv-btn" type="button" onclick="closePdfViewer()" aria-label="Go back"><svg class="ic ic-sm"><use href="#i-back"/></svg><span id="pvBackLabel">Results</span></button>
     <div class="pv-title" id="pvTitle">PDF</div>
     <button class="pv-btn edit-btn cr-only auth-hidden" type="button" id="pvEditPdfBtn" onclick="openPdfEditor()" aria-label="Edit this PDF visually (CR only)">Edit PDF</button>
     <button class="pv-btn" type="button" id="pvReadBtn" onclick="toggleReadingMode()" aria-pressed="false" aria-label="Reading mode" title="Reading mode"><svg class="ic ic-sm"><use href="#i-book"/></svg></button>
@@ -4403,7 +4412,7 @@ Q: Next question... Ans: A
   <div class="pv-body" id="pvBody"><div class="pv-msg">Loading…</div></div>
   <div class="pv-read" id="pvRead">
     <div class="rd-head">
-      <button class="pv-btn" type="button" onclick="closePdfViewer()" aria-label="Back to results"><svg class="ic ic-sm"><use href="#i-back"/></svg>Results</button>
+      <button class="pv-btn" type="button" onclick="closePdfViewer()" aria-label="Go back"><svg class="ic ic-sm"><use href="#i-back"/></svg><span id="rdBackLabel">Results</span></button>
       <div class="rd-title" id="rdTitle"></div>
       <button class="pv-btn edit-btn cr-only auth-hidden" type="button" id="rdVisualEditBtn" onclick="openPdfEditor()" aria-label="Edit this PDF visually (CR only)">Edit PDF</button>
       <button class="pv-btn" type="button" id="rdSizeBtn" onclick="readerToggleSettings()" aria-expanded="false" aria-controls="rdSettings" aria-label="Reading settings">Aa</button>
@@ -4488,7 +4497,7 @@ Q: Next question... Ans: A
       </div>
       <div class="cpv-info">
         <div class="cpv-meta" id="cpvMeta"></div>
-        <section class="cpv-desc-card" aria-labelledby="cpvDescLabel">
+        <section class="cpv-desc-card" id="cpvDescCard" aria-labelledby="cpvDescLabel">
           <div class="cpv-desc-head">
             <span class="cpv-label" id="cpvDescLabel">Description</span>
             <button class="cpv-edit-btn" type="button" id="cpvEditBtn" onclick="startCasePhotoDescriptionEdit()"><svg class="ic"><use href="#i-edit"/></svg><span id="cpvEditBtnLabel">Edit description</span></button>
@@ -4811,6 +4820,7 @@ function makePdfPicker(inputId, options){
   input.type = "file";
   input.accept = accept;
   input.id = inputId;
+  if(opts.multiple) input.multiple = true;
   input.setAttribute("aria-label", placeholderTitle);
   box.appendChild(input);
   const icon = makeElement("span","file-picker-icon");
@@ -4821,12 +4831,14 @@ function makePdfPicker(inputId, options){
   text.append(title, meta);
   box.append(icon, text, action);
   const update = ()=>{
-    const file = input.files && input.files[0];
-    box.dataset.hasFile = file ? "true" : "false";
-    icon.innerHTML = `<svg class="ic ic-sm"><use href="#${file ? "i-file" : "i-upload"}"/></svg>`;
-    title.textContent = file ? file.name : placeholderTitle;
-    meta.textContent = file ? `${formatFileSize(file.size)} · ${selectedKind}` : placeholderMeta;
-    action.textContent = file ? "Change" : "Browse";
+    const files = Array.from(input.files || []);
+    const file = files[0];
+    const total = files.reduce((sum,item)=>sum+(item.size||0),0);
+    box.dataset.hasFile = files.length ? "true" : "false";
+    icon.innerHTML = `<svg class="ic ic-sm"><use href="#${files.length ? "i-file" : "i-upload"}"/></svg>`;
+    title.textContent = !files.length ? placeholderTitle : files.length === 1 ? file.name : `${files.length} files selected`;
+    meta.textContent = files.length ? `${formatFileSize(total)} · ${selectedKind}` : placeholderMeta;
+    action.textContent = files.length ? "Change" : "Browse";
   };
   input.addEventListener("change", update);
   input.addEventListener("input", update);
@@ -4926,14 +4938,29 @@ function makeCaseStudyUploadSection(){
   descInput.rows = 3; descInput.maxLength = 600; descInput.placeholder = "Short description of the case…";
   const photosLabel = makeElement("label","f-label","Case photos");
   const photoPicker = makePhotoPicker("casePhotoFiles");
-  const paperLabel = makeElement("label","f-label","Case paper");
+  const paperLabel = makeElement("label","f-label","Case papers");
+  paperLabel.htmlFor = "casePaperFile";
   const paperPicker = makePdfPicker("casePaperFile", {
     accept: ".pdf,application/pdf,image/*",
-    title: "Choose image or PDF",
+    title: "Choose images or PDFs",
     meta: "Image or PDF · up to 50 MB",
-    selectedKind: "ready to upload"
+    selectedKind: "ready to upload",
+    multiple: true
   });
   const uploadBtn = makeButton("Upload case study",()=>uploadNewCaseStudy(uploadBtn),"btn full notes-upload-btn");
+  const countCheck = ()=>{
+    const message = caseSelectionCountError(
+      photoPicker.input.files ? photoPicker.input.files.length : 0,
+      paperPicker.input.files ? paperPicker.input.files.length : 0
+    );
+    const status = document.getElementById("caseStatus");
+    if(message) setStatus("caseStatus", message, "error");
+    else if(status && /^Too many case (photos|papers):/.test(status.textContent || "")) setStatus("caseStatus", "");
+  };
+  photoPicker.input.addEventListener("change", countCheck);
+  photoPicker.input.addEventListener("input", countCheck);
+  paperPicker.input.addEventListener("change", countCheck);
+  paperPicker.input.addEventListener("input", countCheck);
   body.append(titleLabel,titleInput,descLabel,descInput,photosLabel,photoPicker.el,paperLabel,paperPicker.el,uploadBtn);
   header.addEventListener("click",()=>{
     body.classList.toggle("collapsed");
@@ -7283,10 +7310,15 @@ function viewerApplyFormatRow(row){
 function lockBodyScroll(on){ document.body.style.overflow = on ? "hidden" : ""; }
 
 let viewerLastFocus = null;
-async function openPdfViewer({url, page, matcher, title, hitPages, startReading, resumeReading, pdfId, focusHeading, pendingReportId}){
+async function openPdfViewer({url, page, matcher, title, hitPages, startReading, resumeReading, pdfId, focusHeading, pendingReportId, backLabel}){
   if(!url){ showToast("This book has no file link"); return; }
   const fileUrl = safeUrl(url);
   if(fileUrl === "#"){ showToast("This book has an invalid file link"); return; }
+  const backText = backLabel || "Results";
+  const pvBackLabel = document.getElementById("pvBackLabel");
+  if(pvBackLabel) pvBackLabel.textContent = backText;
+  const rdBackLabel = document.getElementById("rdBackLabel");
+  if(rdBackLabel) rdBackLabel.textContent = backText;
   if(reader.on) closeReadingMode(true);
   const loadId = ++viewer.loadId;
   const formatPromise = loadPdfFormatRow(pdfId || null, fileUrl).then(row=>{
@@ -9777,7 +9809,7 @@ function renderCaseStudiesView(){
 
   const papers = makeElement("div","case-papers-section");
   papers.appendChild(makeElement("h2","panel-title","Case papers"));
-  const paperList = makeElement("div","panel notes-pdf-list case-paper-list");
+  const paperList = makeElement("div","case-photo-grid case-paper-list");
   paperList.id = "casePaperList";
   skeletonList(paperList,2);
   papers.appendChild(paperList);
@@ -9785,7 +9817,7 @@ function renderCaseStudiesView(){
   loadCasePapers();
 }
 
-let casePhotoViewerState = { open:false, items:[], index:-1, photoId:null, lastFocus:null, editing:false };
+let casePhotoViewerState = { open:false, items:[], index:-1, photoId:null, lastFocus:null, editing:false, mode:"photos" };
 
 function filteredCasePhotos(filter=""){
   const q = (filter || "").toLowerCase();
@@ -9849,26 +9881,21 @@ function renderCasePhotoList(filter=""){
   });
 }
 
-function openCasePhotoViewer(photoId, trigger, opts={}){
+function openCaseMediaViewer(mode, items, index, trigger, opts={}){
   const el = document.getElementById("casePhotoViewer");
   if(!el) return;
-  let items = filteredCasePhotos(currentSearchFilter("photos"));
-  let index = items.findIndex(p=>p.id === photoId);
-  if(index === -1){
-    items = lastPhotosData.slice();
-    index = items.findIndex(p=>p.id === photoId);
-  }
-  if(index === -1) return;
-
+  if(!items || index < 0 || index >= items.length) return;
+  casePhotoViewerState.mode = mode || "photos";
   casePhotoViewerState.open = true;
   casePhotoViewerState.lastFocus = trigger || document.activeElement;
   el.classList.add("open");
   el.setAttribute("aria-hidden","false");
+  el.setAttribute("aria-label", casePhotoViewerState.mode === "papers" ? "Case paper viewer" : "Case photo viewer");
   lockBodyScroll(true);
   [document.querySelector(".app-shell"), document.querySelector(".topbar"), document.querySelector(".bottom-nav")]
     .forEach(node=>{ if(node) node.inert = true; });
   showCasePhotoViewerAt(items, index);
-  if(opts.edit) startCasePhotoDescriptionEdit();
+  if(opts.edit && casePhotoViewerState.mode === "photos") startCasePhotoDescriptionEdit();
   setTimeout(()=>{
     if(casePhotoViewerState.open && !casePhotoViewerState.editing){
       document.getElementById("cpvBackBtn")?.focus();
@@ -9876,9 +9903,37 @@ function openCasePhotoViewer(photoId, trigger, opts={}){
   }, 0);
 }
 
+function openCasePhotoViewer(photoId, trigger, opts={}){
+  let items = filteredCasePhotos(currentSearchFilter("photos"));
+  let index = items.findIndex(p=>p.id === photoId);
+  if(index === -1){
+    items = lastPhotosData.slice();
+    index = items.findIndex(p=>p.id === photoId);
+  }
+  if(index === -1) return;
+  openCaseMediaViewer("photos", items, index, trigger, opts);
+}
+
+function openCasePaperViewer(paperId, trigger){
+  const paper = lastCasePapers.find(p=>p && p.id === paperId);
+  if(!paper) return;
+  const url = safeUrl(paper.file_url || "");
+  if(!url || url === "#"){ showToast("This case paper link is invalid"); return; }
+  const kind = casePaperKind(paper);
+  if(kind === "Image"){
+    const images = lastCasePapers.filter(p=>p && casePaperKind(p) === "Image" && safeUrl(p.file_url || "") !== "#");
+    const index = images.findIndex(p=>p.id === paperId);
+    if(index === -1) return;
+    openCaseMediaViewer("papers", images, index, trigger);
+  } else {
+    openPdfViewer({ url, title: paper.file_name || "Case paper", backLabel: "Back" });
+  }
+}
+
 function showCasePhotoViewerAt(items, index){
   const photos = (items || []).filter(p=>p);
   if(!photos.length) return;
+  const isPaper = casePhotoViewerState.mode === "papers";
   const i = Math.max(0, Math.min(Number(index)||0, photos.length - 1));
   casePhotoViewerState.items = photos;
   casePhotoViewerState.index = i;
@@ -9891,13 +9946,15 @@ function showCasePhotoViewerAt(items, index){
   const missing = document.getElementById("cpvMissing");
   if(hasUrl){
     if(missing) missing.hidden = true;
-    loadCasePhotoBlob(url, missing);
+    loadCasePhotoBlob(url, missing, isPaper ? "Case study paper" : "Case study photo");
   } else if(missing){
     missing.hidden = false;
+    const wrap = document.getElementById("cpvImageWrap");
+    if(wrap) wrap.replaceChildren();
   }
 
   const title = document.getElementById("cpvTitle");
-  if(title) title.textContent = photo.file_name || "Case photo";
+  if(title) title.textContent = photo.file_name || (isPaper ? "Case paper" : "Case photo");
   const count = document.getElementById("cpvCount");
   if(count) count.textContent = photos.length > 1 ? `${i+1} / ${photos.length}` : "";
 
@@ -9908,23 +9965,29 @@ function showCasePhotoViewerAt(items, index){
     if(when) meta.appendChild(makeElement("span","",when));
   }
 
-  const description = String(photo.description||"").trim();
-  const desc = document.getElementById("cpvDescription");
-  if(desc){
-    desc.textContent = description || "No description yet. Add a short note so everyone knows what this photo shows.";
-    desc.classList.toggle("is-empty", !description);
-    desc.hidden = false;
-  }
-  const editBtn = document.getElementById("cpvEditBtn");
-  const editLabel = document.getElementById("cpvEditBtnLabel");
-  if(editLabel) editLabel.textContent = description ? "Edit description" : "Add description";
-  if(editBtn) editBtn.hidden = false;
+  const descCard = document.getElementById("cpvDescCard");
+  if(descCard) descCard.hidden = isPaper;
   const editWrap = document.getElementById("cpvEditWrap");
   if(editWrap) editWrap.hidden = true;
   const status = document.getElementById("cpvStatus");
   if(status){ status.textContent = ""; status.className = "cpv-status"; }
   const saveBtn = document.getElementById("cpvSaveBtn");
   if(saveBtn) saveBtn.disabled = false;
+  const editBtn = document.getElementById("cpvEditBtn");
+  const editLabel = document.getElementById("cpvEditBtnLabel");
+  if(isPaper){
+    if(editBtn) editBtn.hidden = true;
+  } else {
+    const description = String(photo.description||"").trim();
+    const desc = document.getElementById("cpvDescription");
+    if(desc){
+      desc.textContent = description || "No description yet. Add a short note so everyone knows what this photo shows.";
+      desc.classList.toggle("is-empty", !description);
+      desc.hidden = false;
+    }
+    if(editLabel) editLabel.textContent = description ? "Edit description" : "Add description";
+    if(editBtn) editBtn.hidden = false;
+  }
 
   const prev = document.getElementById("cpvPrevBtn");
   const next = document.getElementById("cpvNextBtn");
@@ -9942,7 +10005,7 @@ function casePhotoViewerStep(delta){
 }
 
 function startCasePhotoDescriptionEdit(){
-  if(!casePhotoViewerState.open) return;
+  if(!casePhotoViewerState.open || casePhotoViewerState.mode !== "photos") return;
   const photo = casePhotoViewerState.items[casePhotoViewerState.index];
   if(!photo) return;
   const desc = document.getElementById("cpvDescription");
@@ -10014,13 +10077,13 @@ async function saveCasePhotoDescriptionFromViewer(){
   }
 }
 
-function loadCasePhotoBlob(url, missing){
+function loadCasePhotoBlob(url, missing, altText){
   const wrap = document.getElementById("cpvImageWrap");
   if(!wrap) return;
   wrap.innerHTML = "";
   const img = new Image();
   img.id = "cpvImage";
-  img.alt = "Case study photo";
+  img.alt = altText || "Case study photo";
   img.referrerPolicy = "no-referrer";
   img.onload = ()=>{
     img.hidden = false;
@@ -10050,6 +10113,7 @@ function closeCasePhotoViewer(){
   casePhotoViewerState.items = [];
   casePhotoViewerState.index = -1;
   casePhotoViewerState.photoId = null;
+  casePhotoViewerState.mode = "photos";
   if(focusTarget && document.contains(focusTarget) && typeof focusTarget.focus === "function"){
     focusTarget.focus();
   }
@@ -10287,6 +10351,11 @@ async function uploadCasePaperFile(file, folderId, mime){
     throw error;
   }
 }
+function caseSelectionCountError(photoCount, paperCount){
+  if(photoCount > 4) return `Too many case photos: choose 4 or fewer (you selected ${photoCount}).`;
+  if(paperCount > 4) return `Too many case papers: choose 4 or fewer (you selected ${paperCount}).`;
+  return "";
+}
 async function uploadNewCaseStudy(button){
   const titleInput = document.getElementById("caseTitleInput");
   const descInput = document.getElementById("caseDescriptionInput");
@@ -10303,19 +10372,22 @@ async function uploadNewCaseStudy(button){
   if(title.length > 100){ setStatus("caseStatus","Case title must be 100 characters or fewer.","error"); return; }
   if(description.length > 600){ setStatus("caseStatus","Description must be 600 characters or fewer.","error"); return; }
   const photoFiles = Array.from(photoInput.files || []);
-  const paperFile = paperInput.files && paperInput.files[0];
-  if(!photoFiles.length && !paperFile){ setStatus("caseStatus","Choose at least one case photo or case paper.","error"); return; }
-  let paperMime = "";
-  if(paperFile){
-    paperMime = await casePaperMimeType(paperFile);
-    if(!paperMime){ setStatus("caseStatus","Please choose an image or PDF file for the case paper.","error"); return; }
-    if(paperFile.size > MAX_PDF_SIZE){ setStatus("caseStatus","Case paper must be 50 MB or smaller.","error"); return; }
+  const paperFiles = Array.from(paperInput.files || []);
+  if(!photoFiles.length && !paperFiles.length){ setStatus("caseStatus","Choose at least one case photo or case paper.","error"); return; }
+  const countError = caseSelectionCountError(photoFiles.length, paperFiles.length);
+  if(countError){ setStatus("caseStatus",countError,"error"); return; }
+  const papers = [];
+  for(const file of paperFiles){
+    const mime = await casePaperMimeType(file);
+    if(!mime){ setStatus("caseStatus","Each case paper must be an image or PDF file.","error"); return; }
+    if(file.size > MAX_PDF_SIZE){ setStatus("caseStatus","Each case paper must be 50 MB or smaller.","error"); return; }
+    papers.push({file,mime});
   }
   button.disabled = true;
   let caseId = null, savedAny = false;
   try{
     const {items,skipped} = await resolveCasePhotos(photoFiles);
-    if(!items.length && !paperFile){
+    if(!items.length && !papers.length){
       setStatus("caseStatus","Selected photos are not images.","error");
       return;
     }
@@ -10333,17 +10405,17 @@ async function uploadNewCaseStudy(button){
         onProgress:(index,total)=>setStatus("caseStatus",`Uploading case photo ${index} of ${total}…`)
       });
     }
-    let paperUploaded = false, paperError = null;
-    if(paperFile){
-      setStatus("caseStatus","Uploading case paper…");
-      try{ await uploadCasePaperFile(paperFile, caseId, paperMime); paperUploaded = true; }
-      catch(error){ paperError = error; console.error("Case paper upload:", error); }
+    let paperUploaded = 0, paperFailed = 0, paperFirstError = null;
+    for(let i=0;i<papers.length;i++){
+      setStatus("caseStatus", papers.length > 1 ? `Uploading case paper ${i+1} of ${papers.length}…` : "Uploading case paper…");
+      try{ await uploadCasePaperFile(papers[i].file, caseId, papers[i].mime); paperUploaded++; }
+      catch(error){ paperFailed++; if(!paperFirstError) paperFirstError = error; console.error("Case paper upload:", error); }
     }
     if(!photoResult.uploaded && !paperUploaded){
       try{ await db.from("case_folders").delete().eq("id",caseId); }
       catch(cleanupError){ console.error("Case cleanup failed:", cleanupError); }
       caseId = null;
-      setStatus("caseStatus","Could not create case: "+friendlyError(photoResult.firstError || paperError,"No files were uploaded."),"error");
+      setStatus("caseStatus","Could not create case: "+friendlyError(photoResult.firstError || paperFirstError,"No files were uploaded."),"error");
       return;
     }
     savedAny = true;
@@ -10355,16 +10427,16 @@ async function uploadNewCaseStudy(button){
     paperInput.dispatchEvent(new Event("change"));
     const parts = [];
     if(photoResult.uploaded) parts.push(`${photoResult.uploaded} photo${photoResult.uploaded===1?"":"s"}`);
-    if(paperUploaded) parts.push("case paper");
+    if(paperUploaded) parts.push(`${paperUploaded} case paper${paperUploaded===1?"":"s"}`);
     let message = `Case uploaded with ${parts.join(" and ")}.`;
     let hasProblem = false;
     if(photoResult.failed){
       hasProblem = true;
       message += ` ${photoResult.failed} photo${photoResult.failed===1?"":"s"} failed${photoResult.firstError?(" ("+friendlyError(photoResult.firstError)+")"):""}.`;
     }
-    if(paperError){
+    if(paperFailed){
       hasProblem = true;
-      message += ` Case paper failed (${friendlyError(paperError,"Please try again.")}).`;
+      message += ` ${paperFailed} case paper${paperFailed===1?"":"s"} failed (${friendlyError(paperFirstError,"Please try again.")}).`;
     }
     if(skipped){
       hasProblem = true;
@@ -10373,7 +10445,7 @@ async function uploadNewCaseStudy(button){
     selectedCase = newCase;
     renderCaseStudiesView();
     setStatus("caseStatus", message, hasProblem ? "error" : "success");
-    showToast(paperUploaded && !photoResult.uploaded ? "Case paper uploaded" : "Case uploaded");
+    showToast(paperUploaded && !photoResult.uploaded ? (paperUploaded > 1 ? "Case papers uploaded" : "Case paper uploaded") : "Case uploaded");
   }catch(error){
     console.error("Case upload:", error);
     if(caseId && !savedAny){
@@ -10392,31 +10464,119 @@ function casePaperKind(paper){
   if(/\.(jpe?g|png|gif|webp|bmp|svg|heic|heif|avif)$/i.test(url)) return "Image";
   return "File";
 }
+const casePaperPreviewCache = new Map();
+let casePaperPreviewChain = Promise.resolve();
+function getCasePaperPreview(url){
+  if(casePaperPreviewCache.has(url)) return casePaperPreviewCache.get(url);
+  const promise = (async()=>{
+    await ensurePdfJs();
+    if(!window.pdfjsLib) throw new Error("PDF engine unavailable");
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const pdf = await window.pdfjsLib.getDocument({url, disableAutoFetch:true, disableStream:true, rangeChunkSize:262144}).promise;
+    try{
+      const page = await pdf.getPage(1);
+      const base = page.getViewport({scale:1});
+      const scale = Math.min(3, Math.max(1, 560 / Math.max(1, base.width)));
+      const vp = page.getViewport({scale});
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.ceil(vp.width));
+      canvas.height = Math.max(1, Math.ceil(vp.height));
+      const ctx = canvas.getContext("2d");
+      if(!ctx) throw new Error("Canvas unavailable");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      await page.render({canvasContext:ctx, viewport:vp}).promise;
+      return { dataUrl: canvas.toDataURL("image/jpeg",0.86), totalPages: pdf.numPages || 0 };
+    }finally{
+      try{ await pdf.destroy(); }catch(e){}
+    }
+  })().catch(error=>{ casePaperPreviewCache.delete(url); throw error; });
+  casePaperPreviewCache.set(url, promise);
+  return promise;
+}
+function queueCasePaperPreview(url, host, thumb, onReady){
+  casePaperPreviewChain = casePaperPreviewChain.then(async()=>{
+    if(!host.isConnected) return;
+    try{
+      const {dataUrl,totalPages} = await getCasePaperPreview(url);
+      if(!host.isConnected) return;
+      const img = document.createElement("img");
+      img.alt = "";
+      img.decoding = "async";
+      img.src = dataUrl;
+      host.replaceChildren(img);
+      host.classList.add("has-preview");
+      if(thumb) thumb.classList.add("has-preview");
+      if(onReady) onReady(totalPages);
+    }catch(error){
+      console.warn("Case paper preview failed:", error && error.message ? error.message : error);
+      host.classList.add("is-failed");
+    }
+  }).catch(()=>{});
+}
 function casePaperItem(paper){
   const kind = casePaperKind(paper);
-  const item = makeElement("div","item");
-  const icon = makeElement("div","item-icon");
-  icon.innerHTML = `<svg class="ic"><use href="#${kind === "Image" ? "i-image" : "i-file"}"/></svg>`;
-  item.appendChild(icon);
-  const info = makeElement("div","item-info");
-  const name = makeElement("strong","",paper.file_name || "Case paper");
-  name.title = paper.file_name || "Case paper";
-  info.appendChild(name);
-  const date = formatDate(paper.created_at);
-  info.appendChild(makeElement("small","",date ? `${kind} · ${date}` : kind));
-  item.appendChild(info);
+  const label = paper.file_name || "Case paper";
   const url = safeUrl(paper.file_url || "");
-  if(url){
-    const actions = makeElement("div","item-actions");
-    const link = makeElement("a","link-btn","Open");
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.setAttribute("aria-label",`Open ${paper.file_name || "case paper"} in a new tab`);
-    actions.appendChild(link);
-    item.appendChild(actions);
+  const hasUrl = !!url && url !== "#";
+  const card = makeElement("article","case-photo-card case-paper-card");
+  const openPaper = trigger=>openCasePaperViewer(paper.id, trigger);
+
+  if(hasUrl && kind === "Image"){
+    const thumb = makeElement("button","case-photo-thumb");
+    thumb.type = "button";
+    thumb.setAttribute("aria-label",`Open ${label}`);
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = label;
+    img.src = url;
+    thumb.appendChild(img);
+    thumb.addEventListener("click",()=>openPaper(thumb));
+    card.appendChild(thumb);
+  } else if(hasUrl){
+    const thumb = makeElement("button","case-photo-thumb case-paper-pdf-thumb");
+    thumb.type = "button";
+    thumb.setAttribute("aria-label",`Open ${label}`);
+    const preview = makeElement("div","case-paper-preview");
+    preview.innerHTML = `<svg class="ic"><use href="#i-file"/></svg>`;
+    thumb.appendChild(preview);
+    thumb.appendChild(makeElement("span","case-paper-badge", kind === "PDF" ? "PDF" : "FILE"));
+    thumb.addEventListener("click",()=>openPaper(thumb));
+    card.appendChild(thumb);
+    if(kind === "PDF"){
+      queueCasePaperPreview(url, preview, thumb, totalPages=>{
+        if(totalPages > 0){
+          const desc = card.querySelector(".case-photo-desc");
+          if(desc) desc.textContent = `PDF · ${totalPages} page${totalPages===1?"":"s"}`;
+        }
+      });
+    }
+  } else {
+    const missing = makeElement("div","case-photo-thumb case-photo-thumb-missing");
+    missing.innerHTML = `<svg class="ic"><use href="#i-file"/></svg>`;
+    card.appendChild(missing);
   }
-  return item;
+
+  const body = makeElement("div","case-photo-body");
+  const meta = makeElement("div","case-photo-meta");
+  const name = makeElement("strong","case-photo-name",label);
+  name.title = label;
+  const date = makeElement("span","case-photo-date",relativeTime(paper.created_at)||"");
+  date.title = formatDate(paper.created_at)||"";
+  meta.append(name,date);
+  const descText = kind === "PDF" ? "PDF case paper" : kind === "Image" ? "Image case paper" : "Case paper";
+  const desc = makeElement("p","case-photo-desc",descText);
+  const actions = makeElement("div","case-photo-actions");
+  const btn = makeElement("button","case-photo-view-btn");
+  btn.type = "button";
+  btn.innerHTML = `<span>${kind === "PDF" ? "Open PDF" : "Open paper"}</span><svg class="ic"><use href="#i-arrow-right"/></svg>`;
+  btn.disabled = !hasUrl;
+  if(hasUrl) btn.addEventListener("click",()=>openPaper(btn));
+  actions.appendChild(btn);
+  body.append(meta,desc,actions);
+  card.appendChild(body);
+  return card;
 }
 function renderCasePaperList(){
   const list = document.getElementById("casePaperList");
@@ -10441,6 +10601,17 @@ async function loadCasePapers(silent=false){
     lastCasePapers = data || [];
     if(!document.getElementById("casePaperList")) return;
     renderCasePaperList();
+    if(casePhotoViewerState.open && !casePhotoViewerState.editing && casePhotoViewerState.mode === "papers"){
+      const currentId = casePhotoViewerState.photoId;
+      const current = lastCasePapers.find(p=>p.id === currentId);
+      if(!current){
+        closeCasePhotoViewer();
+      } else if(casePaperKind(current) === "Image"){
+        const images = lastCasePapers.filter(p=>p && casePaperKind(p) === "Image" && safeUrl(p.file_url || "") !== "#");
+        const index = images.findIndex(p=>p.id === currentId);
+        if(index !== -1) showCasePhotoViewerAt(images, index);
+      }
+    }
   }catch(error){
     console.error("Case papers:", error);
     if(!silent && document.getElementById("casePaperList")){
@@ -10466,7 +10637,7 @@ async function loadCasePhotos(silent=false){
     lastPhotosData = data || [];
     if(!document.getElementById("casePhotoList")) return;
     renderCasePhotoList(currentSearchFilter("photos"));
-    if(casePhotoViewerState.open && !casePhotoViewerState.editing){
+    if(casePhotoViewerState.open && !casePhotoViewerState.editing && casePhotoViewerState.mode === "photos"){
       const currentId = casePhotoViewerState.photoId;
       const allIndex = lastPhotosData.findIndex(p=>p.id === currentId);
       if(allIndex === -1){

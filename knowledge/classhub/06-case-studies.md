@@ -11,8 +11,8 @@ Case Studies is a two-level library: **folders** contain **cases**, and each cas
 
 - The landing view shows only the top-level folder list and a **+ New folder** option above it.
 - Opening a folder shows a **Cases** list and a **+ New case** option. There are no photo or case-paper upload panels at folder level.
-- **+ New case** opens a unified form with Title of the case, Description, Case photos, and Case paper (image or PDF). Uploading creates the case inside the open folder and opens the case view.
-- The case view shows the case description, photos (with per-photo description editing), and case papers with Open links. It has no upload panels.
+- **+ New case** opens a unified form with Title of the case, Description, Case photos, and Case papers (images or PDFs, multi-select). Uploading creates the case inside the open folder and opens the case view.
+- The case view shows the case description, photo cards (with per-photo description editing and an in-app photo viewer), and case-paper cards with previews that open in-app (image viewer or PDF viewer). It has no upload panels.
 
 The page ID is `photos`, while the visible title is Case Studies. There is no "Unfiled photos" pseudo-folder; all content lives inside folders and cases.
 
@@ -71,15 +71,18 @@ Tapping **+ New case** opens breadcrumb `Home / Case Studies / <folder name> / N
 - **Title of the case** (`caseTitleInput`, text input, max 100 characters)
 - **Description** (`caseDescriptionInput`, textarea, max 600 characters)
 - **Case photos** (`casePhotoFiles`, multi-image picker)
-- **Case paper** (`casePaperFile`, single image-or-PDF picker with accept `.pdf,application/pdf,image/*`)
+- **Case papers** (`casePaperFile`, multi image-or-PDF picker with accept `.pdf,application/pdf,image/*`; the input has `multiple`)
 - **Upload case study** button
+
+The pickers never mention a 4-file cap in their static labels or metadata (photo meta is "Images · select one or more"; case papers meta is "Image or PDF · up to 50 MB"). Users can select any number of photos and any number of papers; a friendly error appears only once more than 4 photos or more than 4 papers are selected (checked on `input`/`change` and again when uploading).
 
 Validation before uploading:
 
 1. Title is required and must be 100 characters or fewer.
 2. Description must be 600 characters or fewer (it may be empty).
-3. At least one case photo or the case paper must be chosen.
-4. If a case paper is chosen, it must be an image or a PDF (resolved via MIME type, filename extension, or magic bytes) and 50 MB or smaller.
+3. At least one case photo or case paper must be chosen.
+4. More than 4 selected photos or more than 4 selected papers is rejected by `caseSelectionCountError()`: "Too many case photos: choose 4 or fewer (you selected N)." or "Too many case papers: choose 4 or fewer (you selected N)."
+5. If any case papers are chosen, each must be an image or a PDF (resolved via MIME type, filename extension, or magic bytes) and 50 MB or smaller.
 
 Upload flow (`uploadNewCaseStudy`):
 
@@ -87,17 +90,24 @@ Upload flow (`uploadNewCaseStudy`):
 2. If no valid photos remain and there is no case paper, stop with "Selected photos are not images."
 3. Insert `{ folder_name: title, description: description || null, parent_folder_id: <open folder id> }` into `case_folders` and read back the new case row.
 4. Upload valid photos through `uploadCasePhotoItems()` with `folder_id = case row id`, seeding each photo's `description` with the case description when provided.
-5. If a case paper was chosen, resolve its MIME type with `casePaperMimeType()` and upload it through `uploadCasePaperFile()` with `folder_id = case row id`. Image and PDF case papers both use the public `pdfs` bucket under `case-studies/<caseId>/papers/...`, with the resolved content type preserved on the stored object so images open inline.
-6. If nothing was uploaded (no photo succeeded and the case paper failed), delete the newly created case row and show an error while staying on the New case form.
-7. If at least one item uploaded, keep the case, clear the form, open the case view, and show a summary such as "Case uploaded with 2 photos and case paper." Partial failures and skipped non-images are appended; a toast confirms the upload.
+5. Resolve every selected paper's MIME type with `casePaperMimeType()` before creating the case, then upload papers sequentially through `uploadCasePaperFile()` with `folder_id = case row id` (progress reads "Uploading case paper i of N…" when more than one). Image and PDF case papers both use the public `pdfs` bucket under `case-studies/<caseId>/papers/...`, with the resolved content type preserved on the stored object so images open inline.
+6. If nothing was uploaded (no photo succeeded and no case paper succeeded), delete the newly created case row and show an error while staying on the New case form.
+7. If at least one item uploaded, keep the case, clear the form, open the case view, and show a summary such as "Case uploaded with 2 photos and 2 case papers." Partial photo and paper failures are counted separately and appended, as are skipped non-images; a toast confirms the upload.
 
 ## Case view: photos, descriptions, and case papers
 
 The case view shows breadcrumb `Home / Case Studies / <folder name> / <case title>`, the full case description when set, a search field, a **Photos** gallery, and a **Case papers** list. There are no upload panels here.
 
-Photos are shown as responsive cards with thumbnail, filename, relative upload date, and description. A search field filters by filename or description. Each card has an "Add description" / "Edit description" action that opens an inline textarea with Save and Cancel; saving updates `photos.description` (empty input clears it to null), re-renders the gallery, and shows "Description saved." Tapping a thumbnail opens the public URL in a new tab; there is no in-app lightbox, swipe viewer, zoom, download button, or tag.
+Photos are shown as responsive cards (`.case-photo-grid` / `.case-photo-card`) with thumbnail, filename, relative upload date, and description. Photo, folder, and case descriptions use the normal readable text color (`var(--text)`), not muted gray. A search field filters photos by filename or description. Each card has an "Add description" / "Edit description" action; when a photo has no description, that action opens the in-app viewer directly in description-edit mode. Tapping a thumbnail or "Open photo" opens the in-app `#casePhotoViewer`: back button, image, prev/next arrows with `1 / N` counter when there are multiple photos, date, description card, and Edit description / Add description with Save and Cancel. Saving updates `photos.description` (empty input clears it to null), re-renders the gallery and viewer, and shows "Description saved." Escape closes the viewer.
 
-Case papers are listed with a file or image icon, name, a type-and-date label (`Image · date`, `PDF · date`, or `File · date` when the type cannot be inferred from the filename/URL), and an **Open** link that opens the public URL in a new tab. There is no delete UI for folders, cases, photos, or case papers, and no edit UI for the case or folder description.
+Case papers are shown as cards in the same grid layout (`.case-photo-card case-paper-card`), newest first, with filename, relative date, and actions:
+
+- Image case papers show a thumbnail preview and an "Image case paper" description; clicking the thumbnail or "Open paper" opens the image in the in-app `#casePhotoViewer` in `papers` mode (prev/next across the case's image papers; description card and edit button hidden).
+- PDF case papers render page 1 as a preview via pdf.js (`ensurePdfJs`, queued one at a time and cached by URL), show a `PDF` badge, and update their description to `PDF · N page(s)`. Clicking opens the existing in-app `#pdfViewer` with `backLabel: "Back"`.
+- `openPdfViewer()` accepts an optional `backLabel` (defaults to "Results"); the viewer's back buttons use `#pvBackLabel` / `#rdBackLabel` so normal test-paper opens still say "Results".
+- Missing or invalid paper URLs show a placeholder icon and a disabled Open button.
+
+There is no delete UI for folders, cases, photos, or case papers, and no edit UI for the case or folder description.
 
 ## Storage and helpers
 
@@ -117,8 +127,8 @@ Realtime subscriptions exist for `photos`, `pdfs`, and `case_papers` with a 600 
 
 - On the folder list, photo changes trigger a silent folder reload.
 - Inside a folder, photo changes trigger a silent case-list reload.
-- Inside a case, photo changes trigger a silent photo reload, skipped while a description editor is open so unsaved text is not interrupted.
-- `case_papers` changes trigger a silent reload of the open case's case paper list.
+- Inside a case, photo changes trigger a silent photo reload, skipped while a description editor is open so unsaved text is not interrupted. If the photo viewer is open in `photos` mode, it stays on the same photo (or closes if that photo was removed).
+- `case_papers` changes trigger a silent reload of the open case's case paper list. If the viewer is open in `papers` mode, it refreshes to the same image paper or closes if it was removed.
 - Silent reloads keep the status message and do not replace the view with skeletons.
 
 ## Permissions and limits
@@ -130,7 +140,7 @@ Realtime subscriptions exist for `photos`, `pdfs`, and `case_papers` with a 600 
 - Storage cleanup delete policies let authenticated uploaders remove their own objects under `photos/case-studies/...` and `pdfs/case-studies/...` if a database insert fails.
 - RLS requires a signed-in class member even though the UI does not gate the upload buttons behind a sign-in prompt.
 
-Status: verified for folder creation, folder-to-case hierarchy, unified New case upload with image or PDF case papers, case viewing with photo descriptions and case paper links, narrow-phone folder card wrapping, and realtime refreshes. Partial for management: no delete, rename, reorder, or description editing for folders/cases.
+Status: verified for folder creation, folder-to-case hierarchy, unified New case upload with multiple photos and multiple image-or-PDF case papers, >4 selection validation, card-grid case papers with image thumbnails and PDF first-page previews, in-app photo/paper/PDF viewers, readable description colors, narrow-phone wrapping, and realtime refreshes. Partial for management: no delete, rename, reorder, or description editing for folders/cases.
 
 ## Common errors
 
@@ -143,7 +153,9 @@ Status: verified for folder creation, folder-to-case hierarchy, unified New case
 - "Choose at least one case photo or case paper." Neither a photo nor a paper was selected.
 - "Selected photos are not images." No valid image remained and no case paper was selected.
 - "Could not create case: …" The case insert or all uploads failed; the empty case row is cleaned up.
-- "Please choose an image or PDF file for the case paper." The selected case paper is neither an image nor a PDF.
-- "Case paper must be 50 MB or smaller." The image or PDF exceeds the 50 MB limit.
+- "Each case paper must be an image or PDF file." At least one selected case paper is neither an image nor a PDF.
+- "Each case paper must be 50 MB or smaller." A selected image or PDF case paper exceeds the 50 MB limit.
+- "Too many case photos: choose 4 or fewer (you selected N)." More than 4 case photos are selected.
+- "Too many case papers: choose 4 or fewer (you selected N)." More than 4 case papers are selected.
 - "Could not load folders", "Could not load cases", "Could not load photos", or "Could not load case papers" usually means a network or permission problem.
 - "You don't have permission to do that." usually means the signed-in account is not a member of the class.
