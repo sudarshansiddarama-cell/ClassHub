@@ -2355,39 +2355,6 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .rd-toc-page{font-family:var(--font-mono);font-size:9px;color:var(--muted2);flex-shrink:0}
 .rd-contents-empty{padding:24px 18px;text-align:center;font-size:12px;line-height:1.6;color:var(--muted)}
 .rd-contents-foot{padding:8px 14px 12px;border-top:1px solid var(--border);font-family:var(--font-mono);font-size:9px;color:var(--muted2)}
-/* ---------- READING MODE HIGHLIGHT ---------- */
-.rd-mark{
-  background:var(--rd-mark-color,var(--accent-soft));
-  border-radius:5px;
-  padding:0 2px;
-  cursor:pointer;
-  transition:filter .1s;
-}
-.rd-mark:hover{filter:brightness(1.1)}
-.rd-nav-btn-mark,
-#rdMarkBtn[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
-/* floating toolbar that appears near a text selection */
-.rd-mark-toolbar{
-  position:fixed;
-  display:flex;align-items:center;gap:8px;
-  padding:7px 10px;background:var(--surface);border:1px solid var(--border);
-  border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);
-  z-index:20;pointer-events:auto;
-}
-.rd-mark-toolbar[hidden]{display:none}
-.rd-mark-title{font-family:var(--font-mono);font-size:9px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-right:2px}
-.rd-mark-colors{display:flex;gap:6px}
-.rd-mark-color{
-  width:26px;height:26px;border-radius:50%;border:2px solid var(--border);cursor:pointer;flex-shrink:0;
-  transition:border-color .12s,transform .1s;
-}
-.rd-mark-color:hover{border-color:var(--muted2);transform:scale(1.08)}
-.rd-mark-color[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.rd-mark-remove{
-  width:26px;height:26px;border-radius:6px;background:var(--surface-hover);border:2px solid var(--border);
-  color:var(--red);font-family:var(--font-mono);font-size:11px;font-weight:600;display:grid;place-items:center;cursor:pointer;
-}
-.rd-mark-remove:hover{border-color:var(--red);background:var(--red-soft)}
 .rd-settings{
   padding:10px 14px 12px;border-bottom:1px solid var(--border);
   background:var(--surface);flex-shrink:0;max-height:44vh;overflow:auto;
@@ -3740,7 +3707,6 @@ body[data-page="home"] :focus-visible{outline-color:var(--dash-focus-ring)}
   <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01" stroke-width="2.6"/></symbol>
-  <symbol id="i-highlight" viewBox="0 0 24 24"><path d="M12 3L8 21H4L8 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 21L12 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.2"/></symbol>
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15"/><path d="m13 6 6 6-6 6"/></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h7M17 8h3M4 16h3M13 16h7"/><circle cx="14" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></symbol>
@@ -4578,20 +4544,6 @@ Q: Next question... Ans: A
       <button class="rd-nav-btn rd-nav-clean" type="button" id="rdEnhanceBtn" onclick="readerEnhanceCurrentPage()" aria-label="Clean up this page and improve its headings" title="Clean up this page and improve its headings">
         <svg class="ic ic-sm"><use href="#i-spark"/></svg><span class="rd-nav-btn-text" id="rdEnhanceLabel">Clean up</span>
       </button>
-      <button class="rd-nav-btn" type="button" id="rdMarkBtn" onclick="readerToggleMarkMode()" aria-pressed="false" aria-label="Highlight selected text" title="Highlight selected text">
-        <svg class="ic ic-sm"><use href="#i-highlight"/></svg>
-      </button>
-    </div>
-    <div class="rd-mark-toolbar" id="rdMarkToolbar" hidden role="toolbar" aria-label="Highlight color">
-      <span class="rd-mark-title">Highlight</span>
-      <div class="rd-mark-colors">
-        <button class="rd-mark-color" type="button" data-color="#FDE047" onclick="readerMarkSelection('#FDE047')" title="Yellow"></button>
-        <button class="rd-mark-color" type="button" data-color="#BBF7D0" onclick="readerMarkSelection('#BBF7D0')" title="Green"></button>
-        <button class="rd-mark-color" type="button" data-color="#BFDBFE" onclick="readerMarkSelection('#BFDBFE')" title="Blue"></button>
-        <button class="rd-mark-color" type="button" data-color="#FCE7F3" onclick="readerMarkSelection('#FCE7F3')" title="Pink"></button>
-        <button class="rd-mark-color" type="button" data-color="#FED7AA" onclick="readerMarkSelection('#FED7AA')" title="Orange"></button>
-        <button class="rd-mark-remove" type="button" onclick="readerUnmarkSelection()" title="Remove highlight">−</button>
-      </div>
     </div>
     <div class="rd-settings" id="rdSettings" hidden>
       <div class="rd-settings-inner">
@@ -8610,11 +8562,7 @@ const reader = {
   formattedHeadingsTimer:0,
   outlineLoading:false,
   contentsOpen:false,
-  enhanceBusy:false,
-  highlights:new Map(),     // "page\u0000normalizedText" -> color hex
-  highlightMode:false,
-  highlightColor:'#FDE047',
-  markTimer:0
+  enhanceBusy:false
 };
 
 /* --- per-book position, remembered across sessions --- */
@@ -8783,7 +8731,6 @@ async function readerBuildPageJob(n, s){
     for(const b of blocks) frag.appendChild(readerBlockNode(b, n));
     sec.replaceChildren(frag);
     sec.style.minHeight = "";
-    readerApplyMarksToPage(sec, n);
     const imageOnly = blocks.some(b=>b.type === "image");
     sec.dataset.original = imageOnly ? "page" : "0";
     sec.dataset.formatted = formattedUsed ? "1"
@@ -8899,7 +8846,6 @@ async function openReadingMode(startPage, options){
 
     reader.col = col;
     reader.scroll = scroll;
-    readerLoadHighlights();
     readerApplySettings();
     // Watch global theme changes if user hasn't set a reading theme
     if(!reader.settings.theme && !reader.themeObserver){
@@ -8913,11 +8859,6 @@ async function openReadingMode(startPage, options){
     readerToggleSettings(false);
     col.replaceChildren();
     scroll.scrollTop = 0;
-    col.addEventListener("mouseup", readerOnMarkSelect, true);
-    col.addEventListener("keyup", readerOnMarkSelect, true);
-    col.addEventListener("touchend", readerOnMarkSelect, true);
-    col.addEventListener("mousedown", ()=>readerHideMarkToolbar(), true);
-
     for(let n=1;n<=reader.total;n++){
       const sec = document.createElement("section");
       sec.className = "rd-page";
@@ -9306,7 +9247,6 @@ function readerAttachFullscreenTap(){
   if(!scroll || reader._fullscreenTapAttached) return;
   scroll.addEventListener("click", e=>{
     if(!reader.on) return;
-    if(reader.highlightMode) return;
     /* Ignore taps on buttons/links/inputs/settings panel */
     if(e.target.closest("button,a,input,select,textarea,[role=button]")) return;
     if(e.target.closest("#rdSettings,#rdHead,#rdBar,#rdFoot")) return;
@@ -10229,229 +10169,6 @@ async function readerEnhanceCurrentPage(){
     if(label && !success) label.textContent = "Clean up";
   }
 }
-/* ---------- READING MODE TEXT SELECTION HIGHLIGHTS ---------- */
-const READER_HIGHLIGHTS_KEY = "classhub_reader_highlights_v1";
-function readerLoadHighlights(){
-  reader.highlights = new Map();
-  try{
-    const raw = JSON.parse(localStorage.getItem(READER_HIGHLIGHTS_KEY) || "{}");
-    if(raw && typeof raw === "object"){
-      for(const key of Object.keys(raw)){
-        const val = raw[key];
-        if(val && typeof val === "string") reader.highlights.set(key, val);
-      }
-    }
-  }catch(e){}
-}
-function readerSaveHighlights(){
-  try{
-    const entries = [...reader.highlights.entries()];
-    if(entries.length > 2000) reader.highlights = new Map(entries.slice(-2000));
-    localStorage.setItem(READER_HIGHLIGHTS_KEY, JSON.stringify(Object.fromEntries(reader.highlights)));
-  }catch(e){}
-}
-function readerHighlightKey(page, text){
-  return String(page) + "\u0000" + readerNormHighlightText(text);
-}
-function readerNormHighlightText(text){
-  return String(text||"").toLowerCase().replace(/\s+/g," ").trim();
-}
-/* Re-apply stored highlights after a page is rebuilt (pages are recreated on
-   build/prune/swap, so marks must be re-wrapped into the new text nodes). */
-function readerApplyMarksToPage(sec, page){
-  if(!sec || !reader.on) return;
-  const prefix = String(page) + "\u0000";
-  const marks = [];
-  for(const [key, color] of reader.highlights){
-    if(key.startsWith(prefix)) marks.push({text: key.slice(prefix.length), color});
-  }
-  if(!marks.length) return;
-  const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, null, false);
-  const snapshot = [];
-  let n;
-  while((n = walker.nextNode())) snapshot.push(n);
-  for(const textNode of snapshot){
-    if(!textNode || !textNode.isConnected) continue;
-    if(textNode.parentNode && textNode.parentNode.classList.contains("rd-mark")) continue;
-    let current = textNode;
-    let data = current.data;
-    for(const m of marks){
-      if(!current || !current.isConnected) break;
-      const t = m.text;
-      if(!t) continue;
-      const idx = data.toLowerCase().indexOf(t.toLowerCase());
-      if(idx === -1) continue;
-      const before = current.splitText(idx);
-      const after = before.splitText(t.length);
-      const parent = current.parentNode;
-      const span = document.createElement("span");
-      span.className = "rd-mark";
-      span.style.setProperty("--rd-mark-color", m.color);
-      parent.replaceChild(span, before);
-      span.appendChild(before);
-      current = after;
-      data = after ? after.data : "";
-    }
-  }
-}
-function readerStoreMark(page, text, color){
-  reader.highlights.set(readerHighlightKey(page, text), color);
-  readerSaveHighlights();
-}
-function readerRemoveMark(page, text){
-  const key = readerHighlightKey(page, text);
-  if(reader.highlights.has(key)){
-    reader.highlights.delete(key);
-    readerSaveHighlights();
-  }
-}
-function readerClearMarksForPage(page){
-  if(!reader.on) return;
-  const sec = reader.sections && reader.sections[page - 1];
-  if(sec){
-    for(const el of sec.querySelectorAll("span.rd-mark")){
-      const key = readerHighlightKey(page, el.textContent);
-      if(reader.highlights.has(key)){
-        reader.highlights.delete(key);
-        const parent = el.parentNode;
-        if(parent){
-          const frag = document.createDocumentFragment();
-          while(el.firstChild) frag.appendChild(el.firstChild);
-          parent.insertBefore(frag, el);
-          parent.removeChild(el);
-          parent.normalize();
-        }
-      }
-    }
-  }
-  const prefix = String(page) + "\u0000";
-  for(const key of [...reader.highlights.keys()]){
-    if(key.startsWith(prefix)) reader.highlights.delete(key);
-  }
-  readerSaveHighlights();
-  showToast("Highlights cleared on this page");
-}
-function readerClearAllMarks(){
-  reader.highlights.clear();
-  readerSaveHighlights();
-  if(reader.on){
-    for(const sec of reader.sections){
-      for(const el of sec.querySelectorAll("span.rd-mark")){
-        const parent = el.parentNode;
-        if(parent){
-          const frag = document.createDocumentFragment();
-          while(el.firstChild) frag.appendChild(el.firstChild);
-          parent.insertBefore(frag, el);
-          parent.removeChild(el);
-          parent.normalize();
-        }
-      }
-    }
-  }
-  showToast("All highlights cleared");
-}
-/* Highlight the currently selected text. extractContents handles partial text
-   node selection correctly by splitting nodes internally. */
-function readerMarkSelection(color){
-  if(!reader.on) return false;
-  const sel = window.getSelection();
-  if(!sel || sel.rangeCount === 0 || sel.isCollapsed) return false;
-  const range = sel.getRangeAt(0);
-  const text = range.toString();
-  if(!text || !text.trim()) return false;
-  const page = reader.page;
-  const span = document.createElement("span");
-  span.className = "rd-mark";
-  span.style.setProperty("--rd-mark-color", color);
-  const contents = range.extractContents();
-  span.appendChild(contents);
-  range.insertNode(span);
-  range.selectNodeContents(span);
-  sel.removeAllRanges();
-  sel.addRange(range);
-  readerStoreMark(page, span.textContent, color);
-  readerHideMarkToolbar();
-  return true;
-}
-/* Remove the highlight mark that covers the selection start. */
-function readerUnmarkSelection(){
-  if(!reader.on) return;
-  const sel = window.getSelection();
-  if(!sel || sel.rangeCount === 0 || sel.isCollapsed){ readerHideMarkToolbar(); return; }
-  const range = sel.getRangeAt(0);
-  let node = range.startContainer;
-  while(node && node.nodeType !== Node.ELEMENT_NODE) node = node.parentNode;
-  let mark = node ? node.closest(".rd-mark") : null;
-  if(!mark){
-    const ec = range.commonAncestorContainer;
-    const el = ec.nodeType === Node.ELEMENT_NODE ? ec : ec.parentNode;
-    mark = el ? el.closest(".rd-mark") : null;
-  }
-  if(mark && mark.classList.contains("rd-mark")){
-    readerRemoveMark(reader.page, mark.textContent);
-    const parent = mark.parentNode;
-    if(parent){
-      const frag = document.createDocumentFragment();
-      while(mark.firstChild) frag.appendChild(mark.firstChild);
-      parent.insertBefore(frag, mark);
-      parent.removeChild(mark);
-      parent.normalize();
-    }
-  }
-  readerHideMarkToolbar();
-}
-function readerSetMarkColor(color){
-  reader.highlightColor = color;
-  document.querySelectorAll("#rdMarkToolbar .rd-mark-color").forEach(b=>{
-    b.setAttribute("aria-pressed", b.dataset.color === color ? "true" : "false");
-  });
-}
-function readerToggleMarkMode(){
-  if(!reader.on) return;
-  reader.highlightMode = !reader.highlightMode;
-  readerHideMarkToolbar();
-  const btn = document.getElementById("rdMarkBtn");
-  if(btn) btn.setAttribute("aria-pressed", reader.highlightMode ? "true" : "false");
-}
-function readerShowMarkToolbar(){
-  if(!reader.on || !reader.highlightMode) return;
-  const sel = window.getSelection();
-  if(!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
-  const range = sel.getRangeAt(0);
-  const rect = range.getBoundingClientRect();
-  if(!rect || rect.width === 0 && rect.height === 0) return;
-  const container = range.commonAncestorContainer;
-  const el = container.nodeType === Node.ELEMENT_NODE ? container : container.parentNode;
-  if(!el || !el.closest("#rdCol")) return;
-  const toolbar = document.getElementById("rdMarkToolbar");
-  if(!toolbar) return;
-  const colRect = document.getElementById("rdCol").getBoundingClientRect();
-  const top = rect.bottom + window.scrollY + 8;
-  let left = rect.left + window.scrollX;
-  left = Math.max(10, Math.min(left, colRect.right - 150));
-  toolbar.style.top = top + "px";
-  toolbar.style.left = left + "px";
-  toolbar.hidden = false;
-  readerSetMarkColor(reader.highlightColor);
-}
-function readerHideMarkToolbar(){
-  const t = document.getElementById("rdMarkToolbar");
-  if(t) t.hidden = true;
-}
-function readerOnMarkSelect(e){
-  if(!reader.on || !reader.highlightMode) return;
-  const sel = window.getSelection();
-  if(!sel || sel.rangeCount === 0 || sel.isCollapsed){
-    readerHideMarkToolbar();
-    return;
-  }
-  const range = sel.getRangeAt(0);
-  const container = range.commonAncestorContainer;
-  const el = container.nodeType === Node.ELEMENT_NODE ? container : container.parentNode;
-  if(!el || !el.closest("#rdCol")){ readerHideMarkToolbar(); return; }
-  clearTimeout(reader.markTimer);
-  reader.markTimer = setTimeout(readerShowMarkToolbar, 60);
-}
 function readerPitch(lines){
   const counts = new Map();
   let prev = null;
@@ -10654,8 +10371,6 @@ document.addEventListener("keydown", e=>{
   if(!open) return;
   if(e.key === "Escape"){
     e.preventDefault();
-    if(!document.getElementById("rdMarkToolbar").hidden){ readerHideMarkToolbar(); return; }
-    if(reader.highlightMode){ readerToggleMarkMode(); return; }
     if(reader.contentsOpen){ readerCloseContents(); return; }
     const panel = document.getElementById("rdSettings");
     if(panel && !panel.hidden){
