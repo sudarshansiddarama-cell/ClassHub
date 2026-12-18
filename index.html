@@ -8557,7 +8557,8 @@ const reader = {
   formattedHeadingsTimer:0,
   outlineLoading:false,
   contentsOpen:false,
-  enhanceBusy:false
+  enhanceBusy:false,
+  zoom:1
 };
 
 /* --- per-book position, remembered across sessions --- */
@@ -8814,6 +8815,7 @@ async function openReadingMode(startPage, options){
   reader.headings.clear();
   reader.headingTargetsCache = null;
   reader.contentsOpen = false;
+  reader.zoom = 1;
   const contentsSheet = document.getElementById("rdContents");
   if(contentsSheet) contentsSheet.hidden = true;
   if(reader.outlineKey !== (viewer.url || "")){
@@ -8935,6 +8937,8 @@ function closeReadingMode(skipViewerSync){
   const contents = document.getElementById("rdContents");
   if(contents) contents.hidden = true;
   readerToggleSettings(false);
+  reader.zoom = 1;
+  readerApplyZoom();
   const pane = document.getElementById("pvRead");
   if(pane) pane.classList.remove("rd-fullscreen");
   const picker = document.getElementById("rdHighlightPicker");
@@ -9209,6 +9213,7 @@ function readerApplySettings(){
   const sizeBtn = document.getElementById("rdSizeBtn");
   if(sizeBtn) sizeBtn.setAttribute("aria-label", "Reading settings, text size " + reader.settings.fontSize + " pixels");
   readerSyncSettingButtons();
+  readerApplyZoom();
 }
 function readerSyncSettingButtons(){
   const theme = readerTheme();
@@ -9238,8 +9243,25 @@ function readerToggleFullscreen(){
   pane.classList.toggle("rd-fullscreen");
 }
 /* --- reading mode pinch / ctrl-wheel zoom ---
-   Zoom drives the same text-size setting as the Aa panel, so the text,
-   spacing and shloka images all scale together and stay in sync. */
+   Zoom is a temporary magnifier: it scales the reading column visually
+   and never touches the saved text-size setting. */
+const READER_ZOOM_MAX = 2.5;
+function readerApplyZoom(){
+  const col = reader.col;
+  if(!col) return;
+  const zoom = Math.min(READER_ZOOM_MAX, Math.max(1, Number(reader.zoom) || 1));
+  reader.zoom = zoom;
+  if(zoom === 1){
+    col.style.zoom = "";
+    col.style.maxWidth = "";
+    return;
+  }
+  /* Keep the rendered column the same width so nothing overflows sideways. */
+  const paneWidth = reader.scroll ? reader.scroll.clientWidth : reader.settings.width;
+  const target = Math.min(reader.settings.width, paneWidth || reader.settings.width);
+  col.style.maxWidth = Math.max(160, target / zoom) + "px";
+  col.style.zoom = String(zoom);
+}
 function readerAttachZoom(){
   const scroll = document.getElementById("rdScroll");
   if(!scroll || reader._zoomAttached) return;
@@ -9251,13 +9273,13 @@ function readerAttachZoom(){
   );
   const applyLive = ()=>{
     raf = 0;
-    if(reader.on) readerApplySettings();
+    if(reader.on) readerApplyZoom();
   };
   scroll.addEventListener("touchstart", e=>{
     if(!reader.on || e.touches.length !== 2) return;
     pinch = {
       dist: Math.max(1, distance(e.touches)),
-      font: reader.settings.fontSize,
+      zoom: reader.zoom || 1,
       page: reader.page,
       frac: readerReadFraction()
     };
@@ -9266,18 +9288,16 @@ function readerAttachZoom(){
     if(!pinch || e.touches.length !== 2) return;
     if(e.cancelable) e.preventDefault();
     const ratio = distance(e.touches) / pinch.dist;
-    const next = Math.min(READER_FONT_MAX, Math.max(READER_FONT_MIN, Math.round(pinch.font * ratio)));
-    if(next === reader.settings.fontSize) return;
-    reader.settings.fontSize = next;
+    const next = Math.min(READER_ZOOM_MAX, Math.max(1, pinch.zoom * ratio));
+    if(Math.abs(next - (reader.zoom || 1)) < .02) return;
+    reader.zoom = next;
     if(!raf) raf = requestAnimationFrame(applyLive);
   }, {passive:false});
   const finish = ()=>{
     if(!pinch) return;
     const anchor = pinch;
     pinch = null;
-    readerSaveSettings();
-    readerApplySettings();
-    readerScheduleReflow();
+    readerApplyZoom();
     setTimeout(()=>{ if(reader.on) readerScrollTo(anchor.page, anchor.frac, {build:false}); }, 0);
   };
   scroll.addEventListener("touchend", finish, {passive:true});
@@ -9286,7 +9306,9 @@ function readerAttachZoom(){
   scroll.addEventListener("wheel", e=>{
     if(!reader.on || !e.ctrlKey) return;
     e.preventDefault();
-    readerStepFont(e.deltaY < 0 ? 1 : -1);
+    const next = Math.min(READER_ZOOM_MAX, Math.max(1, (reader.zoom || 1) + (e.deltaY < 0 ? .1 : -.1)));
+    reader.zoom = next;
+    readerApplyZoom();
   }, {passive:false});
   reader._zoomAttached = true;
 }
