@@ -1304,17 +1304,13 @@
       this.drawRawText(text, PAGE.left + (PAGE.contentWidth - width) / 2, A4.height - 26, 8, {}, this.gray);
     }
     drawFooter(){
-      const total = this.pages.length;
-      this.pages.forEach((page, idx)=>{
+      this.pages.forEach(page=>{
         const oldPage = this.page;
         this.page = page;
         if(this.headerInfo.footerLeft){
-          const left = fitText(this.headerInfo.footerLeft, {}, 8, this.fonts, PAGE.contentWidth * 0.66);
+          const left = fitText(this.headerInfo.footerLeft, {}, 8, this.fonts, PAGE.contentWidth);
           this.drawRawText(left, PAGE.left, 26, 8, {}, this.gray);
         }
-        const label = "Page " + (idx + 1) + " of " + total;
-        const width = measureStyledText(label, {}, 8, this.fonts);
-        this.drawRawText(label, PAGE.left + PAGE.contentWidth - width, 26, 8, {}, this.gray);
         this.page = oldPage;
       });
     }
