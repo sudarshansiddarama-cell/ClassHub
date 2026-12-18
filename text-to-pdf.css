@@ -90,6 +90,12 @@ body.t2p-open{overflow:hidden}
 .t2p-insert-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .t2p-insert-hint{font-family:var(--font-mono);font-size:9px;color:var(--muted2)}
 .t2p-insert-hint code{font-family:inherit;color:var(--muted);background:var(--surface);padding:0 3px;border-radius:3px}
+.t2p-select{
+  min-height:30px;padding:0 8px;border-radius:6px;
+  border:1px solid var(--border);background:var(--bg-soft);color:var(--text);
+  font-family:var(--font-mono);font-size:9.5px;outline:none;max-width:160px;
+}
+.t2p-select:focus{border-color:var(--accent)}
 .t2p-file-row{display:flex;align-items:center;gap:8px;margin-top:2px}
 .t2p-file-row label{
   flex:0 0 auto;font-family:var(--font-mono);font-size:9.5px;color:var(--muted2);

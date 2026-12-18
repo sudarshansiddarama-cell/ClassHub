@@ -150,6 +150,19 @@ Index: `(user_id, updated_at desc)`.
 
 Indexes: `(conversation_id, created_at)` and `(user_id, created_at desc)`.
 
+## reader_positions
+
+Added by `supabase/migrations/20261219000000_add_reader_positions.sql` for syncing reading-mode positions across devices.
+
+- `user_id` uuid not null, references `auth.users(id)` on delete cascade.
+- `book_key` text not null (the PDF's public file URL).
+- `page` integer not null default 1.
+- `scroll_offset` real not null default 0 (0–0.95 fraction of the page).
+- `max_page` integer not null default 1 (furthest page read).
+- `updated_at` timestamptz not null default now.
+
+Primary key `(user_id, book_key)`. Index `(user_id, updated_at desc)`. RLS lets each user select, insert, update and delete only their own rows (`auth.uid() = user_id`). The Progress section reads the user's rows for its "Continue reading" card.
+
 ## mcq_* tables
 
 MCQ Practice tables were added by `supabase/migrations/20261118000000_add_mcq_practice.sql`; shared ready sessions were enabled by `supabase/migrations/20261217050000_share_ready_mcq_sessions.sql`.

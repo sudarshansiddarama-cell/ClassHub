@@ -74,6 +74,10 @@ The book icon in the PDF viewer opens a text-first reading mode built from the P
 - Heading detection uses PDF font size and bold flags, all-caps lines, numbering patterns (`1.2`, `Chapter`, `Unit`, `अध्याय`, etc.), extra vertical gaps, and PDF bookmarks/outline titles.
 - A section bar above the text shows the current heading and page, with previous/next heading buttons and a Contents sheet. Contents combines PDF outline entries, cached AI headings, and headings found on built pages; tapping an entry jumps to that heading.
 - The Clean up button asks the `format-pdf` Edge Function to re-clean the current page with `force: true`, replacing the cached `formatted_pages` entry and improving heading Markdown. The AI prompt requires every chapter/section/subsection title to be marked as a Markdown heading.
+- Find in book (Ctrl+F or the search icon in the reading header) searches the book's stored page text, shows a match count, and jumps between matches with previous/next, flashing the matching block.
+- The bookmark icon saves the current page (with its heading) per book in `classhub_reader_bookmarks_v1`; saved pages are listed at the top of the Contents sheet.
+- Selecting text shows a small Copy/Share toolbar.
+- Reading positions are also synced to the signed-in account in the `reader_positions` table (one row per user and book, with the furthest page read), so a student can continue on another device. The Progress section shows a "Continue reading" card from those rows.
 - The original-page toggle, report button, CR edit actions, and Topic Search highlight still apply on top of reading mode.
 
 ## Text to PDF
@@ -81,6 +85,8 @@ The book icon in the PDF viewer opens a text-first reading mode built from the P
 Upload panels include a Text to PDF helper: paste exam-paper or notes text, preview it, then download or save the generated PDF into Notes or Test Papers. The generator parses HTML-like/Markdown formatting safely (never executes it), recognises exam structure (institution, title, meta pairs, sections, questions, options, lists, tables), and lays out A4 pages with pdf-lib and embedded Noto fonts, so Sanskrit/Devanagari is preserved.
 
 Blocks can also be marked by hand with a symbol on both sides of a line: `=== chapter ===` becomes a chapter heading (h1, centred), `== section ==` a section heading (h2), `= sub-heading =` a sub-heading (h3), and `~ shloka ~` a shloka. Shlokas are embedded in the PDF as images rendered on a canvas rather than as plain text, because canvas font shaping keeps Devanagari conjuncts and matras exact while pdf-lib's text layout cannot run the font's shaping tables; the shloka text is still written to the page's searchable text. The markers are stripped from the output text and the content keeps its original styling. Normal Markdown (`#`, `>`, lists, tables) and HTML tags still work alongside them.
+
+`[flow] … [/flow]` draws a vertical flowchart (one box per line, `? ` for a decision diamond, arrows between them). The Insert row adds table, flowchart, shloka and marks snippets, a Template menu loads exam/notes/MCQ starters, and Style selects a bordered, striped or compact table plus narrow/normal/wide page margins. Unsaved editor text is autosaved per destination in `classhub_t2p_drafts_v1` and restored next time; it is cleared once the PDF is saved to ClassHub.
 
 ## Permissions and limits
 

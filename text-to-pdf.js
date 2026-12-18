@@ -943,7 +943,7 @@
     context:null, lastText:"", lastResult:null, finalResult:null,
     previewPdf:null, previewPage:1, previewTotal:0, previewBytes:null,
     renderToken:0, generating:false, saving:false, saved:false, mobileTab:"edit",
-    lastFocus:null, ready:false
+    lastFocus:null, ready:false, draftTimer:0
   };
 
   function loadScript(urls){
@@ -1140,6 +1140,8 @@
       this.rgb = PDFLib.rgb;
       this.analysis = analysis;
       this.meta = meta || {};
+      this.tableStyle = this.meta.tableStyle === "striped" || this.meta.tableStyle === "compact"
+        ? this.meta.tableStyle : "bordered";
       this.pages = [];
       this.pageTexts = [];
       this.page = null;
@@ -1593,7 +1595,9 @@
       });
     }
     tableLayout(rows){
-      const size = 9.5, lineHeight = 12.5, padX = 4, padY = 3.5;
+      const compact = this.tableStyle === "compact";
+      const size = compact ? 9 : 9.5, lineHeight = compact ? 11.5 : 12.5;
+      const padX = compact ? 2.5 : 4, padY = compact ? 2 : 3.5;
       const cols = Math.max(1, ...rows.map(r=>r.cells.length));
       const natural = new Array(cols).fill(34);
       rows.forEach(row=>{
@@ -1637,18 +1641,20 @@
       });
       return { widths, rows:laidRows, size, lineHeight, padX, padY, cols };
     }
-    drawTableRow(row, layout, startLine, lineCount, header){
+    drawTableRow(row, layout, startLine, lineCount, header, stripe){
       const height = lineCount * layout.lineHeight + layout.padY * 2;
       let x = PAGE.left;
       const top = this.y;
+      const bordered = this.tableStyle === "bordered";
+      const filled = header || (this.tableStyle === "striped" && stripe);
       row.cells.forEach((cell, idx)=>{
         const w = layout.widths[idx];
-        const rectOpts = {
-          x, y:top - height, width:w, height,
-          borderColor:this.borderGray, borderWidth:0.5
-        };
-        if(header) rectOpts.color = this.lightGray;
-        this.page.drawRectangle(rectOpts);
+        if(bordered || filled){
+          const rectOpts = { x, y:top - height, width:w, height };
+          if(bordered){ rectOpts.borderColor = this.borderGray; rectOpts.borderWidth = 0.5; }
+          if(filled) rectOpts.color = header ? this.lightGray : this.rgb(0.965,0.965,0.97);
+          this.page.drawRectangle(rectOpts);
+        }
         const lines = cell.lines.slice(startLine, startLine + lineCount);
         lines.forEach((line, li)=>{
           this.drawLine(line, x + layout.padX, top - layout.padY - li*layout.lineHeight,
@@ -1658,6 +1664,13 @@
         if(text) this.addPageText(text);
         x += w;
       });
+      if(header && !bordered){
+        this.page.drawLine({
+          start:{ x:PAGE.left, y:top - height },
+          end:{ x:PAGE.left + PAGE.contentWidth, y:top - height },
+          thickness:0.6, color:this.borderGray
+        });
+      }
       this.y = top - height;
     }
     drawTable(rows){
@@ -1675,7 +1688,7 @@
             let fit = Math.max(1, Math.floor(available / layout.lineHeight));
             fit = Math.min(fit, maxLines - start);
             if(fit < 1) fit = 1;
-            this.drawTableRow(row, layout, start, fit, row.header);
+            this.drawTableRow(row, layout, start, fit, row.header, idx % 2 === 1);
             start += fit;
             if(start < maxLines){
               this.newPage();
@@ -1690,7 +1703,7 @@
             this.drawTableRow(headerRow, layout, 0, Math.max(1, ...headerRow.cells.map(c=>c.lines.length)), true);
           }
         }
-        this.drawTableRow(row, layout, 0, Math.max(1, ...row.cells.map(c=>c.lines.length)), row.header);
+        this.drawTableRow(row, layout, 0, Math.max(1, ...row.cells.map(c=>c.lines.length)), row.header, idx % 2 === 1);
       });
       this.y -= 6;
     }
@@ -1836,7 +1849,15 @@
     }
   }
 
-  async function buildPdf(source, onStatus){
+  function applyPageMargins(value){
+    const narrow = value === "narrow";
+    const wide = value === "wide";
+    PAGE.left = PAGE.right = narrow ? 34 : wide ? 72 : 52;
+    PAGE.top = narrow ? 34 : wide ? 60 : 48;
+    PAGE.bottom = narrow ? 38 : wide ? 60 : 52;
+  }
+  async function buildPdf(source, onStatus, options){
+    options = options || {};
     const status = typeof onStatus === "function" ? onStatus : ()=>{};
     status("Preparing the PDF engine…");
     const engine = await ensureEngine();
@@ -1844,6 +1865,7 @@
     await ensureFonts();
     await tick();
     status("Reading the document structure…");
+    applyPageMargins(options.margins);
     const analysis = analyze(markdownPass(flattenHtml(source)));
     await tick();
     status("Formatting pages…");
@@ -1855,7 +1877,7 @@
     const subject = headerField(analysis.header, /^(?:subject|विषय)\s*[:：]/i);
     const batch = headerField(analysis.header, /^(?:batch|class|बैच|कक्षा)\s*[:：]/i);
     const builder = new PdfBuilder(pdf, fonts, engine.PDFLib, analysis, {
-      title, subject, batch
+      title, subject, batch, tableStyle:options.tableStyle
     });
     builder.drawHeader(analysis.header);
     for(const block of analysis.blocks){
@@ -2003,6 +2025,53 @@
 
 <div align="right"><i>— End of Question Paper —</i></div>`;
 
+  const TEMPLATES = {
+    exam: `=== Final Examination ===
+Test Paper
+
+== Section A: Long Essays ==
+1. Write in detail about ... (10)
+
+== Section B: Short Essays ==
+2. Explain ... (5)
+
+== Section C: MCQ ==
+3. Choose the correct answer. (1)
+A. Option one
+B. Option two
+
+| Question | Marks |
+| --- | --- |
+| 1 | 10 |
+| 2 | 5 |
+`,
+    notes: `=== Chapter 1: Topic ===
+== Introduction ==
+Write your notes here.
+
+= Key points =
+- Point one
+- Point two
+
+~ shloka line ~
+
+[flow]
+Concept
+-> Sub concept
+? Understand
+-> Answer
+[/flow]
+`,
+    mcq: `=== MCQ Paper ===
+1. Question text?
+A. Option one
+B. Option two
+C. Option three
+D. Option four
+`
+  };
+  const DRAFT_KEY = "classhub_t2p_drafts_v1";
+
   const els = {};
   let modalBuilt = false;
   let resizeTimer = 0;
@@ -2013,6 +2082,47 @@
       return "Save to " + ["Notes", context.subject, context.subcategory].filter(Boolean).join(" › ");
     }
     return "Save to " + ["Test Papers", context.category, context.folder && context.folder.folder_name].filter(Boolean).join(" › ");
+  }
+
+  /* ---- draft autosave per destination ---- */
+  function draftKey(context){
+    if(!context) return "default";
+    if(context.mode === "notes") return "notes:" + (context.subject || "") + ":" + (context.subcategory || "");
+    if(context.mode === "test") return "test:" + (context.category || "") + ":" + (context.folder && context.folder.id || "");
+    return "default";
+  }
+  function draftMap(){
+    try{
+      const raw = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    }catch(e){ return {}; }
+  }
+  function readDraft(context){
+    const draft = draftMap()[draftKey(context)];
+    return draft && typeof draft.text === "string" && draft.text.trim() ? draft : null;
+  }
+  function saveDraft(context, text, fileName){
+    try{
+      const map = draftMap();
+      const key = draftKey(context);
+      if(!text.trim()) delete map[key];
+      else map[key] = { text, fileName:fileName || "", at:Date.now() };
+      const entries = Object.entries(map).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,20);
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(Object.fromEntries(entries)));
+    }catch(e){ /* ignore */ }
+  }
+  function clearDraft(context){
+    try{
+      const map = draftMap();
+      delete map[draftKey(context)];
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(map));
+    }catch(e){ /* ignore */ }
+  }
+  function scheduleDraftSave(){
+    clearTimeout(state.draftTimer);
+    state.draftTimer = setTimeout(()=>{
+      if(els.source && state.context) saveDraft(state.context, els.source.value, els.fileName ? els.fileName.value : "");
+    }, 600);
   }
 
   function cleanFileName(name, fallback){
@@ -2167,7 +2277,10 @@
     setT2pStatus(isFinal ? "Generating the final PDF…" : "Building the preview…");
     let result = null;
     try{
-      result = await buildPdf(text, message=>setT2pStatus(message));
+      result = await buildPdf(text, message=>setT2pStatus(message), {
+        tableStyle: els.tableStyle ? els.tableStyle.value : "bordered",
+        margins: els.margins ? els.margins.value : "normal"
+      });
       state.lastResult = result;
       state.lastText = text;
       if(isFinal || sourceChanged){
@@ -2314,6 +2427,7 @@
       }
       setT2pStatus("Saved " + fileName + " to " + contextLabel(context).replace(/^Save to /, "") + ".", "success");
       showToast("PDF saved to ClassHub");
+      clearDraft(context);
       if(context.mode === "notes" && selectedNoteSubject === context.subject && selectedNoteSubcategory === context.subcategory){
         await loadCategorizedNotePDFs();
       }else if(context.mode === "test" && selectedTestFolder && selectedTestFolder.id === context.folder.id){
@@ -2395,7 +2509,27 @@
               <span class="t2p-pane-label">Insert</span>
               <button type="button" class="t2p-link" id="t2pInsertTable">Table</button>
               <button type="button" class="t2p-link" id="t2pInsertFlow">Flowchart</button>
-              <span class="t2p-insert-hint"><code>[flow] … [/flow]</code></span>
+              <button type="button" class="t2p-link" id="t2pInsertShloka">Shloka</button>
+              <button type="button" class="t2p-link" id="t2pInsertMarks">Marks</button>
+            </div>
+            <div class="t2p-insert-row">
+              <span class="t2p-pane-label">Style</span>
+              <select id="t2pTableStyle" class="t2p-select" aria-label="Table style">
+                <option value="bordered">Table: bordered</option>
+                <option value="striped">Table: striped</option>
+                <option value="compact">Table: compact</option>
+              </select>
+              <select id="t2pMargins" class="t2p-select" aria-label="Page margins">
+                <option value="normal">Margins: normal</option>
+                <option value="narrow">Margins: narrow</option>
+                <option value="wide">Margins: wide</option>
+              </select>
+              <select id="t2pTemplate" class="t2p-select" aria-label="Insert a paper template">
+                <option value="">Template…</option>
+                <option value="exam">Exam paper</option>
+                <option value="notes">Study notes</option>
+                <option value="mcq">MCQ paper</option>
+              </select>
             </div>
             <div class="t2p-file-row">
               <label for="t2pFileName">File name</label>
@@ -2446,6 +2580,11 @@
     els.example = $("t2pExample");
     els.insertTable = $("t2pInsertTable");
     els.insertFlow = $("t2pInsertFlow");
+    els.insertShloka = $("t2pInsertShloka");
+    els.insertMarks = $("t2pInsertMarks");
+    els.tableStyle = $("t2pTableStyle");
+    els.margins = $("t2pMargins");
+    els.template = $("t2pTemplate");
     els.previewBtn = $("t2pPreviewBtn");
     els.generateBtn = $("t2pGenerate");
     els.downloadBtn = $("t2pDownload");
@@ -2466,6 +2605,14 @@
       "\n| Column 1 | Column 2 |\n| --- | --- |\n| Value 1 | Value 2 |\n"));
     els.insertFlow.addEventListener("click", ()=>insertAtCursor(els.source,
       "\n[flow]\nStart\n-> Step 1\n? Decision\n-> Step 2\n[/flow]\n"));
+    els.insertShloka.addEventListener("click", ()=>insertAtCursor(els.source, "\n~ shloka ~\n"));
+    els.insertMarks.addEventListener("click", ()=>insertAtCursor(els.source, "\n(10)\n"));
+    els.template.addEventListener("change", ()=>{
+      const key = els.template.value;
+      els.template.value = "";
+      const body = TEMPLATES[key];
+      if(body) insertAtCursor(els.source, "\n" + body);
+    });
     els.example.addEventListener("click", ()=>{
       if(els.source.value.trim() && !confirm("Replace the current text with the example paper?")) return;
       els.source.value = EXAMPLE_TEXT;
@@ -2492,6 +2639,7 @@
       updateCount();
       updateBadge();
       refreshActions();
+      scheduleDraftSave();
       if(els.source.value.length > MAX_SOURCE_CHARS){
         setT2pStatus("This text is over the " + MAX_SOURCE_CHARS.toLocaleString() + " character limit. Shorten it before generating.", "error");
       }
@@ -2556,7 +2704,17 @@
     els.fileName.dataset.auto = "true";
     els.destination.textContent = contextLabel(context);
     clearPreview("Choose Update preview to see the formatted pages.");
-    setT2pStatus("Paste the paper, then choose Update preview.");
+    const draft = !initialText ? readDraft(context) : null;
+    if(draft){
+      els.source.value = draft.text;
+      if(draft.fileName){
+        els.fileName.value = draft.fileName;
+        els.fileName.dataset.auto = "false";
+      }
+      setT2pStatus("Restored your unsaved draft.");
+    }else{
+      setT2pStatus("Paste the paper, then choose Update preview.");
+    }
     updateCount();
     updateBadge();
     refreshActions();
