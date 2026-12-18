@@ -2370,8 +2370,10 @@ mark.hl-text{background:var(--text);color:var(--bg);border-radius:2px;padding:0 
 .rd-scroll{
   flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--bg);
-  touch-action:pan-y;   /* let reading mode handle two-finger pinch itself */
+  touch-action:pan-x pan-y;   /* reading mode handles two-finger pinch itself */
 }
+.rd-scroll.rd-zoomed{overflow-x:auto}
+.rd-zoom{width:100%}
 .rd-col{
   width:100%;max-width:var(--rd-width);margin:0 auto;
   padding:34px clamp(24px,4vw,44px) 104px;
@@ -4577,7 +4579,9 @@ Q: Next question... Ans: A
       </div>
     </div>
     <div class="rd-scroll" id="rdScroll">
-      <div class="rd-col" id="rdCol"></div>
+      <div class="rd-zoom" id="rdZoom">
+        <div class="rd-col" id="rdCol"></div>
+      </div>
     </div>
     <div class="rd-contents" id="rdContents" hidden>
       <div class="rd-contents-backdrop" onclick="readerCloseContents()"></div>
@@ -9243,62 +9247,100 @@ function readerToggleFullscreen(){
   pane.classList.toggle("rd-fullscreen");
 }
 /* --- reading mode pinch / ctrl-wheel zoom ---
-   Zoom is a temporary magnifier: it scales the reading column visually
-   and never touches the saved text-size setting. */
+   A pure magnifier: the column keeps its layout and line breaks, the
+   view is only scaled (like zooming a photo), and the text-size
+   setting is never touched. */
 const READER_ZOOM_MAX = 2.5;
+function readerZoomBaseWidth(){
+  const col = reader.col;
+  if(!col) return 360;
+  if(!reader._zoomBaseWidth) reader._zoomBaseWidth = col.offsetWidth || 360;
+  return reader._zoomBaseWidth;
+}
+function readerUpdateZoomFrame(){
+  const col = reader.col;
+  const wrap = document.getElementById("rdZoom");
+  const scroll = reader.scroll;
+  if(!col || !wrap || !scroll || !(reader.zoom > 1)) return;
+  const zoom = reader.zoom;
+  const base = reader._zoomBaseWidth || col.offsetWidth;
+  wrap.style.width = Math.max(scroll.clientWidth, Math.ceil(base * zoom)) + "px";
+  wrap.style.height = Math.ceil(col.scrollHeight * zoom) + "px";
+}
 function readerApplyZoom(){
   const col = reader.col;
-  if(!col) return;
+  const wrap = document.getElementById("rdZoom");
+  const scroll = reader.scroll;
+  if(!col || !wrap || !scroll) return;
   const zoom = Math.min(READER_ZOOM_MAX, Math.max(1, Number(reader.zoom) || 1));
   reader.zoom = zoom;
   if(zoom === 1){
-    col.style.zoom = "";
+    reader._zoomBaseWidth = 0;
+    wrap.style.width = "";
+    wrap.style.height = "";
+    col.style.transform = "";
+    col.style.transformOrigin = "";
+    col.style.width = "";
     col.style.maxWidth = "";
+    scroll.classList.remove("rd-zoomed");
     return;
   }
-  /* Keep the rendered column the same width so nothing overflows sideways. */
-  const paneWidth = reader.scroll ? reader.scroll.clientWidth : reader.settings.width;
-  const target = Math.min(reader.settings.width, paneWidth || reader.settings.width);
-  col.style.maxWidth = Math.max(160, target / zoom) + "px";
-  col.style.zoom = String(zoom);
+  const base = readerZoomBaseWidth();
+  col.style.width = base + "px";
+  col.style.maxWidth = base + "px";
+  col.style.transformOrigin = "top center";
+  col.style.transform = "scale(" + zoom + ")";
+  scroll.classList.add("rd-zoomed");
+  readerUpdateZoomFrame();
+}
+function readerZoomAround(next, focalX, focalY){
+  const scroll = reader.scroll;
+  if(!scroll) return;
+  const from = reader.zoom || 1;
+  const to = Math.min(READER_ZOOM_MAX, Math.max(1, next));
+  if(Math.abs(to - from) < .01) return;
+  /* Keep the content under the fingers (or cursor) in place. */
+  const cx = (scroll.scrollLeft + focalX) / from;
+  const cy = (scroll.scrollTop + focalY) / from;
+  reader.zoom = to;
+  readerApplyZoom();
+  if(to > 1){
+    scroll.scrollLeft = Math.max(0, cx * to - focalX);
+    scroll.scrollTop = Math.max(0, cy * to - focalY);
+  }
 }
 function readerAttachZoom(){
   const scroll = document.getElementById("rdScroll");
   if(!scroll || reader._zoomAttached) return;
   let pinch = null;
   let raf = 0;
+  let pending = null;
   const distance = touches=>Math.hypot(
     touches[0].clientX - touches[1].clientX,
     touches[0].clientY - touches[1].clientY
   );
   const applyLive = ()=>{
     raf = 0;
-    if(reader.on) readerApplyZoom();
+    if(!reader.on || !pending) return;
+    readerZoomAround(pending.zoom, pending.x, pending.y);
+    pending = null;
   };
   scroll.addEventListener("touchstart", e=>{
     if(!reader.on || e.touches.length !== 2) return;
-    pinch = {
-      dist: Math.max(1, distance(e.touches)),
-      zoom: reader.zoom || 1,
-      page: reader.page,
-      frac: readerReadFraction()
-    };
+    pinch = { dist: Math.max(1, distance(e.touches)), zoom: reader.zoom || 1 };
   }, {passive:true});
   scroll.addEventListener("touchmove", e=>{
     if(!pinch || e.touches.length !== 2) return;
     if(e.cancelable) e.preventDefault();
-    const ratio = distance(e.touches) / pinch.dist;
-    const next = Math.min(READER_ZOOM_MAX, Math.max(1, pinch.zoom * ratio));
-    if(Math.abs(next - (reader.zoom || 1)) < .02) return;
-    reader.zoom = next;
+    const rect = scroll.getBoundingClientRect();
+    const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+    const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+    pending = { zoom: pinch.zoom * (distance(e.touches) / pinch.dist), x: midX, y: midY };
     if(!raf) raf = requestAnimationFrame(applyLive);
   }, {passive:false});
   const finish = ()=>{
-    if(!pinch) return;
-    const anchor = pinch;
     pinch = null;
-    readerApplyZoom();
-    setTimeout(()=>{ if(reader.on) readerScrollTo(anchor.page, anchor.frac, {build:false}); }, 0);
+    pending = null;
   };
   scroll.addEventListener("touchend", finish, {passive:true});
   scroll.addEventListener("touchcancel", finish, {passive:true});
@@ -9306,10 +9348,17 @@ function readerAttachZoom(){
   scroll.addEventListener("wheel", e=>{
     if(!reader.on || !e.ctrlKey) return;
     e.preventDefault();
-    const next = Math.min(READER_ZOOM_MAX, Math.max(1, (reader.zoom || 1) + (e.deltaY < 0 ? .1 : -.1)));
-    reader.zoom = next;
-    readerApplyZoom();
+    const rect = scroll.getBoundingClientRect();
+    readerZoomAround(
+      (reader.zoom || 1) + (e.deltaY < 0 ? .15 : -.15),
+      e.clientX - rect.left,
+      e.clientY - rect.top
+    );
   }, {passive:false});
+  if(typeof ResizeObserver !== "undefined"){
+    reader.zoomObserver = new ResizeObserver(()=>readerUpdateZoomFrame());
+    reader.zoomObserver.observe(document.getElementById("rdCol"));
+  }
   reader._zoomAttached = true;
 }
 
