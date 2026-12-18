@@ -878,8 +878,10 @@
     context:null, lastText:"", lastResult:null, finalResult:null,
     previewPdf:null, previewPage:1, previewTotal:0, previewBytes:null,
     renderToken:0, generating:false, saving:false, saved:false, mobileTab:"edit",
-    lastFocus:null, ready:false
+    lastFocus:null, ready:false,
+    aiCache:new Map(), aiActive:false
   };
+  const SMART_STRUCTURE_KEY = "classhub_t2p_smart_structure_v1";
 
   function loadScript(urls){
     return new Promise((resolve, reject)=>{
@@ -1636,7 +1638,209 @@
     const inst = h.institutions && h.institutions.length ? textOfRuns(h.institutions[0].runs) : "";
     return (title || inst || "Examination Paper").trim();
   }
-  async function buildPdf(source, onStatus){
+
+  /* ---- Smart structure (AI): the AI decides block types, the layout
+     engine still owns fonts, spacing, coordinates and pagination. ---- */
+  function aiRuns(text){
+    return [{ text:String(text == null ? "" : text), bold:false, italic:false, underline:false }];
+  }
+  function aiLine(text, align){
+    return { kind:"line", runs:aiRuns(text), align:align || "left" };
+  }
+  function aiAlign(value){
+    return value === "center" || value === "right" ? value : "left";
+  }
+  function aiStringList(value){
+    if(!Array.isArray(value)) return [];
+    return value.map(item=>String(item == null ? "" : item).trim()).filter(Boolean);
+  }
+  function headerFromAI(raw){
+    const header = { institutions:[], titles:[], subtitles:[], meta:[] };
+    if(!raw || typeof raw !== "object") return header;
+    aiStringList(raw.institutions).forEach(text=>header.institutions.push(aiLine(text, "center")));
+    aiStringList(raw.titles).forEach(text=>header.titles.push(aiLine(text, "center")));
+    aiStringList(raw.subtitles).forEach(text=>header.subtitles.push(aiLine(text, "center")));
+    const meta = Array.isArray(raw.meta) ? raw.meta : [];
+    for(const pair of meta){
+      if(pair && typeof pair === "object"){
+        const text = String(pair.text || "").trim();
+        if(text) header.meta.push({ text, right:pair.right === true });
+      }else{
+        const text = String(pair == null ? "" : pair).trim();
+        if(text) header.meta.push({ text, right:false });
+      }
+    }
+    if(!header.institutions.length && !header.titles.length && header.subtitles.length){
+      header.titles.push(header.subtitles.shift());
+    }
+    return header;
+  }
+  function optionFromAI(raw, idx){
+    let label = "", text = "";
+    if(raw && typeof raw === "object"){
+      label = String(raw.label || "").trim();
+      text = String(raw.text || "").trim();
+    }else if(raw != null){
+      text = String(raw).trim();
+    }
+    if(!text) return null;
+    if(!label) label = String.fromCharCode(65 + (idx % 26)) + ".";
+    return { label, runs:aiRuns(text) };
+  }
+  function blocksFromAI(raw){
+    const blocks = [];
+    let questionIndex = 0;
+    const list = Array.isArray(raw) ? raw : [];
+    for(const item of list){
+      if(!item || typeof item !== "object") continue;
+      const kind = String(item.kind || "");
+      if(kind === "heading"){
+        const text = String(item.text || "").trim();
+        if(!text) continue;
+        const level = Math.min(3, Math.max(1, Number(item.level) || 2));
+        const align = item.align ? aiAlign(item.align) : (level === 1 ? "center" : "left");
+        blocks.push({ kind:"heading", runs:aiRuns(text), level, align });
+        continue;
+      }
+      if(kind === "section"){
+        const title = String(item.title || item.text || "").trim();
+        if(!title) continue;
+        const section = {
+          kind:"section", runs:aiRuns(title),
+          marks:String(item.marks || "").trim(), align:aiAlign(item.align)
+        };
+        const instruction = String(item.instruction || "").trim();
+        if(instruction) section.instruction = aiLine(instruction, "left");
+        blocks.push(section);
+        continue;
+      }
+      if(kind === "question"){
+        const text = String(item.text || "").trim();
+        if(!text) continue;
+        questionIndex++;
+        const label = String(item.label || "").trim() || (questionIndex + ".");
+        const options = (Array.isArray(item.options) ? item.options : [])
+          .map(optionFromAI).filter(Boolean);
+        const extra = [];
+        const rawExtra = Array.isArray(item.extra) ? item.extra : [];
+        for(const line of rawExtra){
+          if(!line) continue;
+          if(typeof line === "string"){
+            const t = line.trim();
+            if(t) extra.push({ kind:"line", runs:aiRuns(t), align:"left" });
+            continue;
+          }
+          const t = String(line.text || "").trim();
+          if(!t) continue;
+          extra.push({
+            kind:line.kind === "choice" ? "choice" : "line",
+            runs:aiRuns(t), align:aiAlign(line.align), italic:line.italic === true
+          });
+        }
+        blocks.push({
+          kind:"question", label, runs:aiRuns(text),
+          marks:String(item.marks || "").trim(), options, extra
+        });
+        continue;
+      }
+      if(kind === "paragraph"){
+        const text = String(item.text || "").trim();
+        if(text) blocks.push({ kind:"paragraph", runs:aiRuns(text), align:aiAlign(item.align), blockquote:item.blockquote === true });
+        continue;
+      }
+      if(kind === "instruction"){
+        const text = String(item.text || "").trim();
+        if(text) blocks.push({ kind:"instruction", runs:aiRuns(text), align:aiAlign(item.align) });
+        continue;
+      }
+      if(kind === "choice"){
+        const text = String(item.text || "").trim();
+        if(text) blocks.push({ kind:"choice", runs:aiRuns(text), align:"center" });
+        continue;
+      }
+      if(kind === "marks"){
+        const text = String(item.text || "").trim();
+        if(text) blocks.push({ kind:"marks", runs:aiRuns(text), align:"right" });
+        continue;
+      }
+      if(kind === "separator"){
+        blocks.push({ kind:"separator" });
+        continue;
+      }
+      if(kind === "list"){
+        const items = [];
+        const rawItems = Array.isArray(item.items) ? item.items : [];
+        rawItems.forEach((entry, idx)=>{
+          if(entry == null) return;
+          let text = "", ordered = false, index = idx + 1, level = 0, marker = "";
+          if(typeof entry === "object"){
+            text = String(entry.text || "").trim();
+            ordered = entry.ordered === true;
+            index = Number(entry.index) || idx + 1;
+            level = Math.max(0, Math.min(3, Number(entry.level) || 0));
+            marker = String(entry.marker || "").trim();
+          }else{
+            text = String(entry).trim();
+          }
+          if(!text) return;
+          if(!marker) marker = ordered ? index + "." : "•";
+          items.push({ runs:aiRuns(text), extraLines:[], ordered, index, level, marker });
+        });
+        if(items.length) blocks.push({ kind:"list", items });
+        continue;
+      }
+      if(kind === "table"){
+        const rawRows = Array.isArray(item.rows) ? item.rows : [];
+        const rows = [];
+        rawRows.forEach((row, rIdx)=>{
+          const cellsIn = Array.isArray(row) ? row : (row && Array.isArray(row.cells) ? row.cells : []);
+          if(!cellsIn.length) return;
+          const cells = cellsIn.map(cell=>{
+            const text = (cell && typeof cell === "object") ? String(cell.text || "") : String(cell == null ? "" : cell);
+            return { lines:[aiRuns(text)], align:"", header:rIdx === 0 };
+          });
+          rows.push({ header:rIdx === 0 && item.header !== false, cells });
+        });
+        if(rows.length) blocks.push({ kind:"table", rows });
+        continue;
+      }
+    }
+    return blocks;
+  }
+  function analysisFromAI(ai){
+    return { header:headerFromAI(ai && ai.header), blocks:blocksFromAI(ai && ai.blocks) };
+  }
+  function textHash(text){
+    let h = 5381;
+    for(let i=0;i<text.length;i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36) + ":" + text.length;
+  }
+  async function structureTextWithAI(text, status){
+    if(typeof currentUser === "undefined" || !currentUser) return null;
+    if(typeof db === "undefined" || typeof SUPABASE_URL === "undefined") return null;
+    const key = textHash(text);
+    if(state.aiCache.has(key)) return state.aiCache.get(key);
+    const { data:sessionData } = await db.auth.getSession();
+    const token = sessionData && sessionData.session ? sessionData.session.access_token : "";
+    if(!token) return null;
+    status("Understanding the text with AI…");
+    const response = await fetch(`${SUPABASE_URL}/functions/v1/structure-text`, {
+      method:"POST",
+      headers:{ "Content-Type":"application/json", "Authorization":"Bearer " + token },
+      body:JSON.stringify({ text })
+    });
+    if(!response.ok){
+      let detail = "";
+      try{ const data = await response.json(); detail = data && data.error ? data.error : ""; }catch(e){ /* ignore */ }
+      throw new Error(detail || ("AI structure failed (" + response.status + ")"));
+    }
+    const data = await response.json();
+    if(!data || !Array.isArray(data.blocks) || !data.blocks.length) return null;
+    state.aiCache.set(key, data);
+    return data;
+  }
+
+  async function buildPdf(source, onStatus, aiStructure){
     const status = typeof onStatus === "function" ? onStatus : ()=>{};
     status("Preparing the PDF engine…");
     const engine = await ensureEngine();
@@ -1644,8 +1848,18 @@
     await ensureFonts();
     await tick();
     status("Reading the document structure…");
-    const elements = markdownPass(flattenHtml(source));
-    const analysis = analyze(elements);
+    let analysis = null;
+    if(aiStructure && Array.isArray(aiStructure.blocks) && aiStructure.blocks.length){
+      const smart = analysisFromAI(aiStructure);
+      if(smart.blocks.length){
+        analysis = smart;
+        state.aiActive = true;
+      }
+    }
+    if(!analysis){
+      state.aiActive = false;
+      analysis = analyze(markdownPass(flattenHtml(source)));
+    }
     await tick();
     status("Formatting pages…");
     const pdf = await engine.PDFLib.PDFDocument.create();
@@ -1956,7 +2170,18 @@
     setT2pStatus(isFinal ? "Generating the final PDF…" : "Building the preview…");
     let result = null;
     try{
-      result = await buildPdf(text, message=>setT2pStatus(message));
+      let aiStructure = null;
+      if(els.aiToggle && els.aiToggle.checked && text.trim()){
+        try{
+          aiStructure = await structureTextWithAI(text, message=>setT2pStatus(message));
+          if(!aiStructure) setT2pStatus("AI structure unavailable — using the built-in formatter.");
+        }catch(aiError){
+          console.warn("Smart structure unavailable:", aiError && aiError.message);
+          setT2pStatus("AI structure unavailable — using the built-in formatter.");
+          aiStructure = null;
+        }
+      }
+      result = await buildPdf(text, message=>setT2pStatus(message), aiStructure);
       state.lastResult = result;
       state.lastText = text;
       if(isFinal || sourceChanged){
@@ -1974,11 +2199,12 @@
         console.error("Text PDF preview:", previewError);
         clearPreview("The PDF is ready, but the preview could not be drawn. You can still download it.");
       }
+      const sourceNote = state.aiActive ? "AI-structured · " : "";
       if(isFinal){
-        setT2pStatus("PDF generated — " + result.pageCount + (result.pageCount === 1 ? " page" : " pages") + ". Download it or save it to ClassHub.", "success");
+        setT2pStatus(sourceNote + "PDF generated — " + result.pageCount + (result.pageCount === 1 ? " page" : " pages") + ". Download it or save it to ClassHub.", "success");
         showToast("PDF generated");
       }else{
-        setT2pStatus("Preview ready — " + result.pageCount + (result.pageCount === 1 ? " page" : " pages") + ". Generate the PDF, save it, or download it.", "success");
+        setT2pStatus(sourceNote + "Preview ready — " + result.pageCount + (result.pageCount === 1 ? " page" : " pages") + ". Generate the PDF, save it, or download it.", "success");
       }
     }catch(error){
       console.error("Text to PDF generation failed:", error);
@@ -2179,6 +2405,13 @@
             </div>
             <textarea id="t2pSource" class="t2p-source" spellcheck="false" autocapitalize="sentences" placeholder="Paste your exam paper or notes here…&#10;&#10;HTML tags like <div align=&quot;center&quot;>, <br>, <b>, <i> and Markdown headings, lists and tables are formatted. Nothing is executed."></textarea>
             <p class="t2p-hint">Formatting tags are read, never run. Wording, numbering, Sanskrit and Devanagari are preserved. Use <code>1x6=6</code> or <code>[3]</code> for marks.</p>
+            <label class="t2p-ai-row" for="t2pAiToggle">
+              <input type="checkbox" id="t2pAiToggle">
+              <span class="t2p-ai-copy">
+                <span class="t2p-ai-title">Smart structure<span class="t2p-ai-tag">AI</span></span>
+                <span class="t2p-ai-hint" id="t2pAiHint">Reads the text and fixes headings, sections, questions and options before laying it out. Falls back to the built-in formatter.</span>
+              </span>
+            </label>
             <div class="t2p-file-row">
               <label for="t2pFileName">File name</label>
               <input id="t2pFileName" type="text" inputmode="text" autocomplete="off" value="exam-paper" aria-label="PDF file name">
@@ -2235,7 +2468,12 @@
     els.pageTotal = $("t2pPageTotal");
     els.prevPage = $("t2pPrevPage");
     els.nextPage = $("t2pNextPage");
+    els.aiToggle = $("t2pAiToggle");
     els.tabs = [...overlay.querySelectorAll(".t2p-tab")];
+    try{ els.aiToggle.checked = localStorage.getItem(SMART_STRUCTURE_KEY) !== "0"; }catch(e){ els.aiToggle.checked = true; }
+    els.aiToggle.addEventListener("change", ()=>{
+      try{ localStorage.setItem(SMART_STRUCTURE_KEY, els.aiToggle.checked ? "1" : "0"); }catch(e){ /* ignore */ }
+    });
 
     $("t2pClose").addEventListener("click", closeTextToPdf);
     $("t2pEditOriginal").addEventListener("click", ()=>{
@@ -2325,6 +2563,7 @@
     state.lastResult = null;
     state.finalResult = null;
     state.saved = false;
+    state.aiActive = false;
     state.overwriteFileId = overwriteFileId || null;
     state.lastFocus = document.activeElement;
     els.source.value = initialText || "";

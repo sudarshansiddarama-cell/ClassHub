@@ -73,6 +73,12 @@ The book icon in the PDF viewer opens a text-first reading mode built from the P
 - The Clean up button asks the `format-pdf` Edge Function to re-clean the current page with `force: true`, replacing the cached `formatted_pages` entry and improving heading Markdown. The AI prompt requires every chapter/section/subsection title to be marked as a Markdown heading.
 - The original-page toggle, report button, CR edit actions, and Topic Search highlight still apply on top of reading mode.
 
+## Text to PDF
+
+Upload panels include a Text to PDF helper: paste exam-paper or notes text, preview it, then download or save the generated PDF into Notes or Test Papers. The generator parses HTML-like/Markdown formatting safely (never executes it), recognises exam structure (institution, title, meta pairs, sections, questions, options, lists, tables), and lays out A4 pages with pdf-lib and embedded Noto fonts, so Sanskrit/Devanagari is preserved.
+
+The Smart structure (AI) toggle sends the pasted text to the `structure-text` Edge Function (OpenRouter, model set by `STRUCTURE_TEXT_MODEL`, default `z-ai/glm-5.3:free`, with an automatic fallback model). The AI only classifies blocks (heading, section, question, options, table, paragraph); the deterministic layout engine still positions everything. AI output is validated against the source text (word overlap and length ratio), cached by text hash for the session, and if the AI is unavailable or fails validation the built-in heuristic formatter is used automatically.
+
 ## Permissions and limits
 
 - The `pdfs` bucket is public, so anyone with the file URL can read a PDF.

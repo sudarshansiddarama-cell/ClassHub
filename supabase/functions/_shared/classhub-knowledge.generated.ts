@@ -15,8 +15,8 @@ export interface KnowledgeChunk {
   source: string;
 }
 
-export const KNOWLEDGE_VERSION = "de82dfb1a421";
-export const KNOWLEDGE_CHUNK_COUNT = 174;
+export const KNOWLEDGE_VERSION = "100d07dae9d1";
+export const KNOWLEDGE_CHUNK_COUNT = 175;
 
 export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
   {
@@ -429,6 +429,16 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "status": "verified",
     "keywords": [],
     "text": "Reading mode\n\nThe book icon in the PDF viewer opens a text-first reading mode built from the PDF's own text layer. It keeps its own position per book in `localStorage` (`classhub_reader_positions_v1`) and its text size, line spacing, page width, and light/sepia/dark theme in `classhub_reader_settings_v1` (falling back to the app theme).\n\n- Text is rebuilt page by page. Tables, diagrams, rotated pages, and damaged or Devanagari text pages keep a layout-aware raw view or the original page image; other pages can use AI-cleaned Markdown cached in `pdfs.formatted_pages`.\n- Headings use a strong visual hierarchy: `#`/`##`/`###` have distinct sizes, an accent rule, and larger spacing before a heading than between a heading and its own content.\n- Heading detection uses PDF font size and bold flags, all-caps lines, numbering patterns (`1.2`, `Chapter`, `Unit`, `अध्याय`, etc.), extra vertical gaps, and PDF bookmarks/outline titles.\n- A section bar above the text shows the current heading and page, with previous/next heading buttons and a Contents sheet. Contents combines PDF outline entries, cached AI headings, and headings found on built pages; tapping an entry jumps to that heading.\n- The Clean up button asks the `format-pdf` Edge Function to re-clean the current page with `force: true`, replacing the cached `formatted_pages` entry and improving heading Markdown. The AI prompt requires every chapter/section/subsection title to be marked as a Markdown heading.\n- The original-page toggle, report button, CR edit actions, and Topic Search highlight still apply on top of reading mode.",
+    "source": "knowledge/classhub/04-notes.md"
+  },
+  {
+    "id": "notes#text-to-pdf",
+    "docId": "notes",
+    "docTitle": "Notes section",
+    "title": "Text to PDF",
+    "status": "verified",
+    "keywords": [],
+    "text": "Text to PDF\n\nUpload panels include a Text to PDF helper: paste exam-paper or notes text, preview it, then download or save the generated PDF into Notes or Test Papers. The generator parses HTML-like/Markdown formatting safely (never executes it), recognises exam structure (institution, title, meta pairs, sections, questions, options, lists, tables), and lays out A4 pages with pdf-lib and embedded Noto fonts, so Sanskrit/Devanagari is preserved.\n\nThe Smart structure (AI) toggle sends the pasted text to the `structure-text` Edge Function (OpenRouter, model set by `STRUCTURE_TEXT_MODEL`, default `z-ai/glm-5.3:free`, with an automatic fallback model). The AI only classifies blocks (heading, section, question, options, table, paragraph); the deterministic layout engine still positions everything. AI output is validated against the source text (word overlap and length ratio), cached by text hash for the session, and if the AI is unavailable or fails validation the built-in heuristic formatter is used automatically.",
     "source": "knowledge/classhub/04-notes.md"
   },
   {

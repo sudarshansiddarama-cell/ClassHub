@@ -190,6 +190,7 @@ async function stepFunction() {
   await deployFunction("send-push");
   await deployFunction("format-pdf");
   await deployFunction("map-pdf-topics");
+  await deployFunction("structure-text");
 }
 
 async function stepWebhook() {
