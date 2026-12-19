@@ -36,6 +36,7 @@ Used by the profile page, accounts directory, community author names, and the au
 - `content_text` text nullable.
 - `search_vector` tsvector generated always as `to_tsvector('english', coalesce(content_text, ''))`.
 - `rescanned` boolean not null, default true.
+- `hidden` boolean not null, default false. Hidden books stay in the database and open by link, but are left out of the Notes/Test Papers lists, Topic Search and the MCQ source list. Added by `supabase/migrations/20261219010000_add_pdf_hidden_flag.sql`.
 
 Used by both Notes and Test Papers. A GIN index `pdfs_search_idx` supports full-text search.
 

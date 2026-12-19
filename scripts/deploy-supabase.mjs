@@ -60,6 +60,7 @@ const MIGRATIONS = [
   "supabase/migrations/20261216000000_add_ai_photo_support.sql",
   "supabase/migrations/20261217050000_share_ready_mcq_sessions.sql",
   "supabase/migrations/20261219000000_add_reader_positions.sql",
+  "supabase/migrations/20261219010000_add_pdf_hidden_flag.sql",
 ];
 
 function log(step, message) {

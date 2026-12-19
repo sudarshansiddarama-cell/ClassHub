@@ -15,7 +15,7 @@ export interface KnowledgeChunk {
   source: string;
 }
 
-export const KNOWLEDGE_VERSION = "e8222a13b62c";
+export const KNOWLEDGE_VERSION = "b7962db0fa1c";
 export const KNOWLEDGE_CHUNK_COUNT = 176;
 
 export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
@@ -1172,7 +1172,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
     "title": "pdfs",
     "status": "verified",
     "keywords": [],
-    "text": "pdfs\n\n- `id` bigint identity primary key.\n- `file_name` text not null.\n- `file_url` text not null.\n- `created_at` timestamptz default now.\n- `subject` text nullable.\n- `subcategory` text nullable.\n- `collection_type` text nullable.\n- `folder_id` bigint nullable, references `test_paper_folders(id)` on delete set null.\n- `content_text` text nullable.\n- `search_vector` tsvector generated always as `to_tsvector('english', coalesce(content_text, ''))`.\n- `rescanned` boolean not null, default true.\n\nUsed by both Notes and Test Papers. A GIN index `pdfs_search_idx` supports full-text search.",
+    "text": "pdfs\n\n- `id` bigint identity primary key.\n- `file_name` text not null.\n- `file_url` text not null.\n- `created_at` timestamptz default now.\n- `subject` text nullable.\n- `subcategory` text nullable.\n- `collection_type` text nullable.\n- `folder_id` bigint nullable, references `test_paper_folders(id)` on delete set null.\n- `content_text` text nullable.\n- `search_vector` tsvector generated always as `to_tsvector('english', coalesce(content_text, ''))`.\n- `rescanned` boolean not null, default true.\n- `hidden` boolean not null, default false. Hidden books stay in the database and open by link, but are left out of the Notes/Test Papers lists, Topic Search and the MCQ source list. Added by `supabase/migrations/20261219010000_add_pdf_hidden_flag.sql`.\n\nUsed by both Notes and Test Papers. A GIN index `pdfs_search_idx` supports full-text search.",
     "source": "knowledge/classhub/13-database.md"
   },
   {

@@ -6298,6 +6298,7 @@ async function loadCategorizedNotePDFs(){
   try{
     let query = db.from("pdfs").select("id,file_name,file_url,subject,subcategory,collection_type,folder_id,created_at,rescanned")
       .eq("subject",selectedNoteSubject)
+      .eq("hidden",false)
       .order("created_at",{ascending:false});
     if(selectedNoteSubcategory) query = query.eq("subcategory",selectedNoteSubcategory);
     else query = query.is("subcategory",null);
@@ -6787,7 +6788,7 @@ async function loadTestFolderPDFs(){
   skeletonList(list);
   try{
     const {data,error} = await db.from("pdfs").select("id,file_name,file_url,subject,subcategory,collection_type,folder_id,created_at,rescanned")
-      .eq("folder_id",selectedTestFolder.id).order("created_at",{ascending:false});
+      .eq("folder_id",selectedTestFolder.id).eq("hidden",false).order("created_at",{ascending:false});
     if(error) throw error;
     lastFolderPDFs = data || [];
     renderFolderPDFList(currentSearchFilter("pdfs"));
@@ -7088,7 +7089,7 @@ async function runTopicSearch(){
   try{
     const likeValue = "%" + query.replace(/[\\%_]/g, m=>"\\"+m) + "%";
     const {data, error} = await db.from("pdfs").select(cols)
-      .not("content_text","is",null).ilike("content_text", likeValue);
+      .eq("hidden",false).not("content_text","is",null).ilike("content_text", likeValue);
     if(error) throw error;
     anyOk = true;
     (data||[]).forEach(r=>found.set(r.id, r));
@@ -7100,7 +7101,7 @@ async function runTopicSearch(){
     const variants = searchVariants(query).filter(v=>v !== query.toLowerCase());
     if(variants.length){
       const orFilter = variants.map(v=>`content_text.ilike."%${v}%"`).join(",");
-      let q2 = db.from("pdfs").select(cols).not("content_text","is",null).or(orFilter);
+      let q2 = db.from("pdfs").select(cols).eq("hidden",false).not("content_text","is",null).or(orFilter);
       if(found.size) q2 = q2.not("id","in","("+[...found.keys()].join(",")+")");
       const {data, error} = await q2;
       if(error) throw error;
@@ -7114,6 +7115,7 @@ async function runTopicSearch(){
   if(query.split(/\s+/).length > 1){
     try{
       const {data, error} = await db.from("pdfs").select(cols)
+        .eq("hidden",false)
         .not("content_text","is",null)
         .textSearch("search_vector", query, {config:"english", type:"websearch"});
       if(error) throw error;
@@ -7127,7 +7129,7 @@ async function runTopicSearch(){
   if(!anyOk){
     try{
       const {data, error} = await db.from("pdfs").select(cols)
-        .not("content_text","is",null).limit(200);
+        .eq("hidden",false).not("content_text","is",null).limit(200);
       if(error) throw error;
       anyOk = true;
       const q = query.toLowerCase();
@@ -17592,7 +17594,7 @@ window.loadMcqPractice = async function(){
 
   try{
     const [pdfsRes, sessionsRes, attemptsRes] = await Promise.all([
-      db.from("pdfs").select("id,file_name,subject,subcategory,file_url,created_at").order("created_at",{ascending:false}),
+      db.from("pdfs").select("id,file_name,subject,subcategory,file_url,created_at").eq("hidden",false).order("created_at",{ascending:false}),
       db.from("mcq_sessions").select("id,user_id,source_pdf_id,title,status,total_questions,created_at").order("created_at",{ascending:false}),
       db.from("mcq_attempts").select("id,session_id,score,total,completed_at,started_at").eq("user_id",currentUser.id).order("started_at",{ascending:false})
     ]);
